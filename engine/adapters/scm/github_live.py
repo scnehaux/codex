@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
+from engine.adapters.scm.github import GITHUB_ACTIONS_INTEGRATION_ID
 from engine.control.governance.scm_observer import (
     SCMEffectivePolicy,
     SCMLiveStateEvidence,
@@ -96,6 +97,10 @@ def normalize_github_ruleset(
         candidate_check_context=(candidate_context if candidate is not None else ""),
         candidate_check_strict=(
             status.get("strict_required_status_checks_policy") is True
+        ),
+        candidate_check_source_bound=(
+            isinstance(candidate, dict)
+            and candidate.get("integration_id") == GITHUB_ACTIONS_INTEGRATION_ID
         ),
         external_authority_check_required=external is not None,
         external_authority_check_context=(

@@ -1108,6 +1108,15 @@ The evidence reconciliation 002 (`governance/github/evidence/registry-reconcilia
 
 Registry counts become 106 verified / 60 pending; 67 controls are root-of-trust, 14 governance-content and 85 consumer-artifact. Thirteen root-of-trust controls remain pending, all owned by this slice: `CTRL-GDC-000-026`, `CTRL-GDC-001-013`, `-014`, `-015`, `CTRL-GDC-002-003`, `CTRL-GDC-003-004`, `-005`, `-006`, `-010`, `-011`, `CTRL-GDC-005-010`, `-012` and `-013`. They need a fresh Authority provider observation with negative tests, an owner review record, or an owner decision on the pre-root qualification record.
 
+Codex PR #61 merged the reconciliation 002 at `af5255f9c6c91c2dd2b6f983513c0853744118e5` after exact-head Authority check `131221594671` on `380928d2c9bedaf0c240f2231a12a927d02194cb`; Authority #179, #180 and #181 attested, activated and disarmed the publication.
+
+The evidence reconciliation 003 (`governance/github/evidence/registry-reconciliation-003.json`) pins Authority provider-negative-001 and -002 at revision `6c73661681d21d8e2715af16f10f776e563de507` (Authority #182). Three new disposable fixtures, each archived, isolate the remaining GitHub mechanics with single-variable controls: a pull request green on its exact head but behind `main` is refused and the same merge succeeds when only strict checks are relaxed; a same-named user commit status cannot satisfy an App-bound required check; merged head branches are deleted automatically. The fixtures also showed that production `Governance Qualification` had no source binding, so any writer could satisfy it with a commit status; the owner bound it to the GitHub Actions App in ruleset `23193929` on 2026-12-03, and a read-only observation confirms that exactly that field changed. The SCM policy now requires the binding (`qualification.candidate.source_bound`), the projection audit and live observer detect its removal, and the policy change is recorded as a reassessment of the Phase 10 accepted blob. The changes:
+
+- six repository-control roots become `verified` by test: `CTRL-GDC-002-003`, `CTRL-GDC-003-004`, `-005`, `-006`, `-010` and `-011`
+- `CTRL-GDC-000-026` becomes `verified` by examine as a compensating control: no pre-root qualification record exists and none is claimed (SLSA continuity); 54 of 56 first-parent `main` commits carry a successful Actions qualification, and the two exceptions (the Genesis root and an accidental direct push reverted 14 seconds later to the exact prior tree) predate the ruleset; the residual risk is accepted by the owner and belongs in the Governance 1.0 release notes
+
+Registry counts become 113 verified / 53 pending. Six root-of-trust controls remain pending, all owned by this slice and all needing an owner review record: `CTRL-GDC-001-013`, `-014`, `-015`, `CTRL-GDC-005-010`, `-012` and `-013`.
+
 The desired-only Authority binding remains explicitly justified in `governance/github/README.md`: evaluator, promoted runtime package and publisher identities are separate; historical system acceptance does not activate publication or change component proof flags.
 
 - each of the 37 retired-phase controls becomes `verified` with implementation and test or Authority evidence references, or is re-targeted to a current Phase 13 or Phase 14 slice with the reason recorded
@@ -1328,7 +1337,8 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 13.5 Stable GDC Baseline: GDC-010 approved 1.0.0 (#59; ARB record Authority #171)
 -> Slice 13.5 Stable GDC Baseline: GDC-011 approved 1.0.0 (#60; ARB record Authority #175)
 -> Slice 13.5 Stable GDC Baseline: DONE (12 of 12 required GDCs approved 1.0.0)
--> Slice 13.2 next: evidence reconciliation 002 candidate; 13 pending roots remain
+-> Slice 13.2 Registry Evidence Reconciliation: reconciliation 002 merged (#61); 13 pending roots
+-> Slice 13.2 next: evidence reconciliation 003 candidate; 6 pending roots remain
 ```
 
 Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is now the active workstream, but Governance 1.0 is not released and architecture admission remains closed.

@@ -81,6 +81,7 @@ class CandidateQualificationPolicy:
     required: bool
     context: str
     strict_against_latest_base: bool
+    source_bound: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -280,7 +281,7 @@ def load_scm_enforcement_policy(repo_root: str | Path) -> SCMEnforcementPolicy:
     candidate = _mapping(qualification["candidate"], "qualification.candidate")
     _keys(
         candidate,
-        {"required", "context", "strict_against_latest_base"},
+        {"required", "context", "strict_against_latest_base", "source_bound"},
         "qualification.candidate",
     )
     external = _mapping(
@@ -401,6 +402,9 @@ def load_scm_enforcement_policy(repo_root: str | Path) -> SCMEnforcementPolicy:
                 strict_against_latest_base=_bool(
                     candidate["strict_against_latest_base"],
                     "qualification.candidate.strict_against_latest_base",
+                ),
+                source_bound=_bool(
+                    candidate["source_bound"], "qualification.candidate.source_bound"
                 ),
             ),
             external_authority=ExternalAuthorityPolicy(

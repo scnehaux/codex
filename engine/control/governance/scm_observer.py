@@ -27,6 +27,7 @@ class SCMEffectivePolicy:
     candidate_check_required: bool
     candidate_check_context: str
     candidate_check_strict: bool
+    candidate_check_source_bound: bool
     external_authority_check_required: bool
     external_authority_check_context: str
     external_authority_source_bound: bool
@@ -54,6 +55,7 @@ class SCMLiveStateEvidence:
 
 
 def desired_effective_policy(policy: SCMEnforcementPolicy) -> SCMEffectivePolicy:
+    candidate = policy.qualification.candidate
     external_required = policy.qualification.external_authority.required
     return SCMEffectivePolicy(
         changes_require_review=policy.default_branch.changes_require_review,
@@ -73,6 +75,7 @@ def desired_effective_policy(policy: SCMEnforcementPolicy) -> SCMEffectivePolicy
         candidate_check_strict=(
             policy.qualification.candidate.strict_against_latest_base
         ),
+        candidate_check_source_bound=candidate.required and candidate.source_bound,
         external_authority_check_required=external_required,
         external_authority_check_context=(
             policy.qualification.external_authority.context if external_required else ""

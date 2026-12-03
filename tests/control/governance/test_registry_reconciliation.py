@@ -10,6 +10,7 @@ import pytest
 import yaml
 
 from engine.control.governance.controls import load_control_registry
+from engine.control.governance.scm_policy import load_scm_enforcement_policy
 from engine.control.governance.genesis import (
     _manifest_findings,
     assert_genesis_integrity,
@@ -116,14 +117,17 @@ def test_accepted_provider_rows_do_not_exceed_the_owner_approved_scope():
 
 def test_provider_assessment_remains_bound_to_unchanged_semantic_policy():
     completion = _evidence()["sources"]["completion"]["record"]
+    reassessed = _evidence_003()["policy_reassessment"]
     for path, expected in completion["source"][
         "semantic_policy_blobs_unchanged"
     ].items():
         raw = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
-        assert (
-            sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
-            == expected
-        )
+        current = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if path == reassessed["path"]:
+            assert reassessed["accepted_blob"] == expected
+            assert current == reassessed["current_blob"]
+        else:
+            assert current == expected
     postmerge = completion["postmerge"]
     assert postmerge["tested_rules_unchanged"] is True
     policy = postmerge["observer"]["evidence"]["effective_policy"]
@@ -148,9 +152,18 @@ def test_incomplete_obligations_remain_pending():
         "CTRL-GDC-003-010",
         "CTRL-GDC-003-011",
     ):
-        assert records[control_id].evidence_status == "pending"
         assert evidence["controls"][control_id]["assessment"] == "pending"
         assert evidence["controls"][control_id]["basis"]
+        assert records[control_id].evidence_status == "verified"
+        assert (
+            f"{EVIDENCE_003}#controls/{control_id}" in records[control_id].test_evidence
+        )
+        assert not any(
+            ref.startswith(
+                "governance/github/evidence/registry-reconciliation-001.json"
+            )
+            for ref in records[control_id].test_evidence
+        )
 
 
 def test_promotion_evidence_does_not_grant_publication_or_change_component_claims():
@@ -186,16 +199,9 @@ CLOSED_SLICES = {
     "Slice 13.5 Stable GDC Baseline",
 }
 UNRESOLVED_ROOTS = {
-    "CTRL-GDC-000-026",
     "CTRL-GDC-001-013",
     "CTRL-GDC-001-014",
     "CTRL-GDC-001-015",
-    "CTRL-GDC-002-003",
-    "CTRL-GDC-003-004",
-    "CTRL-GDC-003-005",
-    "CTRL-GDC-003-006",
-    "CTRL-GDC-003-010",
-    "CTRL-GDC-003-011",
     "CTRL-GDC-005-010",
     "CTRL-GDC-005-012",
     "CTRL-GDC-005-013",
@@ -323,3 +329,170 @@ def test_unresolved_roots_remain_pending_in_slice_13_2():
         assert registry[control_id].target_phase == (
             "Slice 13.2 Registry Evidence Reconciliation"
         )
+
+
+# Slice 13.2 evidence reconciliation 003: provider negatives, check-source binding and pre-root continuity.
+EVIDENCE_003 = "governance/github/evidence/registry-reconciliation-003.json"
+PROVIDER_AUTHORITY_REVISION = "6c73661681d21d8e2715af16f10f776e563de507"
+ACTIONS_APP_ID = 15368
+AUTHORITY_APP_ID = 4864946
+RECONCILED_003 = {
+    "CTRL-GDC-000-026",
+    "CTRL-GDC-002-003",
+    "CTRL-GDC-003-004",
+    "CTRL-GDC-003-005",
+    "CTRL-GDC-003-006",
+    "CTRL-GDC-003-010",
+    "CTRL-GDC-003-011",
+}
+
+
+def _evidence_003():
+    return json.loads((ROOT / EVIDENCE_003).read_text(encoding="utf-8"))
+
+
+def _status_checks(ruleset):
+    (rule,) = [r for r in ruleset["rules"] if r["type"] == "required_status_checks"]
+    return rule["parameters"]
+
+
+def test_reconciliation_003_sources_are_pinned_to_authority():
+    sources = _evidence_003()["sources"]
+    assert sources["repository"] == "scnehaux/codex-authority"
+    assert sources["revision"] == PROVIDER_AUTHORITY_REVISION
+    for key in (
+        "provider_negative_001",
+        "provider_negative_001_responses",
+        "provider_negative_002",
+        "provider_negative_002_responses",
+        "provider_negative_002_programs",
+    ):
+        assert sources[key]["path"].startswith(
+            "governance/evidence/provider-negative-00"
+        )
+        assert re.fullmatch(r"[0-9a-f]{40}", sources[key]["git_blob"]), key
+    for key in ("provider_negative_001_responses", "provider_negative_002_responses"):
+        assert re.fullmatch(r"[0-9a-f]{64}", sources[key]["sha256"]), key
+    fixtures = [run["fixture"] for run in sources["runs"].values() if "fixture" in run]
+    assert len(fixtures) == 3
+    assert all(f.startswith("scnehaux/codex-provider-proof-") for f in fixtures)
+    for row in _evidence_003()["rows"].values():
+        assert row["request_id"]
+        if row["method"] != "GET" and "run" in row:
+            fixture = sources["runs"][row["run"]]["fixture"]
+            assert row["endpoint"].startswith("repos/" + fixture + "/")
+
+
+def test_provider_rows_show_negative_and_control_pairs():
+    rows = _evidence_003()["rows"]
+    assert rows["direct_update_control"]["http_status"] == 200
+    assert rows["direct_update_rejected"]["http_status"] == 422
+    assert "pull request" in rows["direct_update_rejected"]["message"]
+    for name in ("merge_commit_rejected", "rebase_rejected"):
+        assert rows[name]["http_status"] == 405
+    assert rows["squash_accepted"]["merged"] is True
+    assert rows["failing_check_rejected"]["http_status"] == 405
+    assert "is failing" in rows["failing_check_rejected"]["message"]
+    assert rows["passing_check_accepted"]["merged"] is True
+    pairs = (
+        ("behind_main_rejected", "behind_main_accepted_without_strict"),
+        ("user_status_rejected_by_bound_check", "user_status_accepted_without_binding"),
+    )
+    for negative, positive in pairs:
+        assert rows[negative]["http_status"] == 405
+        assert rows[positive]["http_status"] == 200
+        assert rows[negative]["request_body"] == rows[positive]["request_body"]
+        assert rows[negative]["endpoint"] == rows[positive]["endpoint"]
+    relaxed = rows["strict_relaxed"]["request_body"]["required_status_checks"]
+    assert relaxed["parameters"]["strict_required_status_checks_policy"] is False
+    unbound = rows["binding_removed"]["request_body"]["required_status_checks"]
+    assert all(
+        "integration_id" not in c
+        for c in unbound["parameters"]["required_status_checks"]
+    )
+    assert (
+        "expected GitHub app" in rows["user_status_rejected_by_bound_check"]["message"]
+    )
+    assert rows["new_head_without_check_rejected"]["http_status"] == 405
+    assert rows["head_branch_deleted_after_merge"]["http_status"] == 404
+
+
+def test_production_rules_after_binding_match_the_projection():
+    evidence = _evidence_003()
+    after = evidence["production_after_binding"]["ruleset"]
+    before = evidence["production_before_binding"]["ruleset"]
+    assert after["bypass_actors"] == [] and after["enforcement"] == "active"
+    assert _status_checks(after)["required_status_checks"] == [
+        {"context": "Governance Qualification", "integration_id": ACTIONS_APP_ID},
+        {"context": "Codex Governance Authority", "integration_id": AUTHORITY_APP_ID},
+    ]
+    assert _status_checks(before)["required_status_checks"][0] == {
+        "context": "Governance Qualification"
+    }
+    desired = json.loads(
+        (ROOT / "governance/github/main-ruleset.json").read_text(encoding="utf-8")
+    )
+    assert (
+        _status_checks(desired)["required_status_checks"][0]
+        == _status_checks(after)["required_status_checks"][0]
+    )
+    assert _status_checks(after)["strict_required_status_checks_policy"] is True
+    (pull,) = [r for r in after["rules"] if r["type"] == "pull_request"]
+    assert pull["parameters"]["allowed_merge_methods"] == ["squash"]
+    assert {"deletion", "non_fast_forward", "required_linear_history"} <= {
+        r["type"] for r in after["rules"]
+    }
+    settings = evidence["production_after_binding"]["repository_settings"]
+    assert settings["delete_branch_on_merge"] is True
+    policy = load_scm_enforcement_policy(ROOT)
+    assert policy.qualification.candidate.source_bound is True
+
+
+def test_policy_reassessment_adds_only_the_candidate_source_binding():
+    reassessed = _evidence_003()["policy_reassessment"]
+    raw = (ROOT / reassessed["path"]).read_bytes().replace(b"\r\n", b"\n")
+    line = reassessed["added_line"].encode() + b"\n"
+    assert raw.count(line) == 1
+    original = raw.replace(line, b"", 1)
+    blob = sha1(b"blob " + str(len(original)).encode() + b"\0" + original).hexdigest()
+    assert blob == reassessed["accepted_blob"]
+
+
+def test_main_history_exceptions_are_disclosed_and_predate_the_ruleset():
+    history = _evidence_003()["main_history"]
+    exceptions = history["exceptions"]
+    assert len(exceptions) == 3
+    assert history["without_merged_pull_request"] == list(exceptions)
+    assert history["without_qualification"] == list(exceptions)[:2]
+    assert (
+        history["first_parent_commits"]
+        - history["governance_qualification_success_by_actions"]
+        == 2
+    )
+    assert "Genesis root" in exceptions[history["without_qualification"][0]]
+    assert history["ruleset_created_at"].startswith("2026-09-14")
+    claims = _evidence_003()["claims"]
+    assert claims["pre_root_qualification_proven"] is False
+    limits = " ".join(_evidence_003()["claim_limits"])
+    assert "release notes" in limits and "accepted by the owner" in limits
+
+
+def test_reconciliation_003_controls_are_bound_to_the_registry():
+    evidence = _evidence_003()
+    registry = _registry()
+    assert set(evidence["controls"]) == RECONCILED_003
+    for control_id, entry in evidence["controls"].items():
+        record = registry[control_id]
+        assert entry["assessment"] == "verified"
+        assert entry["method"] in evidence["methods"]
+        assert entry["basis"]
+        assert all(name in evidence["rows"] for name in entry["rows"])
+        assert record.evidence_status == "verified"
+        assert record.release_class == "root-of-trust"
+        assert f"{EVIDENCE_003}#controls/{control_id}" in record.test_evidence
+    for claim in (
+        "full_mirror_equivalence_proven",
+        "effective_enforcement_proven",
+        "two_party_review_proven",
+    ):
+        assert evidence["claims"][claim] is False, claim
