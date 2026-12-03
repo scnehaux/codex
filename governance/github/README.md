@@ -68,10 +68,23 @@ full-mirror equivalence, independent human review and native Git default deletio
 are not proven. These historical records provide scoped control evidence; they
 are not a live-state feed, a provider signature or a publication permit.
 
-The three proposed evidence-status changes are a candidate governed assessment.
-Four Slice 13.2 obligations remain pending, including complete short-lived-branch
-evidence and automatic cleanup. No source record is rewritten, and no provider
-setting, App scope, credential or publication activation changes here.
+The three evidence-status changes of reconciliation 001 rewrote no source record and
+changed no provider setting, App scope, credential or publication activation.
+Four Slice 13.2 obligations remained pending there, including complete short-lived-branch
+evidence and automatic cleanup. The [registry reconciliation 003](evidence/registry-reconciliation-003.json)
+closes them with Authority provider-negative-002: a strict behind-main refusal and an
+App-bound check refusal, each with a single-variable control, automatic head-branch
+deletion, and a read-only production observation.
+
+### Candidate qualification source binding
+
+`Governance Qualification` must be satisfied by the GitHub Actions App (integration
+15368), not by any commit status with the same name. The SCM policy states this as
+`qualification.candidate.source_bound: true`; `main-ruleset.json` projects it as the
+check's `integration_id`, the projection audit rejects a missing or different binding,
+and the live observer reports `candidate_check_source_bound` drift. The owner applied
+the binding to production ruleset `23193929` on 3 December 2026; no App scope,
+credential or publication activation changed.
 
 ---
 

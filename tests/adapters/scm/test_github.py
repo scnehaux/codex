@@ -61,7 +61,7 @@ def test_current_github_projection_matches_provider_neutral_policy():
         if rule["type"] == "required_status_checks"
     )
     assert status["parameters"]["required_status_checks"] == [
-        {"context": "Governance Qualification"},
+        {"context": "Governance Qualification", "integration_id": 15368},
         {"context": "Codex Governance Authority", "integration_id": 4864946},
     ]
 
@@ -87,6 +87,20 @@ def test_active_bootstrap_review_exception_projects_effective_state():
         pull["parameters"]["require_code_owner_review"]
         is policy.review.effective_require_qualified_owner_approval
     )
+
+
+def test_unbound_candidate_check_is_projection_drift(tmp_path):
+    root = _copy(tmp_path)
+    path = root / "governance/github/main-ruleset.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    status = next(r for r in data["rules"] if r["type"] == "required_status_checks")
+    for check in (
+        {"context": "Governance Qualification"},
+        {"context": "Governance Qualification", "integration_id": 4864946},
+    ):
+        status["parameters"]["required_status_checks"] = [check]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        assert "candidate-check-projection-mismatch" in _codes(root)
 
 
 def test_ruleset_projection_drift_is_detected(tmp_path):
@@ -401,7 +415,7 @@ def test_authority_binding_and_codeowners_projection_drift(tmp_path):
         if rule["type"] == "required_status_checks"
     )
     assert status["parameters"]["required_status_checks"] == [
-        {"context": "Governance Qualification"},
+        {"context": "Governance Qualification", "integration_id": 15368},
         {"context": "Codex Governance Authority", "integration_id": 4242},
     ]
 

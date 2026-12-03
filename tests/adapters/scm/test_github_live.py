@@ -39,7 +39,10 @@ def _detail():
                 "parameters": {
                     "strict_required_status_checks_policy": True,
                     "required_status_checks": [
-                        {"context": "Governance Qualification"},
+                        {
+                            "context": "Governance Qualification",
+                            "integration_id": 15368,
+                        },
                         {
                             "context": "Codex Governance Authority",
                             "integration_id": 4242,
@@ -68,6 +71,7 @@ def test_normalized_ruleset_matches_current_effective_policy():
     assert effective.force_push_allowed is False
     assert effective.required_approvals == 0
     assert effective.candidate_check_context == "Governance Qualification"
+    assert effective.candidate_check_source_bound is True
     assert effective.external_authority_check_required is True
     assert effective.external_authority_check_context == "Codex Governance Authority"
     assert effective.external_authority_source_bound is True
@@ -130,6 +134,7 @@ def test_github_live_fail_closed_and_partial_observation_paths():
     assert empty_rules.force_push_allowed is True
     assert empty_rules.external_authority_check_required is False
     assert empty_rules.external_authority_source_bound is False
+    assert empty_rules.candidate_check_source_bound is False
 
     missing_external = _detail()
     status = next(
@@ -138,7 +143,7 @@ def test_github_live_fail_closed_and_partial_observation_paths():
         if rule["type"] == "required_status_checks"
     )
     status["parameters"]["required_status_checks"] = [
-        {"context": "Governance Qualification"}
+        {"context": "Governance Qualification", "integration_id": 15368}
     ]
     evidence = observe_github_state(
         repository="scnehaux/codex",
@@ -168,6 +173,27 @@ def test_github_live_fail_closed_and_partial_observation_paths():
         observation_time="2026-09-05T00:00:00+00:00",
     )
     assert evidence.drift == ("external_authority_source_bound",)
+
+    for candidate in (
+        {"context": "Governance Qualification"},
+        {"context": "Governance Qualification", "integration_id": 4242},
+    ):
+        unbound_candidate = _detail()
+        status = next(
+            rule
+            for rule in unbound_candidate["rules"]
+            if rule["type"] == "required_status_checks"
+        )
+        status["parameters"]["required_status_checks"][0] = candidate
+        evidence = observe_github_state(
+            repository="scnehaux/codex",
+            observed_revision="abc",
+            policy=POLICY,
+            rulesets_payload=[{"id": 7, "name": "main-governance"}],
+            ruleset_detail=unbound_candidate,
+            observation_time="2026-09-05T00:00:00+00:00",
+        )
+        assert evidence.drift == ("candidate_check_source_bound",)
 
     evidence = observe_github_state(
         repository="scnehaux/codex",

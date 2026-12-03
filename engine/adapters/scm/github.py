@@ -11,6 +11,9 @@ import yaml
 from engine.control.governance.scm_policy import SCMEnforcementPolicy
 
 
+# GitHub Actions App: the only source allowed to satisfy the candidate qualification check.
+GITHUB_ACTIONS_INTEGRATION_ID = 15368
+
 ACTION_RE = re.compile(r"^actions/(checkout|setup-python|setup-node)@([0-9a-f]{40})$")
 
 
@@ -41,6 +44,14 @@ def _check(
 ) -> None:
     if not condition:
         findings.append(_finding(code, message))
+
+
+def candidate_check(policy: SCMEnforcementPolicy) -> dict[str, Any]:
+    """Required-status-check entry for the candidate qualification job."""
+    check: dict[str, Any] = {"context": policy.qualification.candidate.context}
+    if policy.qualification.candidate.source_bound:
+        check["integration_id"] = GITHUB_ACTIONS_INTEGRATION_ID
+    return check
 
 
 def _mapping(value: object) -> Mapping[str, Any]:
@@ -233,9 +244,7 @@ def audit_github_projection(
     status = _mapping(_mapping(rules.get("required_status_checks")).get("parameters"))
     status_checks = status.get("required_status_checks")
     expected_checks = (
-        [{"context": policy.qualification.candidate.context}]
-        if policy.qualification.candidate.required
-        else []
+        [candidate_check(policy)] if policy.qualification.candidate.required else []
     )
     _check(
         status_checks == expected_checks,
