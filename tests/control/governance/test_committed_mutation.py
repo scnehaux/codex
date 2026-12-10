@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 
 from engine.control.governance.committed_mutation import (
@@ -307,3 +308,146 @@ def test_assert_committed_mutation_integrity_success_and_failure(tmp_path):
             root,
             base_ref=failing_base,
         )
+
+
+def guideline(version, semantics, extra=""):
+    return doc(
+        "GDC-906",
+        version,
+        "## 2. Policy\n\n### 2.3 Semantic Definitions\n\n"
+        f"{semantics}\n\n### 2.4 Next\n\nUnrelated text.{extra}",
+    )
+
+
+def schema(target="GDC-906-widget-guideline.md", rule="1"):
+    config = {"target_doc": target} if target is not None else {}
+    return json.dumps({"config": config, "properties": {"rule": {"const": rule}}})
+
+
+def rule_repo(tmp_path):
+    root = init(tmp_path)
+    (root / "governance").mkdir()
+    (root / "schemas").mkdir()
+    (root / "templates").mkdir()
+    validators = root / "engine" / "control" / "validators" / "domains"
+    validators.mkdir(parents=True)
+    (root / "governance" / "GDC-906-widget-guideline.md").write_text(
+        guideline("0.0.1", "A widget has one rule."), encoding="utf-8"
+    )
+    (root / "governance" / "GDC-002-quality-rubric.md").write_text(
+        doc("GDC-002", "0.0.1"), encoding="utf-8"
+    )
+    (root / "templates" / "review-score-sheet.md").write_text(
+        "sheet\n", encoding="utf-8"
+    )
+    (root / "schemas" / "widget.schema.json").write_text(schema(), encoding="utf-8")
+    (validators / "widget_validator.py").write_text("RULE = 1\n", encoding="utf-8")
+    return root, commit(root, "base")
+
+
+def codes(report):
+    return sorted(f.code for f in report.findings)
+
+
+def test_rule_change_without_semantic_definitions_is_refused(tmp_path):
+    root, base = rule_repo(tmp_path)
+    (root / "schemas" / "widget.schema.json").write_text(
+        schema(rule="2"), encoding="utf-8"
+    )
+    (root / "governance" / "GDC-906-widget-guideline.md").write_text(
+        guideline("0.0.2", "A widget has one rule.", extra="\nOther edit."),
+        encoding="utf-8",
+    )
+    commit(root, "tighten the widget rule")
+
+    report = audit_committed_mutation_integrity(root, base_ref=base)
+    assert codes(report) == ["rule-semantic-definitions-not-reconciled"]
+    assert report.findings[0].path == "schemas/widget.schema.json"
+
+
+def test_rule_change_with_semantic_definitions_passes(tmp_path):
+    root, base = rule_repo(tmp_path)
+    (root / "schemas" / "widget.schema.json").write_text(
+        schema(rule="2"), encoding="utf-8"
+    )
+    (root / "governance" / "GDC-906-widget-guideline.md").write_text(
+        guideline("0.0.2", "A widget has rule two, because rule one was ambiguous."),
+        encoding="utf-8",
+    )
+    commit(root, "tighten the widget rule")
+
+    report = audit_committed_mutation_integrity(root, base_ref=base)
+    assert report.ok
+
+
+def test_validator_change_needs_semantics_or_an_explicit_declaration(tmp_path):
+    root, base = rule_repo(tmp_path)
+    path = (
+        root / "engine" / "control" / "validators" / "domains" / "widget_validator.py"
+    )
+    path.write_text("RULE = 1  # same rule\n", encoding="utf-8")
+    commit(root, "refactor the widget validator")
+    report = audit_committed_mutation_integrity(root, base_ref=base)
+    assert codes(report) == ["rule-semantic-definitions-not-reconciled"]
+    assert (
+        report.findings[0].path
+        == "engine/control/validators/domains/widget_validator.py"
+    )
+
+    path.write_text("RULE = 1  # same rule, renamed\n", encoding="utf-8")
+    commit(root, "rename only\n\nRule-Semantics: unchanged")
+    assert audit_committed_mutation_integrity(root, base_ref=base).ok
+
+
+def test_rule_change_with_a_guideline_lacking_semantic_definitions_is_refused(tmp_path):
+    root, base = rule_repo(tmp_path)
+    (root / "schemas" / "widget.schema.json").write_text(
+        schema(rule="2"), encoding="utf-8"
+    )
+    (root / "governance" / "GDC-906-widget-guideline.md").write_text(
+        doc("GDC-906", "0.0.2", "## 2. Policy\n\nNo definitions."), encoding="utf-8"
+    )
+    commit(root, "drop the definitions")
+
+    report = audit_committed_mutation_integrity(root, base_ref=base)
+    assert codes(report) == ["rule-semantic-definitions-missing"]
+    assert report.findings[0].path == "governance/GDC-906-widget-guideline.md"
+
+
+def test_rule_change_must_synchronize_both_qualitative_artifacts(tmp_path):
+    root, base = rule_repo(tmp_path)
+    (root / "schemas" / "widget.schema.json").write_text(
+        schema(rule="2"), encoding="utf-8"
+    )
+    (root / "governance" / "GDC-906-widget-guideline.md").write_text(
+        guideline("0.0.2", "A widget now needs a measured NFR."), encoding="utf-8"
+    )
+    (root / "governance" / "GDC-002-quality-rubric.md").write_text(
+        doc("GDC-002", "0.0.2", "new NFR criterion"), encoding="utf-8"
+    )
+    commit(root, "rubric only")
+    report = audit_committed_mutation_integrity(root, base_ref=base)
+    assert codes(report) == ["qualitative-governance-not-synchronized"]
+    assert report.findings[0].path == "templates/review-score-sheet.md"
+
+    (root / "templates" / "review-score-sheet.md").write_text(
+        "sheet\nNFR row\n", encoding="utf-8"
+    )
+    commit(root, "score sheet too")
+    assert audit_committed_mutation_integrity(root, base_ref=base).ok
+
+
+def test_qualitative_artifacts_alone_and_unguided_schemas_are_not_rule_changes(
+    tmp_path,
+):
+    root, base = rule_repo(tmp_path)
+    (root / "governance" / "GDC-002-quality-rubric.md").write_text(
+        doc("GDC-002", "0.0.2", "promotion metadata only"), encoding="utf-8"
+    )
+    (root / "schemas" / "radar.schema.json").write_text(
+        schema(target=None), encoding="utf-8"
+    )
+    (root / "schemas" / "broken.schema.json").write_text("[1]", encoding="utf-8")
+    commit(root, "unrelated changes")
+
+    assert audit_committed_mutation_integrity(root, base_ref=base).ok

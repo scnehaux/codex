@@ -80,7 +80,7 @@ def test_git_repository_context_is_explicit_and_deterministic():
         GitRepositoryContext("repo", ArchitectureNamespace("a", "b"), "HEAD")
 
 
-def test_git_source_provenance_round_trips_and_verifies_content():
+def test_git_source_provenance_verifies_content():
     content = "hello\n"
     digest = __import__("hashlib").sha256(content.encode()).hexdigest()
     provenance = GitSourceProvenance(_context("b" * 40), "systems/SAD-001.md", digest)
@@ -88,17 +88,11 @@ def test_git_source_provenance_round_trips_and_verifies_content():
     assert provenance.source_reference.revision == "b" * 40
     assert provenance.source_reference.content_digest == digest
     assert provenance.origin.startswith("git+repo://")
-    assert GitSourceProvenance.from_record(provenance.to_record()) == provenance
-    assert GitSourceProvenance.from_record(provenance.to_record()).provenance_id == (
-        provenance.provenance_id
-    )
     provenance.verify_content(content)
     provenance.verify_content(content.encode())
 
     with pytest.raises(ValueError, match="digest"):
         provenance.verify_content("tampered")
-    with pytest.raises(ValueError, match="fields"):
-        GitSourceProvenance.from_record({"repository_id": "x"})  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="64-character"):
         GitSourceProvenance(_context("b" * 40), "x.md", "bad")
     with pytest.raises(TypeError, match="context"):

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from pathlib import Path
+import re
 import subprocess
 from typing import Callable, Sequence
 
@@ -14,6 +16,21 @@ from engine.control.governance.mutation import (
 )
 
 GitRunner = Callable[[Sequence[str]], GitResult]
+
+# GDC-005 section 3: a per-artifact rule lives in its schema or its domain validator.
+_RULE_SCHEMA_RE = re.compile(r"^schemas/([a-z]+)\.schema\.json$")
+_RULE_VALIDATOR_RE = re.compile(
+    r"^engine/control/validators/domains/([a-z]+)_validator\.py$"
+)
+_SEMANTIC_HEADING_RE = re.compile(
+    r"^(#{2,6})\s+(?:\d+(?:\.\d+)*\.?\s+)?Semantic Definitions\s*$"
+)
+_HEADING_RE = re.compile(r"^(#{1,6})\s")
+RULE_SEMANTICS_UNCHANGED = "Rule-Semantics: unchanged"
+QUALITATIVE_GOVERNANCE = (
+    "governance/GDC-002-quality-rubric.md",
+    "templates/review-score-sheet.md",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +104,97 @@ def _parse_entry(raw: str):
         )
     path = _normalize(parts[1])
     return (status, path, path), ()
+
+
+def _semantic_definitions(text: str) -> str | None:
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        heading = _SEMANTIC_HEADING_RE.match(line.strip())
+        if heading is None:
+            continue
+        level = len(heading.group(1))
+        body: list[str] = []
+        for following in lines[index + 1 :]:
+            boundary = _HEADING_RE.match(following)
+            if boundary is not None and len(boundary.group(1)) <= level:
+                break
+            body.append(following.rstrip())
+        return "\n".join(body).strip()
+    return None
+
+
+def _rule_guideline(git: GitRunner, refs: Sequence[str], artifact: str) -> str | None:
+    for ref in refs:
+        shown = git(["show", f"{ref}:schemas/{artifact}.schema.json"])
+        if shown.returncode != 0:
+            continue
+        try:
+            config = json.loads(shown.stdout).get("config")
+        except (ValueError, AttributeError):
+            continue
+        target = config.get("target_doc") if isinstance(config, dict) else None
+        if isinstance(target, str) and target.endswith("-guideline.md"):
+            return f"governance/{target}"
+    return None
+
+
+def _rule_flow_findings(
+    git: GitRunner, merge_base: str, head_ref: str, changed: set[str]
+) -> list[MutationFinding]:
+    """GDC-005 section 3: a rule change carries its semantic and qualitative reconciliation."""
+    rules: dict[str, str] = {}
+    for path in sorted(changed):
+        match = _RULE_SCHEMA_RE.match(path) or _RULE_VALIDATOR_RE.match(path)
+        if match is not None:
+            rules.setdefault(match.group(1), path)
+
+    findings: list[MutationFinding] = []
+    reconciled = False
+    log = git(["log", "--format=%B", f"{merge_base}..{head_ref}"])
+    declared_unchanged = log.returncode == 0 and any(
+        line.strip() == RULE_SEMANTICS_UNCHANGED for line in log.stdout.splitlines()
+    )
+    for artifact, rule_path in sorted(rules.items()):
+        guideline = _rule_guideline(git, (head_ref, merge_base), artifact)
+        if guideline is None:
+            continue
+        reconciled = True
+        before = _semantic_definitions(
+            git(["show", f"{merge_base}:{guideline}"]).stdout
+        )
+        after = _semantic_definitions(git(["show", f"{head_ref}:{guideline}"]).stdout)
+        if after is None:
+            findings.append(
+                MutationFinding(
+                    "rule-semantic-definitions-missing",
+                    guideline,
+                    f"{rule_path} changes a rule but the guideline has no Semantic Definitions section",
+                )
+            )
+        elif before == after and not declared_unchanged:
+            findings.append(
+                MutationFinding(
+                    "rule-semantic-definitions-not-reconciled",
+                    rule_path,
+                    f"update the Semantic Definitions of {guideline} (GDC-005 section 3 step 3), "
+                    f"or declare '{RULE_SEMANTICS_UNCHANGED}' in a commit message",
+                )
+            )
+
+    touched = [path for path in QUALITATIVE_GOVERNANCE if path in changed]
+    if reconciled and touched and len(touched) != len(QUALITATIVE_GOVERNANCE):
+        for path in QUALITATIVE_GOVERNANCE:
+            if path not in touched:
+                findings.append(
+                    MutationFinding(
+                        "qualitative-governance-not-synchronized",
+                        path,
+                        "a rule change that updates qualitative governance must update "
+                        "the quality rubric and the review score sheet together "
+                        "(GDC-005 section 3 step 4)",
+                    )
+                )
+    return findings
 
 
 def audit_committed_mutation_integrity(
@@ -163,6 +271,7 @@ def audit_committed_mutation_integrity(
 
     findings: list[MutationFinding] = []
     checked = 0
+    changed: set[str] = set()
 
     for raw in diff.stdout.splitlines():
         if not raw.strip():
@@ -173,6 +282,7 @@ def audit_committed_mutation_integrity(
             continue
 
         status, old_path, new_path = entry
+        changed.update((old_path, new_path))
         governed_before = is_governed_document_path(old_path)
         governed_after = is_governed_document_path(new_path)
         if not governed_before and not governed_after:
@@ -240,6 +350,8 @@ def audit_committed_mutation_integrity(
 
         assert after is not None
         findings.extend(validate_document_mutation(before, after))
+
+    findings.extend(_rule_flow_findings(git, merge_base, head_ref, changed))
 
     return CommittedMutationReport(
         base_ref, merge_base, head_ref, checked, tuple(findings)

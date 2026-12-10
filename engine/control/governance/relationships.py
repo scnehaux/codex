@@ -45,25 +45,6 @@ def relationship_specs_for_source(
     return runtime.relationships.by_source.get(normalized, ())
 
 
-def relationship_spec_for(
-    source_type: str | None,
-    metadata_field: str,
-    *,
-    framework: ExecutableFramework | None = None,
-) -> RelationshipSpec | None:
-    matches = tuple(
-        spec
-        for spec in relationship_specs_for_source(source_type, framework=framework)
-        if spec.metadata_field == metadata_field
-    )
-    if len(matches) > 1:
-        raise RuntimeError(
-            f"Relationship registry is ambiguous for source={source_type!r}, "
-            f"field={metadata_field!r}"
-        )
-    return matches[0] if matches else None
-
-
 def relationship_fields_for_source(
     source_type: str | None, *, framework: ExecutableFramework | None = None
 ) -> frozenset[str]:

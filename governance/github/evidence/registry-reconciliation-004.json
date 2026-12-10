@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "kind": "codex-registry-evidence-reconciliation",
+  "recorded_date": "2026-12-10",
+  "codex_baseline": "85554fa90bc75349a640305ad3468fcd08246d9d",
+  "scope": "GDC-001 section 2.10 dead code and coverage integrity for engine/control, and the GDC-005 section 3 rule reconciliation flow; repository-local evidence, no provider change, permit, activation or standing publication authority.",
+  "methods": {
+    "test": "NIST SP 800-53A Rev. 5: exercise objects under specified conditions and compare actual with expected behaviour (here: repository gates with negative controls, and synthetic Git repositories).",
+    "examine": "NIST SP 800-53A Rev. 5: review, inspect or analyse assessment objects (here: the coverage report of the full regression run)."
+  },
+  "dead_code_audit": {
+    "scope": "engine/control/**/*.py",
+    "files": 67,
+    "definitions": 436,
+    "rule": "Every function, method and class under engine/control is named by non-test code (engine, scripts, generators, conftest.py) or bound by name in the compiled framework contract; dunder methods are exempt.",
+    "findings": [
+      {
+        "path": "engine/control/config/loader.py",
+        "name": "validate_severity_schema",
+        "disposition": "removed",
+        "basis": "Only the test validator factory called it; production checks severity completeness through the compiled framework and the registry integrity audit. The check moved into tests/support/validators.py."
+      },
+      {
+        "path": "engine/control/config/loader.py",
+        "name": "validate_blocking_severities",
+        "disposition": "removed",
+        "basis": "Only the test validator factory called it; the check moved into tests/support/validators.py."
+      },
+      {
+        "path": "engine/control/framework/relationships.py",
+        "name": "relationship_runtime",
+        "disposition": "removed",
+        "basis": "Legacy accessor; production reads executable_framework().relationships."
+      },
+      {
+        "path": "engine/control/governance/controls.py",
+        "name": "extract_normative_statements",
+        "disposition": "wired",
+        "basis": "Registry coverage drift now runs in the registry integrity audit at every CLI start, not only in a test."
+      },
+      {
+        "path": "engine/control/governance/controls.py",
+        "name": "coverage_drift",
+        "disposition": "wired",
+        "basis": "Registry coverage drift now runs in the registry integrity audit at every CLI start, not only in a test."
+      },
+      {
+        "path": "engine/control/governance/relationships.py",
+        "name": "relationship_spec_for",
+        "disposition": "removed",
+        "basis": "Production iterates relationship_specs_for_source; the tests keep a local lookup."
+      },
+      {
+        "path": "engine/control/parsing/markdown_ast.py",
+        "name": "normalize_section",
+        "disposition": "removed",
+        "basis": "Superseded by extract_sections_normalized."
+      },
+      {
+        "path": "engine/control/repository/git_ingestion.py",
+        "name": "to_record",
+        "disposition": "removed",
+        "basis": "No production code persists or reloads Git source provenance records."
+      },
+      {
+        "path": "engine/control/repository/git_ingestion.py",
+        "name": "from_record",
+        "disposition": "removed",
+        "basis": "No production code persists or reloads Git source provenance records."
+      }
+    ],
+    "unreferenced_after": 0
+  },
+  "commented_out_code": {
+    "tool": "ruff 0.15.20 ERA001",
+    "scope": "engine tests generators scripts conftest.py (the make lint-code paths)",
+    "findings": [
+      {
+        "path": "engine/control/validators/base.py",
+        "disposition": "reworded",
+        "basis": "An example in a comment, not code; reworded so the rule can be enforced without an exception."
+      }
+    ],
+    "findings_after": 0
+  },
+  "coverage_integrity": {
+    "report": "pytest-cov statement coverage of the full regression (--cov=engine)",
+    "total_percent": 98.64,
+    "per_file_floor": 95.0,
+    "engine_control_files": 65,
+    "lowest_engine_control_file": {
+      "path": "engine/control/repository/assembler.py",
+      "percent": 95.79
+    },
+    "exclusions": [],
+    "pragmas": 0
+  },
+  "failure_paths": {
+    "measure": "raise statements under engine/control executed by at least one test",
+    "raise_statements": 218,
+    "executed": 197,
+    "not_executed": [
+      {
+        "path": "engine/control/framework/artifacts.py",
+        "line": 88,
+        "function": "compile_artifact_runtime"
+      },
+      {
+        "path": "engine/control/framework/artifacts.py",
+        "line": 101,
+        "function": "compile_artifact_runtime"
+      },
+      {
+        "path": "engine/control/framework/contracts.py",
+        "line": 97,
+        "function": "_load_yaml"
+      },
+      {
+        "path": "engine/control/framework/contracts.py",
+        "line": 614,
+        "function": "load_framework_contract_set"
+      },
+      {
+        "path": "engine/control/framework/contracts.py",
+        "line": 65,
+        "function": "_unique_mapping"
+      },
+      {
+        "path": "engine/control/framework/contracts.py",
+        "line": 463,
+        "function": "_load_company_pack"
+      },
+      {
+        "path": "engine/control/framework/executable.py",
+        "line": 265,
+        "function": "_compile_governance"
+      },
+      {
+        "path": "engine/control/fs/crawler.py",
+        "line": 196,
+        "function": "build_metadata_registry"
+      },
+      {
+        "path": "engine/control/governance/genesis.py",
+        "line": 83,
+        "function": "parse_frontmatter"
+      },
+      {
+        "path": "engine/control/governance/scm_observer.py",
+        "line": 115,
+        "function": "validate_live_evidence"
+      },
+      {
+        "path": "engine/control/repository/assembler.py",
+        "line": 75,
+        "function": "artifact_from_metadata"
+      },
+      {
+        "path": "engine/control/repository/assembler.py",
+        "line": 175,
+        "function": "load"
+      },
+      {
+        "path": "engine/control/repository/assembler.py",
+        "line": 121,
+        "function": "artifact_from_metadata"
+      },
+      {
+        "path": "engine/control/repository/git_ingestion.py",
+        "line": 210,
+        "function": "__post_init__"
+      },
+      {
+        "path": "engine/control/repository/git_ingestion.py",
+        "line": 240,
+        "function": "__init__"
+      },
+      {
+        "path": "engine/control/repository/git_ingestion.py",
+        "line": 179,
+        "function": "__post_init__"
+      },
+      {
+        "path": "engine/control/repository/snapshot.py",
+        "line": 65,
+        "function": "__post_init__"
+      },
+      {
+        "path": "engine/control/repository/snapshot.py",
+        "line": 67,
+        "function": "__post_init__"
+      },
+      {
+        "path": "engine/control/simulation/graph.py",
+        "line": 14,
+        "function": "_required"
+      },
+      {
+        "path": "engine/control/simulation/graph.py",
+        "line": 167,
+        "function": "simulate_graph"
+      },
+      {
+        "path": "engine/control/validators/structure_rules.py",
+        "line": 112,
+        "function": "_validate_nfr_taxonomy"
+      }
+    ]
+  },
+  "rule_reconciliation_flow": {
+    "gate": "engine/control/governance/committed_mutation.py",
+    "runs": "make mutation-ci-check in Governance Qualification on every pull request and every push to main",
+    "test_module": "tests/control/governance/test_committed_mutation.py",
+    "declaration": "Rule-Semantics: unchanged",
+    "rows": {
+      "rule_change_without_semantics": {
+        "test": "test_rule_change_without_semantic_definitions_is_refused",
+        "expected": "refused",
+        "finding": "rule-semantic-definitions-not-reconciled"
+      },
+      "rule_change_with_semantics": {
+        "test": "test_rule_change_with_semantic_definitions_passes",
+        "expected": "accepted",
+        "finding": null
+      },
+      "validator_change_undeclared": {
+        "test": "test_validator_change_needs_semantics_or_an_explicit_declaration",
+        "expected": "refused",
+        "finding": "rule-semantic-definitions-not-reconciled"
+      },
+      "validator_change_declared_unchanged": {
+        "test": "test_validator_change_needs_semantics_or_an_explicit_declaration",
+        "expected": "accepted",
+        "finding": null
+      },
+      "guideline_without_semantic_definitions": {
+        "test": "test_rule_change_with_a_guideline_lacking_semantic_definitions_is_refused",
+        "expected": "refused",
+        "finding": "rule-semantic-definitions-missing"
+      },
+      "rubric_without_score_sheet": {
+        "test": "test_rule_change_must_synchronize_both_qualitative_artifacts",
+        "expected": "refused",
+        "finding": "qualitative-governance-not-synchronized"
+      },
+      "rubric_with_score_sheet": {
+        "test": "test_rule_change_must_synchronize_both_qualitative_artifacts",
+        "expected": "accepted",
+        "finding": null
+      },
+      "non_rule_changes": {
+        "test": "test_qualitative_artifacts_alone_and_unguided_schemas_are_not_rule_changes",
+        "expected": "accepted",
+        "finding": null
+      }
+    }
+  },
+  "claims": {
+    "test_only_definitions_removed": true,
+    "commented_out_code_blocked": true,
+    "coverage_exclusions_absent": true,
+    "rule_flow_gate_tested": true,
+    "branch_reachability_proven": false,
+    "mutation_testing_performed": false,
+    "production_rule_change_observed": false,
+    "two_party_review_proven": false
+  },
+  "claim_limits": [
+    "The dead-code gate is name based: a dead definition that shares its name with a used one passes, and unreachable branches inside reachable functions are found only by review and the per-file floor.",
+    "Coverage is statement coverage; branch coverage and mutation testing are not measured.",
+    "Failure paths that are not executed are listed, not proven unreachable; GDC-001 2.10 allows reachable defensive behaviour to stay uncovered within the per-file floor.",
+    "The rule reconciliation gate is demonstrated on synthetic Git repositories; no production rule change has happened since it was added.",
+    "Global rules (base.schema.json and shared validators) document their meaning in GDC-001, which has no Semantic Definitions section; the gate covers per-artifact rules with a guideline.",
+    "Whether a rule has qualitative impact, and whether the semantic text is adequate, is judged by the owner review of the GDC change; the human gate runs under the GDC-003 bootstrap exception (single reviewer)."
+  ],
+  "controls": {
+    "CTRL-GDC-001-013": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": ["dead_code_audit", "commented_out_code"],
+      "basis": "Production definitions with no non-test reference and commented-out code now fail CI; the nine test-only definitions found were removed or wired into production."
+    },
+    "CTRL-GDC-001-014": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": ["coverage_integrity", "dead_code_audit"],
+      "basis": "Coverage measures all of engine with no exclusion, every file meets the floor, and no production definition is covered only by tests."
+    },
+    "CTRL-GDC-001-015": {
+      "assessment": "verified",
+      "method": "examine",
+      "rows": ["failure_paths", "coverage_integrity"],
+      "basis": "The full regression executes the measured share of failure paths; the rest are listed for review, and their adequacy is accepted by the owner on merge."
+    },
+    "CTRL-GDC-005-010": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": ["rule_reconciliation_flow"],
+      "basis": "The committed mutation audit refuses a rule change that skips the semantic or qualitative reconciliation and accepts one that follows the flow."
+    },
+    "CTRL-GDC-005-012": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": ["rule_reconciliation_flow"],
+      "basis": "A rule change needs a Semantic Definitions change in its guideline, which forces a GDC version bump and the owner review record, or an explicit declaration that semantics are unchanged."
+    },
+    "CTRL-GDC-005-013": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": ["rule_reconciliation_flow"],
+      "basis": "Within a rule change the rubric and the review score sheet change together; qualitative impact is judged at the owner review of the GDC change."
+    }
+  }
+}

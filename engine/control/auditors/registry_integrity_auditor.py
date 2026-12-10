@@ -10,6 +10,8 @@ import jsonschema
 
 from engine.control.framework.executable import executable_framework
 from engine.control.governance.controls import (
+    coverage_drift,
+    extract_normative_statements,
     load_control_registry,
     load_target_phases,
     registry_structure_errors,
@@ -354,6 +356,19 @@ def _control_findings(repo_root: Path) -> list[str]:
         f"CONTROL {message}"
         for message in registry_structure_errors(records, target_phases)
     ]
+
+    statements = tuple(
+        statement
+        for path in sorted((repo_root / "governance").glob("GDC-*.md"))
+        for statement in extract_normative_statements(path)
+    )
+    missing, stale = coverage_drift(statements, records)
+    findings.extend(
+        f"CONTROL normative statement has no registry record: {key}" for key in missing
+    )
+    findings.extend(
+        f"CONTROL registry record has no normative statement: {key}" for key in stale
+    )
 
     for record in records:
         if record.evidence_status != "verified":

@@ -109,6 +109,7 @@ This index documents the test suite utilities and fixtures.
 | **test_severity_findings_detect_missing_and_extra_mapping**                   | _(No docstring provided)_ |
 | **test_evidence_path_exists_supports_literal_glob_and_pytest_node**           | _(No docstring provided)_ |
 | **test_control_findings_has_no_false_positive_for_current_evidence_paths**    | _(No docstring provided)_ |
+| **test_control_findings_report_registry_coverage_drift**                      | _(No docstring provided)_ |
 | **test_audit_fail_closed_on_schema_boot_error**                               | _(No docstring provided)_ |
 | **test_validator_findings_detect_orphan_schema_and_doc_type_mismatch**        | _(No docstring provided)_ |
 | **test_custom_keyword_walker_covers_items_list_dependencies_and_annotations** | _(No docstring provided)_ |
@@ -123,13 +124,11 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/config/test_loader.py`
 
-| Function                                                  | Description                                                                                                                                    |
-| :-------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| **test_load_json_schema_file_success**                    | Validates that a valid JSON schema file is successfully parsed.<br>Mocks the file system read operation to return a predefined JSON structure. |
-| **test_load_json_schema_file_not_found**                  | Validates the behavior when a schema file is missing.<br>Ensures that a FileNotFoundError is properly raised.                                  |
-| **test_validate_severity_schema_unknown_rule**            | _(No docstring provided)_                                                                                                                      |
-| **test_validate_blocking_severities_missing_and_unknown** | _(No docstring provided)_                                                                                                                      |
-| **test_load_json_schema_file_invalid_json**               | _(No docstring provided)_                                                                                                                      |
+| Function                                    | Description                                                                                                                                    |
+| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| **test_load_json_schema_file_success**      | Validates that a valid JSON schema file is successfully parsed.<br>Mocks the file system read operation to return a predefined JSON structure. |
+| **test_load_json_schema_file_not_found**    | Validates the behavior when a schema file is missing.<br>Ensures that a FileNotFoundError is properly raised.                                  |
+| **test_load_json_schema_file_invalid_json** | _(No docstring provided)_                                                                                                                      |
 
 ### `tests/control/framework/test_ai_native_compatibility.py`
 
@@ -234,7 +233,7 @@ This index documents the test suite utilities and fixtures.
 | **\_yaml**                                                                    | _(No docstring provided)_ |
 | **\_write**                                                                   | _(No docstring provided)_ |
 | **test_current_executable_framework_is_deterministic_and_complete**           | _(No docstring provided)_ |
-| **test_legacy_runtime_accessors_delegate_to_single_executable_framework**     | _(No docstring provided)_ |
+| **test_artifact_runtime_accessor_delegates_to_single_executable_framework**   | _(No docstring provided)_ |
 | **test_executable_framework_state_is_immutable**                              | _(No docstring provided)_ |
 | **test_reordering_semantically_unordered_declarations_keeps_semantic_digest** | _(No docstring provided)_ |
 | **test_semantic_change_changes_executable_digest**                            | _(No docstring provided)_ |
@@ -317,25 +316,35 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/governance/test_committed_mutation.py`
 
-| Function                                                         | Description               |
-| :--------------------------------------------------------------- | :------------------------ |
-| **run**                                                          | _(No docstring provided)_ |
-| **init**                                                         | _(No docstring provided)_ |
-| **doc**                                                          | _(No docstring provided)_ |
-| **commit**                                                       | _(No docstring provided)_ |
-| **test_valid_bump_passes**                                       | _(No docstring provided)_ |
-| **test_missing_bump_fails**                                      | _(No docstring provided)_ |
-| **test_deletion_fails**                                          | _(No docstring provided)_ |
-| **test_rename_with_bump_passes**                                 | _(No docstring provided)_ |
-| **test_identity_mutation_and_metadata_removal_fail**             | _(No docstring provided)_ |
-| **test_new_governed_document_allowed**                           | _(No docstring provided)_ |
-| **test_invalid_refs_and_git_failures_fail_closed**               | _(No docstring provided)_ |
-| **test_malformed_diff_and_read_failures**                        | _(No docstring provided)_ |
-| **test_added_malformed_governed_document_fails_closed**          | _(No docstring provided)_ |
-| **test_non_governed_and_blank_committed_delta_is_ignored**       | _(No docstring provided)_ |
-| **test_plain_governed_path_to_plain_is_ignored**                 | _(No docstring provided)_ |
-| **test_plain_governed_path_can_become_new_versioned_document**   | _(No docstring provided)_ |
-| **test_assert_committed_mutation_integrity_success_and_failure** | _(No docstring provided)_ |
+| Function                                                                       | Description               |
+| :----------------------------------------------------------------------------- | :------------------------ |
+| **run**                                                                        | _(No docstring provided)_ |
+| **init**                                                                       | _(No docstring provided)_ |
+| **doc**                                                                        | _(No docstring provided)_ |
+| **commit**                                                                     | _(No docstring provided)_ |
+| **test_valid_bump_passes**                                                     | _(No docstring provided)_ |
+| **test_missing_bump_fails**                                                    | _(No docstring provided)_ |
+| **test_deletion_fails**                                                        | _(No docstring provided)_ |
+| **test_rename_with_bump_passes**                                               | _(No docstring provided)_ |
+| **test_identity_mutation_and_metadata_removal_fail**                           | _(No docstring provided)_ |
+| **test_new_governed_document_allowed**                                         | _(No docstring provided)_ |
+| **test_invalid_refs_and_git_failures_fail_closed**                             | _(No docstring provided)_ |
+| **test_malformed_diff_and_read_failures**                                      | _(No docstring provided)_ |
+| **test_added_malformed_governed_document_fails_closed**                        | _(No docstring provided)_ |
+| **test_non_governed_and_blank_committed_delta_is_ignored**                     | _(No docstring provided)_ |
+| **test_plain_governed_path_to_plain_is_ignored**                               | _(No docstring provided)_ |
+| **test_plain_governed_path_can_become_new_versioned_document**                 | _(No docstring provided)_ |
+| **test_assert_committed_mutation_integrity_success_and_failure**               | _(No docstring provided)_ |
+| **guideline**                                                                  | _(No docstring provided)_ |
+| **schema**                                                                     | _(No docstring provided)_ |
+| **rule_repo**                                                                  | _(No docstring provided)_ |
+| **codes**                                                                      | _(No docstring provided)_ |
+| **test_rule_change_without_semantic_definitions_is_refused**                   | _(No docstring provided)_ |
+| **test_rule_change_with_semantic_definitions_passes**                          | _(No docstring provided)_ |
+| **test_validator_change_needs_semantics_or_an_explicit_declaration**           | _(No docstring provided)_ |
+| **test_rule_change_with_a_guideline_lacking_semantic_definitions_is_refused**  | _(No docstring provided)_ |
+| **test_rule_change_must_synchronize_both_qualitative_artifacts**               | _(No docstring provided)_ |
+| **test_qualitative_artifacts_alone_and_unguided_schemas_are_not_rule_changes** | _(No docstring provided)_ |
 
 ### `tests/control/governance/test_controls.py`
 
@@ -497,6 +506,8 @@ This index documents the test suite utilities and fixtures.
 | **test_materialized_valid_contract_passes**                              | _(No docstring provided)_ |
 | **\_registry_path**                                                      | _(No docstring provided)_ |
 | **\_write_registry**                                                     | _(No docstring provided)_ |
+| **\_reopen_root**                                                        | _(No docstring provided)_ |
+| **test_current_registry_has_no_pending_root_of_trust_control**           | _(No docstring provided)_ |
 | **test_root_criterion_reports_pending_ids_without_granting_release**     | _(No docstring provided)_ |
 | **test_root_criterion_excludes_pending_content_and_consumer_controls**   | _(No docstring provided)_ |
 | **test_registry_failure_cannot_satisfy_root_criterion**                  | _(No docstring provided)_ |
@@ -536,7 +547,7 @@ This index documents the test suite utilities and fixtures.
 | **test_examined_controls_are_bound_to_this_assessment**                           | _(No docstring provided)_ |
 | **test_reclassifications_match_the_registry**                                     | _(No docstring provided)_ |
 | **test_no_pending_control_targets_a_closed_slice**                                | _(No docstring provided)_ |
-| **test_unresolved_roots_remain_pending_in_slice_13_2**                            | _(No docstring provided)_ |
+| **test_no_root_of_trust_control_remains_pending**                                 | _(No docstring provided)_ |
 | **\_evidence_003**                                                                | _(No docstring provided)_ |
 | **\_status_checks**                                                               | _(No docstring provided)_ |
 | **test_reconciliation_003_sources_are_pinned_to_authority**                       | _(No docstring provided)_ |
@@ -545,11 +556,19 @@ This index documents the test suite utilities and fixtures.
 | **test_policy_reassessment_adds_only_the_candidate_source_binding**               | _(No docstring provided)_ |
 | **test_main_history_exceptions_are_disclosed_and_predate_the_ruleset**            | _(No docstring provided)_ |
 | **test_reconciliation_003_controls_are_bound_to_the_registry**                    | _(No docstring provided)_ |
+| **\_evidence_004**                                                                | _(No docstring provided)_ |
+| **\_names**                                                                       | _(No docstring provided)_ |
+| **test_reconciliation_004_dispositions_hold_in_the_source**                       | _(No docstring provided)_ |
+| **test_reconciliation_004_coverage_record_matches_the_gate**                      | _(No docstring provided)_ |
+| **test_reconciliation_004_uncovered_failure_paths_are_disclosed**                 | _(No docstring provided)_ |
+| **test_reconciliation_004_rule_flow_rows_name_existing_tests**                    | _(No docstring provided)_ |
+| **test_reconciliation_004_controls_are_bound_to_the_registry**                    | _(No docstring provided)_ |
 
 ### `tests/control/governance/test_relationships.py`
 
 | Function                                                                      | Description               |
 | :---------------------------------------------------------------------------- | :------------------------ |
+| **relationship_spec_for**                                                     | _(No docstring provided)_ |
 | **test_registry_declares_required_semantics_for_every_relation**              | _(No docstring provided)_ |
 | **test_governed_by_is_source_specific_not_one_broad_union**                   | _(No docstring provided)_ |
 | **test_pad_fulfilled_by_declares_inverse_but_not_dag_participation**          | _(No docstring provided)_ |
@@ -717,7 +736,6 @@ This index documents the test suite utilities and fixtures.
 | **test_extract_section_contents**                      | _(No docstring provided)_                                                       |
 | **test_clean_content_for_length**                      | _(No docstring provided)_                                                       |
 | **test_clean_content_for_length_html_block**           | _(No docstring provided)_                                                       |
-| **test_normalize_section**                             | _(No docstring provided)_                                                       |
 | **test_parse_frontmatter**                             | _(No docstring provided)_                                                       |
 | **test_parse_frontmatter_missing**                     | _(No docstring provided)_                                                       |
 | **test_parse_frontmatter_invalid_yaml**                | _(No docstring provided)_                                                       |
@@ -788,7 +806,7 @@ This index documents the test suite utilities and fixtures.
 | **\_init_repo**                                                           | _(No docstring provided)_ |
 | **\_context**                                                             | _(No docstring provided)_ |
 | **test_git_repository_context_is_explicit_and_deterministic**             | _(No docstring provided)_ |
-| **test_git_source_provenance_round_trips_and_verifies_content**           | _(No docstring provided)_ |
+| **test_git_source_provenance_verifies_content**                           | _(No docstring provided)_ |
 | **test_bound_source_document_rejects_content_digest_drift**               | _(No docstring provided)_ |
 | **test_reader_reads_exact_commit_not_dirty_worktree**                     | _(No docstring provided)_ |
 | **test_reader_requires_repository_root_and_exact_commit**                 | _(No docstring provided)_ |
@@ -1498,24 +1516,30 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/scripts/test_governance_scripts.py`
 
-| Function                                                           | Description               |
-| :----------------------------------------------------------------- | :------------------------ |
-| **\_load**                                                         | _(No docstring provided)_ |
-| **test_codeowners_parse_ignores_comments_blank_and_global**        | _(No docstring provided)_ |
-| **test_codeowners_resolve_file_directory_glob_and_missing**        | _(No docstring provided)_ |
-| **test_codeowners_main_missing_file_returns_one**                  | _(No docstring provided)_ |
-| **test_codeowners_main_reports_stale_and_success**                 | _(No docstring provided)_ |
-| **test_install_hook_missing_git_hooks_returns_one**                | _(No docstring provided)_ |
-| **test_install_hook_windows_writes_powershell**                    | _(No docstring provided)_ |
-| **test_install_hook_unix_writes_bash_and_requests_executable_bit** | _(No docstring provided)_ |
-| **test_install_hook_main_delegates**                               | _(No docstring provided)_ |
-| **\_write_adr**                                                    | _(No docstring provided)_ |
-| **test_waiver_expiry_no_corpus_passes**                            | _(No docstring provided)_ |
-| **test_waiver_expiry_ignores_non_adr_and_non_active_waivers**      | _(No docstring provided)_ |
-| **test_waiver_expiry_reports_expired_warning_future_and_invalid**  | _(No docstring provided)_ |
-| **test_waiver_expiry_malformed_frontmatter_is_skipped**            | _(No docstring provided)_ |
-| **test_waiver_main_delegates**                                     | _(No docstring provided)_ |
-| **test_install_hook_repository_root_contract**                     | _(No docstring provided)_ |
+| Function                                                                  | Description                                                                                  |
+| :------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------- |
+| **\_load**                                                                | _(No docstring provided)_                                                                    |
+| **test_codeowners_parse_ignores_comments_blank_and_global**               | _(No docstring provided)_                                                                    |
+| **test_codeowners_resolve_file_directory_glob_and_missing**               | _(No docstring provided)_                                                                    |
+| **test_codeowners_main_missing_file_returns_one**                         | _(No docstring provided)_                                                                    |
+| **test_codeowners_main_reports_stale_and_success**                        | _(No docstring provided)_                                                                    |
+| **test_install_hook_missing_git_hooks_returns_one**                       | _(No docstring provided)_                                                                    |
+| **test_install_hook_windows_writes_powershell**                           | _(No docstring provided)_                                                                    |
+| **test_install_hook_unix_writes_bash_and_requests_executable_bit**        | _(No docstring provided)_                                                                    |
+| **test_install_hook_main_delegates**                                      | _(No docstring provided)_                                                                    |
+| **\_write_adr**                                                           | _(No docstring provided)_                                                                    |
+| **test_waiver_expiry_no_corpus_passes**                                   | _(No docstring provided)_                                                                    |
+| **test_waiver_expiry_ignores_non_adr_and_non_active_waivers**             | _(No docstring provided)_                                                                    |
+| **test_waiver_expiry_reports_expired_warning_future_and_invalid**         | _(No docstring provided)_                                                                    |
+| **test_waiver_expiry_malformed_frontmatter_is_skipped**                   | _(No docstring provided)_                                                                    |
+| **test_waiver_main_delegates**                                            | _(No docstring provided)_                                                                    |
+| **test_install_hook_repository_root_contract**                            | _(No docstring provided)_                                                                    |
+| **\_production_references**                                               | Identifiers that non-test code reads, calls, imports or binds by name.                       |
+| **\_unreferenced_definitions**                                            | _(No docstring provided)_                                                                    |
+| **test_engine_control_has_no_definition_reachable_only_from_tests**       | GDC-001 2.10 (CTRL-GDC-001-013/-014): no production definition survives on test calls alone. |
+| **test_dead_code_gate_flags_a_definition_without_a_production_reference** | _(No docstring provided)_                                                                    |
+| **test_coverage_measures_all_production_code_without_exclusions**         | GDC-001 2.10 (CTRL-GDC-001-014): coverage cannot be raised by excluding production code.     |
+| **test_commented_out_code_is_a_lint_failure**                             | GDC-001 2.10 (CTRL-GDC-001-013): ERA001 runs on every path `make lint-code` checks.          |
 
 ### `tests/scripts/test_makefile_generated_state.py`
 
@@ -1619,11 +1643,12 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/support/validators.py`
 
-| Function              | Description                                                          |
-| :-------------------- | :------------------------------------------------------------------- |
-| **\_thaw**            | _(No docstring provided)_                                            |
-| **\_get_real_config** | _(No docstring provided)_                                            |
-| **runtime_rules**     | Return a mutable test projection of the compiled runtime policy.     |
-| **make_validator**    | Construct a validator using real validated repository configuration. |
+| Function                         | Description                                                                            |
+| :------------------------------- | :------------------------------------------------------------------------------------- |
+| **\_assert_complete_severities** | Reject test overrides that drift from the declared severity rules and blocking levels. |
+| **\_thaw**                       | _(No docstring provided)_                                                              |
+| **\_get_real_config**            | _(No docstring provided)_                                                              |
+| **runtime_rules**                | Return a mutable test projection of the compiled runtime policy.                       |
+| **make_validator**               | Construct a validator using real validated repository configuration.                   |
 
 <!-- AUTO-GENERATED-FUNCTIONS:END -->

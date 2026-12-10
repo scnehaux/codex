@@ -86,6 +86,10 @@ and the live observer reports `candidate_check_source_bound` drift. The owner ap
 the binding to production ruleset `23193929` on 3 December 2026; no App scope,
 credential or publication activation changed.
 
+The [registry reconciliation 004](evidence/registry-reconciliation-004.json) is
+repository-local: it records the GDC-001 2.10 dead-code and coverage gates and the
+GDC-005 section 3 rule reconciliation gate, and changes no provider setting.
+
 ---
 
 # Local GitHub App / Governance Authority Runbook

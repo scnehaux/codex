@@ -48,6 +48,10 @@ addopts = "--cov=engine --cov-fail-under=95 --cov-report=term-missing"
 [tool.pyright]
 extraPaths = ["."]
 
+[tool.ruff.lint]
+# GDC-001 2.10: commented-out implementations are prohibited; Git history is the archive.
+extend-select = ["ERA001"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["E402"]
 # Standalone governance/generator entrypoints intentionally bootstrap the repository root

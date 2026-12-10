@@ -9,9 +9,18 @@ from engine.control.governance.relationships import (
     normalize_relation_values,
     relationship_contract_findings,
     relationship_fields_for_source,
-    relationship_spec_for,
     relationship_specs_for_source,
 )
+
+
+def relationship_spec_for(source_type, metadata_field):
+    matches = [
+        spec
+        for spec in relationship_specs_for_source(source_type)
+        if spec.metadata_field == metadata_field
+    ]
+    assert len(matches) <= 1
+    return matches[0] if matches else None
 
 
 def test_registry_declares_required_semantics_for_every_relation():

@@ -134,21 +134,30 @@ def _write_registry(root, records):
     )
 
 
+def _reopen_root(data, status):
+    record = next(r for r in data["controls"] if r["release_class"] == "root-of-trust")
+    record["evidence_status"] = status
+    record["control_owner"] = "Architecture Review Authority"
+    record["target_phase"] = "Slice 13.6 Governance 1.0 Release"
+    return record
+
+
+def test_current_registry_has_no_pending_root_of_trust_control(tmp_path):
+    report = assert_governance_readiness(_materialize(tmp_path))
+    assert report.ok
+    assert report.pending_root_of_trust == ()
+    assert report.root_of_trust_ready
+
+
 def test_root_criterion_reports_pending_ids_without_granting_release(tmp_path):
     root = _materialize(tmp_path)
+    data = yaml.safe_load(_registry_path(root).read_text(encoding="utf-8"))
+    record = _reopen_root(data, "pending")
+    _write_registry(root, data)
     before = _registry_path(root).read_bytes()
     report = assert_governance_readiness(root)
-    records = yaml.safe_load(before)["controls"]
-    expected = tuple(
-        sorted(
-            r["control_id"]
-            for r in records
-            if r["release_class"] == "root-of-trust"
-            and r["evidence_status"] != "verified"
-        )
-    )
     assert report.ok
-    assert expected and report.pending_root_of_trust == expected
+    assert report.pending_root_of_trust == (record["control_id"],)
     assert not report.root_of_trust_ready
     assert _registry_path(root).read_bytes() == before
 
@@ -214,12 +223,7 @@ def test_registry_failure_cannot_satisfy_root_criterion(tmp_path, damage):
 def test_gap_root_control_remains_a_release_blocker(tmp_path):
     root = _materialize(tmp_path)
     data = yaml.safe_load(_registry_path(root).read_text(encoding="utf-8"))
-    record = next(
-        r
-        for r in data["controls"]
-        if r["release_class"] == "root-of-trust" and r["evidence_status"] == "pending"
-    )
-    record["evidence_status"] = "gap"
+    record = _reopen_root(data, "gap")
     _write_registry(root, data)
     report = assert_governance_readiness(root)
     assert record["control_id"] in report.pending_root_of_trust

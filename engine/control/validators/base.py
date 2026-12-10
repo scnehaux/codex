@@ -131,7 +131,7 @@ class BaseValidator:
         self.block_disables: dict[str, list[tuple[int, float, str | None]]] = {}
 
         # Set of CRITICAL rule IDs that the user tried to disable, but the engine rejected.
-        # Example: {"structural_integrity_violation"}
+        # For example, a disable directive that targets the structural integrity rule.
         self.rejected_disables: set[str] = set()
 
         self._parse_lint_directives()

@@ -26,31 +26,6 @@ def test_load_json_schema_file_not_found(mock_logger_critical):
             load_json_schema_file("missing_schema.json")
 
 
-def test_validate_severity_schema_unknown_rule():
-    from engine.control.config.loader import validate_severity_schema
-    from engine.control.config.severity import SeverityRule
-
-    full_levels = {r.value: "ERROR" for r in SeverityRule}
-    full_levels["unknown_rule_xyz"] = "HIGH"
-    with pytest.raises(RuntimeError) as exc:
-        validate_severity_schema(full_levels)
-    assert "Unknown severity rules found" in str(exc.value)
-
-
-def test_validate_blocking_severities_missing_and_unknown():
-    from engine.control.config.loader import validate_blocking_severities
-
-    # Missing required blocking severity
-    with pytest.raises(RuntimeError) as exc1:
-        validate_blocking_severities(["CRITICAL"])
-    assert "Missing blocking severities" in str(exc1.value)
-
-    # Unknown blocking severity
-    with pytest.raises(RuntimeError) as exc2:
-        validate_blocking_severities(["CRITICAL", "ERROR", "UNKNOWN_SEV"])
-    assert "Unknown blocking severities" in str(exc2.value)
-
-
 def test_load_json_schema_file_invalid_json(tmp_path):
     import pytest
     from engine.control.config.loader import load_json_schema_file

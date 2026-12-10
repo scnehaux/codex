@@ -288,3 +288,106 @@ def test_install_hook_repository_root_contract():
 
     expected = Path(module.__file__).resolve().parents[1]
     assert Path(module.repository_root()).resolve() == expected
+
+
+def _production_references() -> set[str]:
+    """Identifiers that non-test code reads, calls, imports or binds by name."""
+    import ast
+
+    from engine.control.framework.artifacts import artifact_runtime
+
+    files = [
+        *sorted((ROOT / "engine").rglob("*.py")),
+        *sorted((ROOT / "scripts").rglob("*.py")),
+        *sorted((ROOT / "generators").rglob("*.py")),
+        ROOT / "conftest.py",
+    ]
+    names: set[str] = set()
+    for path in files:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Name):
+                names.add(node.id)
+            elif isinstance(node, ast.Attribute):
+                names.add(node.attr)
+            elif isinstance(node, ast.alias):
+                names.add(node.name.rsplit(".", 1)[-1])
+    # Validator classes are bound by name in the compiled framework contract.
+    names.update(
+        binding.class_name for binding in artifact_runtime().validator_bindings.values()
+    )
+    return names
+
+
+def _unreferenced_definitions(paths, references: set[str]) -> list[str]:
+    import ast
+
+    found = []
+    for path in paths:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(
+                node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+            ):
+                continue
+            if node.name.startswith("__") and node.name.endswith("__"):
+                continue
+            if node.name not in references:
+                found.append(f"{path.name}:{node.lineno} {node.name}")
+    return found
+
+
+def test_engine_control_has_no_definition_reachable_only_from_tests():
+    """GDC-001 2.10 (CTRL-GDC-001-013/-014): no production definition survives on test calls alone."""
+    paths = sorted((ROOT / "engine" / "control").rglob("*.py"))
+    assert len(paths) > 50
+    assert _unreferenced_definitions(paths, _production_references()) == []
+
+
+def test_dead_code_gate_flags_a_definition_without_a_production_reference(tmp_path):
+    module = tmp_path / "probe.py"
+    module.write_text(
+        "class BaseValidator:\n"
+        "    def __init__(self):\n"
+        "        pass\n\n"
+        "    def validate(self):\n"
+        "        return None\n\n\n"
+        "def legacy_compatibility_path():\n"
+        "    return None\n",
+        encoding="utf-8",
+    )
+    references = _production_references()
+    assert {"validate", "BaseValidator"} <= references
+    assert "legacy_compatibility_path" not in references
+    assert _unreferenced_definitions([module], references) == [
+        "probe.py:9 legacy_compatibility_path"
+    ]
+
+
+def test_coverage_measures_all_production_code_without_exclusions():
+    """GDC-001 2.10 (CTRL-GDC-001-014): coverage cannot be raised by excluding production code."""
+    import tomllib
+
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "coverage" not in pyproject.get("tool", {})
+    addopts = pyproject["tool"]["pytest"]["ini_options"]["addopts"].split()
+    assert "--cov=engine" in addopts
+    assert "--cov-fail-under=95" in addopts
+    for name in (".coveragerc", "setup.cfg", "tox.ini"):
+        assert not (ROOT / name).exists(), name
+
+    pragmas = [
+        f"{path.relative_to(ROOT).as_posix()}:{number}"
+        for path in sorted((ROOT / "engine").rglob("*.py"))
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if "pragma: no cover" in line or "pragma: no branch" in line
+    ]
+    assert pragmas == []
+
+
+def test_commented_out_code_is_a_lint_failure():
+    """GDC-001 2.10 (CTRL-GDC-001-013): ERA001 runs on every path `make lint-code` checks."""
+    import tomllib
+
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "ERA001" in pyproject["tool"]["ruff"]["lint"]["extend-select"]
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    assert "\truff check engine tests generators scripts conftest.py\n" in makefile

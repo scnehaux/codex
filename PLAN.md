@@ -1117,6 +1117,16 @@ The evidence reconciliation 003 (`governance/github/evidence/registry-reconcilia
 
 Registry counts become 113 verified / 53 pending. Six root-of-trust controls remain pending, all owned by this slice and all needing an owner review record: `CTRL-GDC-001-013`, `-014`, `-015`, `CTRL-GDC-005-010`, `-012` and `-013`.
 
+Codex PR #62 merged the reconciliation 003 at `85554fa90bc75349a640305ad3468fcd08246d9d` after exact-head Authority check `148900488818` on `27ea9c743ee0882ec0dc5d7174b26a10cce74f13`; Authority #183, #184 and #185 attested, activated and disarmed the publication.
+
+The evidence reconciliation 004 (`governance/github/evidence/registry-reconciliation-004.json`) closes the last six roots with repository gates instead of a one-off review:
+
+- GDC-001 2.10 dead code: every function, method and class under `engine/control` must be named by non-test code or bound by the framework contract, and ruff `ERA001` fails commented-out code on every linted path. The audit found nine definitions that only tests called; seven were removed and two (`extract_normative_statements`, `coverage_drift`) now run in the registry integrity audit at every CLI start, so a GDC normative statement without a registry record fails the engine, not only a test
+- GDC-001 2.10 coverage: a test proves coverage measures all of `engine` with no omit, exclusion or pragma; the evidence records the per-file floor, the lowest file and the share of failure paths (`raise` statements) the regression executes, and lists the rest
+- GDC-005 section 3 rule reconciliation: the committed mutation audit (`make mutation-ci-check`, run by Governance Qualification on every pull request) refuses a per-artifact rule change (schema or domain validator) unless the guideline's Semantic Definitions change or the commits declare `Rule-Semantics: unchanged`, and refuses a rule change that updates only one of the quality rubric and the review score sheet. A Semantic Definitions change is a GDC change, so it also needs a version bump and the owner review record (REC-13-003)
+
+`CTRL-GDC-001-013`, `-014`, `CTRL-GDC-005-010`, `-012` and `-013` become `verified` by test and `CTRL-GDC-001-015` by examine, with the owner accepting the failure-path record on merge. Branch reachability, mutation testing, a production rule change and two-party review are not claimed. Registry counts become 119 verified / 47 pending; no root-of-trust control remains pending, and every pending control targets Phase 14.
+
 The desired-only Authority binding remains explicitly justified in `governance/github/README.md`: evaluator, promoted runtime package and publisher identities are separate; historical system acceptance does not activate publication or change component proof flags.
 
 - each of the 37 retired-phase controls becomes `verified` with implementation and test or Authority evidence references, or is re-targeted to a current Phase 13 or Phase 14 slice with the reason recorded
@@ -1338,7 +1348,8 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 13.5 Stable GDC Baseline: GDC-011 approved 1.0.0 (#60; ARB record Authority #175)
 -> Slice 13.5 Stable GDC Baseline: DONE (12 of 12 required GDCs approved 1.0.0)
 -> Slice 13.2 Registry Evidence Reconciliation: reconciliation 002 merged (#61); 13 pending roots
--> Slice 13.2 next: evidence reconciliation 003 candidate; 6 pending roots remain
+-> Slice 13.2 Registry Evidence Reconciliation: reconciliation 003 merged (#62); 6 pending roots
+-> Slice 13.2 next: evidence reconciliation 004 candidate; 0 pending roots remain
 ```
 
 Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is now the active workstream, but Governance 1.0 is not released and architecture admission remains closed.

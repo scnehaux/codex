@@ -366,7 +366,9 @@ Slice 13.5 promoted GDC-000 to `approved` / `1.0.0` in Codex PR #48, merged at `
 
 The Slice 13.2 evidence reconciliation 002 (Codex PR #61) pins the twelve owner ARB records and the Authority ARB gate and examines them as review evidence (NIST SP 800-53A); two-party review (SLSA Source Level 4) is not claimed. Seven roots become `verified` from the owner records and four from existing executable rules and tests; three GDC-000 maxims move to `governance-content` and two Phase 14 obligations to `consumer-artifact`, each with a recorded reason. Registry counts became 106 verified / 60 pending, with 13 pending roots owned by Slice 13.2.
 
-The unmerged evidence reconciliation 003 pins Authority provider-negative-001 and -002 and verifies six repository-control roots by test (single-variable fixture controls for strict checks and App-bound checks, automatic branch deletion, squash-only and PR-only rows) and `CTRL-GDC-000-026` as a compensating control with no pre-root claim. Production `Governance Qualification` is now bound to the GitHub Actions App, and the SCM policy, projection and live observer require that binding. Registry counts become 113 verified / 53 pending, with 6 pending roots that need an owner review record.
+The evidence reconciliation 003 (Codex PR #62) pins Authority provider-negative-001 and -002 and verifies six repository-control roots by test (single-variable fixture controls for strict checks and App-bound checks, automatic branch deletion, squash-only and PR-only rows) and `CTRL-GDC-000-026` as a compensating control with no pre-root claim. Production `Governance Qualification` is now bound to the GitHub Actions App, and the SCM policy, projection and live observer require that binding. Registry counts became 113 verified / 53 pending, with 6 pending roots.
+
+The unmerged evidence reconciliation 004 closes those six with repository gates: production definitions that only tests reach and commented-out code fail CI, coverage cannot exclude production code, and the committed mutation audit refuses a rule change that skips its semantic or qualitative reconciliation (GDC-005 section 3). Registry counts become 119 verified / 47 pending, with no pending root-of-trust control.
 
 ---
 
@@ -421,7 +423,8 @@ Phase 10 Stabilization + scoped reference-provider acceptance  DONE
 -> Slice 13.5 Stable GDC Baseline: GDC-010                     DONE (#59)
 -> Slice 13.5 Stable GDC Baseline: GDC-011                     DONE (#60)
 -> Slice 13.2 Registry Evidence Reconciliation: 13 roots      DONE (#61)
--> Slice 13.2 Registry Evidence Reconciliation: 6 roots       NEXT
+-> Slice 13.2 Registry Evidence Reconciliation: 6 roots       DONE (#62)
+-> Slice 13.2 Registry Evidence Reconciliation: 0 roots       NEXT
 → Phase 14 Architecture Re-Admission                          BLOCKED
 ```
 

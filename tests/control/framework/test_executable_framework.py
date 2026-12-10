@@ -12,7 +12,6 @@ from engine.control.framework.executable import (
     compile_framework,
     executable_framework,
 )
-from engine.control.framework.relationships import relationship_runtime
 from tests.support.repository import REPOSITORY_ROOT
 
 
@@ -60,10 +59,9 @@ def test_current_executable_framework_is_deterministic_and_complete():
     assert len(first.governance.severity_levels) == 39
 
 
-def test_legacy_runtime_accessors_delegate_to_single_executable_framework():
+def test_artifact_runtime_accessor_delegates_to_single_executable_framework():
     framework = executable_framework()
     assert artifact_runtime() is framework.artifacts
-    assert relationship_runtime() is framework.relationships
 
 
 def test_executable_framework_state_is_immutable():
