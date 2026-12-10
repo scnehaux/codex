@@ -594,12 +594,18 @@ controls:
   severity: CRITICAL
   enforcement_mode: repository-control
   implementation:
-  - GitHub repository ruleset / branch protection
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: effective repository ruleset evidence and negative enforcement test
-  control_owner: Repository Governance Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - .github/workflows/governance.yml
+  - scripts/governance_qualify.py
+  - governance/github/main-ruleset.json
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-003.json#controls/CTRL-GDC-000-026
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_sources_are_pinned_to_authority
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_controls_are_bound_to_the_registry
+  - tests/control/governance/test_registry_reconciliation.py::test_main_history_exceptions_are_disclosed_and_predate_the_ruleset
+  evidence_status: verified
+  evidence_expectation: 'examine (NIST SP 800-53A): compensating control from the Genesis root forward (Actions-bound qualification
+    on every later main commit, exceptions disclosed); no pre-root claim (SLSA continuity); residual risk accepted by the owner
+    (ISO/IEC 27001 6.1.3 f)'
 - control_id: CTRL-GDC-000-027
   release_class: root-of-trust
   release_rationale: Immutable bootstrap provenance establishes governance chain of custody.
@@ -1450,12 +1456,19 @@ controls:
   severity: CRITICAL
   enforcement_mode: repository-control
   implementation:
-  - GitHub repository ruleset / branch protection
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: effective repository ruleset evidence and negative enforcement test
-  control_owner: Repository Governance Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - governance/scm/enforcement-policy.yaml
+  - governance/github/main-ruleset.json
+  - engine/adapters/scm/github.py
+  - engine/adapters/scm/github_live.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-003.json#controls/CTRL-GDC-002-003
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_sources_are_pinned_to_authority
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_controls_are_bound_to_the_registry
+  - tests/control/governance/test_registry_reconciliation.py::test_provider_rows_show_negative_and_control_pairs
+  - tests/control/governance/test_registry_reconciliation.py::test_main_history_exceptions_are_disclosed_and_predate_the_ruleset
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): Authority provider-negative-001/002 isolated negative tests with single-variable
+    controls and a read-only production observation; full-mirror equivalence not claimed'
 - control_id: CTRL-GDC-002-004
   release_class: root-of-trust
   release_rationale: Insufficiently evaluated GDCs cannot become authoritative baselines.
@@ -1562,12 +1575,19 @@ controls:
   severity: ERROR
   enforcement_mode: repository-control
   implementation:
-  - GitHub repository ruleset / branch protection
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: effective repository ruleset evidence and negative enforcement test
-  control_owner: Repository Governance Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - governance/scm/enforcement-policy.yaml
+  - governance/github/main-ruleset.json
+  - engine/adapters/scm/github.py
+  - engine/adapters/scm/github_live.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-003.json#controls/CTRL-GDC-003-004
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_sources_are_pinned_to_authority
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_controls_are_bound_to_the_registry
+  - tests/control/governance/test_registry_reconciliation.py::test_provider_rows_show_negative_and_control_pairs
+  - tests/control/governance/test_registry_reconciliation.py::test_main_history_exceptions_are_disclosed_and_predate_the_ruleset
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): Authority provider-negative-001/002 isolated negative tests with single-variable
+    controls and a read-only production observation; full-mirror equivalence not claimed'
 - control_id: CTRL-GDC-003-005
   release_class: root-of-trust
   release_rationale: Every canonical merge must satisfy both machine and human gates.
@@ -1581,12 +1601,19 @@ controls:
   severity: ERROR
   enforcement_mode: repository-control
   implementation:
-  - GitHub repository ruleset / branch protection
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: effective repository ruleset evidence and negative enforcement test
-  control_owner: Repository Governance Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - governance/scm/enforcement-policy.yaml
+  - governance/github/main-ruleset.json
+  - engine/adapters/scm/github.py
+  - engine/adapters/scm/github_live.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-003.json#controls/CTRL-GDC-003-005
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_sources_are_pinned_to_authority
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_controls_are_bound_to_the_registry
+  - tests/control/governance/test_registry_reconciliation.py::test_provider_rows_show_negative_and_control_pairs
+  - tests/control/governance/test_registry_reconciliation.py::test_production_rules_after_binding_match_the_projection
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): Authority provider-negative-001/002 isolated negative tests with single-variable
+    controls and a read-only production observation; full-mirror equivalence not claimed'
 - control_id: CTRL-GDC-003-006
   release_class: root-of-trust
   release_rationale: Failing source validation must block canonical merge.
@@ -1601,12 +1628,22 @@ controls:
   severity: CRITICAL
   enforcement_mode: repository-control
   implementation:
-  - GitHub repository ruleset / branch protection
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: effective repository ruleset evidence and negative enforcement test
-  control_owner: Repository Governance Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - governance/scm/enforcement-policy.yaml
+  - governance/github/main-ruleset.json
+  - engine/adapters/scm/github.py
+  - engine/adapters/scm/github_live.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-003.json#controls/CTRL-GDC-003-006
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_sources_are_pinned_to_authority
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_controls_are_bound_to_the_registry
+  - tests/control/governance/test_registry_reconciliation.py::test_provider_rows_show_negative_and_control_pairs
+  - tests/control/governance/test_registry_reconciliation.py::test_production_rules_after_binding_match_the_projection
+  - tests/control/governance/test_registry_reconciliation.py::test_policy_reassessment_adds_only_the_candidate_source_binding
+  - tests/adapters/scm/test_github.py::test_unbound_candidate_check_is_projection_drift
+  - tests/adapters/scm/test_github_live.py::test_github_live_fail_closed_and_partial_observation_paths
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): Authority provider-negative-001/002 isolated negative tests with single-variable
+    controls and a read-only production observation; full-mirror equivalence not claimed'
 - control_id: CTRL-GDC-003-007
   release_class: root-of-trust
   release_rationale: Semantic approval authority is independent of SCM projection.
@@ -1691,12 +1728,19 @@ controls:
   severity: ERROR
   enforcement_mode: repository-control
   implementation:
-  - GitHub repository ruleset / branch protection
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: effective repository ruleset evidence and negative enforcement test
-  control_owner: Repository Governance Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - governance/scm/enforcement-policy.yaml
+  - governance/github/main-ruleset.json
+  - engine/adapters/scm/github.py
+  - engine/adapters/scm/github_live.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-003.json#controls/CTRL-GDC-003-010
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_sources_are_pinned_to_authority
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_controls_are_bound_to_the_registry
+  - tests/control/governance/test_registry_reconciliation.py::test_provider_rows_show_negative_and_control_pairs
+  - tests/control/governance/test_registry_reconciliation.py::test_production_rules_after_binding_match_the_projection
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): Authority provider-negative-001/002 isolated negative tests with single-variable
+    controls and a read-only production observation; full-mirror equivalence not claimed'
 - control_id: CTRL-GDC-003-011
   release_class: root-of-trust
   release_rationale: Integration against current main prevents unqualified concurrent changes.
@@ -1711,12 +1755,19 @@ controls:
   severity: ERROR
   enforcement_mode: repository-control
   implementation:
-  - GitHub repository ruleset / branch protection
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: effective repository ruleset evidence and negative enforcement test
-  control_owner: Repository Governance Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - governance/scm/enforcement-policy.yaml
+  - governance/github/main-ruleset.json
+  - engine/adapters/scm/github.py
+  - engine/adapters/scm/github_live.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-003.json#controls/CTRL-GDC-003-011
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_sources_are_pinned_to_authority
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_003_controls_are_bound_to_the_registry
+  - tests/control/governance/test_registry_reconciliation.py::test_provider_rows_show_negative_and_control_pairs
+  - tests/control/governance/test_registry_reconciliation.py::test_production_rules_after_binding_match_the_projection
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): Authority provider-negative-001/002 isolated negative tests with single-variable
+    controls and a read-only production observation; full-mirror equivalence not claimed'
 - control_id: CTRL-GDC-003-012
   release_class: root-of-trust
   release_rationale: Governed evaluation dates prevent forged temporal qualification.

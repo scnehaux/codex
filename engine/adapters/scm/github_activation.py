@@ -8,7 +8,11 @@ from typing import Any, Mapping
 
 import yaml
 
-from engine.adapters.scm.github import GitHubProjectionFinding, audit_github_projection
+from engine.adapters.scm.github import (
+    GitHubProjectionFinding,
+    audit_github_projection,
+    candidate_check,
+)
 from engine.control.governance.scm_policy import SCMEnforcementPolicy
 
 
@@ -366,7 +370,7 @@ def build_github_activation_plan(
     )
     checks: list[dict[str, Any]] = []
     if policy.qualification.candidate.required:
-        checks.append({"context": policy.qualification.candidate.context})
+        checks.append(candidate_check(policy))
     if policy.qualification.external_authority.required:
         checks.append(
             {

@@ -1,0 +1,609 @@
+{
+  "schema_version": 1,
+  "kind": "codex-registry-evidence-reconciliation",
+  "recorded_date": "2026-12-03",
+  "codex_baseline": "af5255f9c6c91c2dd2b6f983513c0853744118e5",
+  "scope": "Authority provider-negative-001 and -002 rows, a read-only production observation after the owner bound Governance Qualification to the GitHub Actions App, and the main-branch qualification history; no permit, activation or standing publication authority.",
+  "methods": {
+    "test": "NIST SP 800-53A Rev. 5: exercise objects under specified conditions and compare actual with expected behaviour (here: disposable fixtures with single-variable controls).",
+    "examine": "NIST SP 800-53A Rev. 5: review, inspect or analyse assessment objects (here: recorded production observation and commit history)."
+  },
+  "sources": {
+    "repository": "scnehaux/codex-authority",
+    "revision": "6c73661681d21d8e2715af16f10f776e563de507",
+    "provider_negative_001": {
+      "path": "governance/evidence/provider-negative-001.json",
+      "git_blob": "bc69b86743bc366072215b345a0d03b8240833b9",
+      "run_id": "20260919t215355z-fd04cae4",
+      "fixture": "scnehaux/codex-provider-proof-20260919t215355z-fd04cae4"
+    },
+    "provider_negative_001_responses": {
+      "path": "governance/evidence/provider-negative-001.responses.json",
+      "git_blob": "aa61e8150ec908f6408f048d352341b8ccf1d631",
+      "sha256": "92a9dc9ad84f692a0f5a1111dbd9ab16f3a77a773f4ec30a4b128f1bc663c351"
+    },
+    "provider_negative_002": {
+      "path": "governance/evidence/provider-negative-002.json",
+      "git_blob": "71f941d5fe268c937089a2d79b1ce7c8d6211e28"
+    },
+    "provider_negative_002_responses": {
+      "path": "governance/evidence/provider-negative-002.responses.json",
+      "git_blob": "bd0c43d0166562132b68fbe7d3699816ca53403d",
+      "sha256": "e45b058fc96b38639362cff33b945e89f8af2d9e9beb80a5b3b579a69002d21c"
+    },
+    "provider_negative_002_programs": {
+      "path": "governance/evidence/provider-negative-002.programs.json",
+      "git_blob": "5b4309aafa8448f4223775f30d49bbc79dfac5f4",
+      "sha256": "1c8ab7a4db56b95175cc9e94343de238782fcb8b4c6fd3f9310c027ab481b88c"
+    },
+    "runs": {
+      "strict-update": {
+        "run_id": "20261113t113903z-222732b0",
+        "fixture": "scnehaux/codex-provider-proof-20261113t113903z-222732b0"
+      },
+      "strict-control": {
+        "run_id": "20261113t114107z-3b2e7fed",
+        "fixture": "scnehaux/codex-provider-proof-20261113t114107z-3b2e7fed"
+      },
+      "check-source": {
+        "run_id": "20261127t085410z-36a9c8b5",
+        "fixture": "scnehaux/codex-provider-proof-20261127t085410z-36a9c8b5"
+      },
+      "production-after-binding": {
+        "run_id": "20261203t064822z-296e2ae0"
+      }
+    }
+  },
+  "rows": {
+    "direct_update_control": {
+      "source": "provider-negative-001",
+      "sequence": "0055",
+      "method": "PATCH",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20260919t215355z-fd04cae4/git/refs/heads/control-update",
+      "request_body": {
+        "force": false,
+        "sha": "1acd2568a431b61374f5fb65e848645a9c00b54e"
+      },
+      "http_status": 200,
+      "request_id": "A189:3C6A5D:D8691D:E49CC2:6AAF0516"
+    },
+    "direct_update_rejected": {
+      "source": "provider-negative-001",
+      "sequence": "0059",
+      "method": "PATCH",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20260919t215355z-fd04cae4/git/refs/heads/isolate-pull_request",
+      "request_body": {
+        "force": false,
+        "sha": "1acd2568a431b61374f5fb65e848645a9c00b54e"
+      },
+      "http_status": 422,
+      "request_id": "A18E:2632A8:D676DF:E2A910:6AAF0519",
+      "message": "Repository rule violations found\n\nChanges must be made through a pull request.\n\n"
+    },
+    "merge_commit_rejected": {
+      "source": "provider-negative-001",
+      "sequence": "0120",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20260919t215355z-fd04cae4/pulls/2/merge",
+      "request_body": {
+        "merge_method": "merge",
+        "sha": "70218aeab08f0acc7f098f65b9fbceda6ef6dcdc"
+      },
+      "http_status": 405,
+      "request_id": "3C10:258030:1450C08:15146C0:6AAF05A0",
+      "message": "Merge commits are not allowed on this repository."
+    },
+    "rebase_rejected": {
+      "source": "provider-negative-001",
+      "sequence": "0123",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20260919t215355z-fd04cae4/pulls/2/merge",
+      "request_body": {
+        "merge_method": "rebase",
+        "sha": "70218aeab08f0acc7f098f65b9fbceda6ef6dcdc"
+      },
+      "http_status": 405,
+      "request_id": "3C14:2DE58E:D95DBD:E5A079:6AAF05A3",
+      "message": "Rebase merges are not allowed on this repository."
+    },
+    "squash_accepted": {
+      "source": "provider-negative-001",
+      "sequence": "0126",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20260919t215355z-fd04cae4/pulls/2/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "70218aeab08f0acc7f098f65b9fbceda6ef6dcdc"
+      },
+      "http_status": 200,
+      "request_id": "3C17:19830:DF6C2C:EBAB3E:6AAF05A6",
+      "message": "Pull Request successfully merged",
+      "merged": true
+    },
+    "failing_check_rejected": {
+      "source": "provider-negative-001",
+      "sequence": "0146",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20260919t215355z-fd04cae4/pulls/3/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "bf7fc830a8ab6ced7f2f3e6388607bf6b0ed20ab"
+      },
+      "http_status": 405,
+      "request_id": "3C42:130B3D:13DF4DB:14A2D7F:6AAF05D2",
+      "message": "Repository rule violations found\n\nRequired status check \"Provider Proof Qualification\" is failing.\n\n"
+    },
+    "passing_check_accepted": {
+      "source": "provider-negative-001",
+      "sequence": "0154",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20260919t215355z-fd04cae4/pulls/3/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "bf7fc830a8ab6ced7f2f3e6388607bf6b0ed20ab"
+      },
+      "http_status": 200,
+      "request_id": "3C56:3116F3:D72D8E:E36E86:6AAF05DC",
+      "message": "Pull Request successfully merged",
+      "merged": true
+    },
+    "behind_main_rejected": {
+      "source": "provider-negative-002",
+      "sequence": "0024",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261113t114107z-3b2e7fed/pulls/2/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "7eed9d8373c1f7eae04619292d953fadf9a02362"
+      },
+      "http_status": 405,
+      "request_id": "D3A5:1DA32C:36BF83:555291:6AF6F782",
+      "run": "strict-control",
+      "message": "Repository rule violations found\n\nRequired status check \"Provider Proof Qualification\" is expected.\n\n"
+    },
+    "strict_relaxed": {
+      "source": "provider-negative-002",
+      "sequence": "0026",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261113t114107z-3b2e7fed/rulesets/27197098",
+      "request_body": {
+        "required_status_checks": {
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "required_status_checks": [
+              {
+                "context": "Provider Proof Qualification"
+              }
+            ],
+            "strict_required_status_checks_policy": false
+          },
+          "type": "required_status_checks"
+        }
+      },
+      "http_status": 200,
+      "request_id": "D3A8:1D71E:3724FE:55B6BF:6AF6F785",
+      "run": "strict-control"
+    },
+    "behind_main_accepted_without_strict": {
+      "source": "provider-negative-002",
+      "sequence": "0028",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261113t114107z-3b2e7fed/pulls/2/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "7eed9d8373c1f7eae04619292d953fadf9a02362"
+      },
+      "http_status": 200,
+      "request_id": "FBC0:36B9C0:368A5B:552966:6AF6F78A",
+      "run": "strict-control",
+      "merged": true
+    },
+    "new_head_without_check_rejected": {
+      "source": "provider-negative-002",
+      "sequence": "0028",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261113t113903z-222732b0/pulls/2/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "119c83c7432b0cb4b78a0976323765e578797822"
+      },
+      "http_status": 405,
+      "request_id": "EAFF:130513:36D415:54DE41:6AF6F70E",
+      "run": "strict-update",
+      "message": "Repository rule violations found\n\nRequired status check \"Provider Proof Qualification\" is expected.\n\n"
+    },
+    "head_branch_deleted_after_merge": {
+      "source": "provider-negative-002",
+      "sequence": "0031",
+      "method": "GET",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261113t113903z-222732b0/branches/proof%2Fbehind-main",
+      "request_body": null,
+      "http_status": 404,
+      "request_id": "D00D:290206:346594:51CCDF:6AF6F71A",
+      "run": "strict-update",
+      "message": "Branch not found"
+    },
+    "user_status_rejected_by_bound_check": {
+      "source": "provider-negative-002",
+      "sequence": "0017",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261127t085410z-36a9c8b5/pulls/1/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "1e11c796eb28b885580d795b0d5b1c4f71252e4a"
+      },
+      "http_status": 405,
+      "request_id": "C3C3:1A9D4A:5267C6:81C71D:6B09454D",
+      "run": "check-source",
+      "message": "Repository rule violations found\n\nRequired status check \"Provider Proof Qualification\" was not set by the expected GitHub app.\n\n"
+    },
+    "binding_removed": {
+      "source": "provider-negative-002",
+      "sequence": "0019",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261127t085410z-36a9c8b5/rulesets/28222184",
+      "request_body": {
+        "required_status_checks": {
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "required_status_checks": [
+              {
+                "context": "Provider Proof Qualification"
+              }
+            ],
+            "strict_required_status_checks_policy": true
+          },
+          "type": "required_status_checks"
+        }
+      },
+      "http_status": 200,
+      "request_id": "C3C5:32E1D0:57FF1E:896383:6B094550",
+      "run": "check-source"
+    },
+    "user_status_accepted_without_binding": {
+      "source": "provider-negative-002",
+      "sequence": "0021",
+      "method": "PUT",
+      "endpoint": "repos/scnehaux/codex-provider-proof-20261127t085410z-36a9c8b5/pulls/1/merge",
+      "request_body": {
+        "merge_method": "squash",
+        "sha": "1e11c796eb28b885580d795b0d5b1c4f71252e4a"
+      },
+      "http_status": 200,
+      "request_id": "C3C7:342DB1:5695BA:87FAEC:6B094555",
+      "run": "check-source",
+      "merged": true
+    }
+  },
+  "production_change": {
+    "repository": "scnehaux/codex",
+    "ruleset_id": 23193929,
+    "performed_by": "owner, GitHub CLI, operator login",
+    "updated_at": "2026-12-03T13:44:25.678+07:00",
+    "change": "Governance Qualification required check bound to integration_id 15368 (GitHub Actions); no other field changed.",
+    "before_observed": {
+      "run": "check-source",
+      "sequence": "0002"
+    },
+    "after_observed": {
+      "run": "production-after-binding",
+      "sequence": "0002"
+    }
+  },
+  "production_before_binding": {
+    "ruleset": {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": ["~DEFAULT_BRANCH"]
+        }
+      },
+      "enforcement": "active",
+      "id": 23193929,
+      "name": "main-governance",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "required_linear_history"
+        },
+        {
+          "parameters": {
+            "allowed_merge_methods": ["squash"],
+            "dismiss_stale_reviews_on_push": true,
+            "dismissal_restriction": {
+              "allowed_actors": [],
+              "enabled": false
+            },
+            "require_code_owner_review": false,
+            "require_extra_approval_for_unattributed_changes": true,
+            "require_last_push_approval": false,
+            "required_approving_review_count": 0,
+            "required_review_thread_resolution": true,
+            "required_reviewers": []
+          },
+          "type": "pull_request"
+        },
+        {
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "required_status_checks": [
+              {
+                "context": "Governance Qualification"
+              },
+              {
+                "context": "Codex Governance Authority",
+                "integration_id": 4864946
+              }
+            ],
+            "strict_required_status_checks_policy": true
+          },
+          "type": "required_status_checks"
+        }
+      ],
+      "source": "scnehaux/codex",
+      "source_type": "Repository",
+      "target": "branch"
+    }
+  },
+  "production_after_binding": {
+    "ruleset": {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": ["~DEFAULT_BRANCH"]
+        }
+      },
+      "enforcement": "active",
+      "id": 23193929,
+      "name": "main-governance",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "required_linear_history"
+        },
+        {
+          "parameters": {
+            "allowed_merge_methods": ["squash"],
+            "dismiss_stale_reviews_on_push": true,
+            "dismissal_restriction": {
+              "allowed_actors": [],
+              "enabled": false
+            },
+            "require_code_owner_review": false,
+            "require_extra_approval_for_unattributed_changes": true,
+            "require_last_push_approval": false,
+            "required_approving_review_count": 0,
+            "required_review_thread_resolution": true,
+            "required_reviewers": []
+          },
+          "type": "pull_request"
+        },
+        {
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "required_status_checks": [
+              {
+                "context": "Governance Qualification",
+                "integration_id": 15368
+              },
+              {
+                "context": "Codex Governance Authority",
+                "integration_id": 4864946
+              }
+            ],
+            "strict_required_status_checks_policy": true
+          },
+          "type": "required_status_checks"
+        }
+      ],
+      "source": "scnehaux/codex",
+      "source_type": "Repository",
+      "target": "branch"
+    },
+    "effective_rules": [
+      {
+        "ruleset_id": 23193929,
+        "ruleset_source": "scnehaux/codex",
+        "ruleset_source_type": "Repository",
+        "type": "deletion"
+      },
+      {
+        "ruleset_id": 23193929,
+        "ruleset_source": "scnehaux/codex",
+        "ruleset_source_type": "Repository",
+        "type": "non_fast_forward"
+      },
+      {
+        "ruleset_id": 23193929,
+        "ruleset_source": "scnehaux/codex",
+        "ruleset_source_type": "Repository",
+        "type": "required_linear_history"
+      },
+      {
+        "parameters": {
+          "allowed_merge_methods": ["squash"],
+          "dismiss_stale_reviews_on_push": true,
+          "dismissal_restriction": {
+            "allowed_actors": [],
+            "enabled": false
+          },
+          "require_code_owner_review": false,
+          "require_extra_approval_for_unattributed_changes": true,
+          "require_last_push_approval": false,
+          "required_approving_review_count": 0,
+          "required_review_thread_resolution": true,
+          "required_reviewers": []
+        },
+        "ruleset_id": 23193929,
+        "ruleset_source": "scnehaux/codex",
+        "ruleset_source_type": "Repository",
+        "type": "pull_request"
+      },
+      {
+        "parameters": {
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "Governance Qualification",
+              "integration_id": 15368
+            },
+            {
+              "context": "Codex Governance Authority",
+              "integration_id": 4864946
+            }
+          ],
+          "strict_required_status_checks_policy": true
+        },
+        "ruleset_id": 23193929,
+        "ruleset_source": "scnehaux/codex",
+        "ruleset_source_type": "Repository",
+        "type": "required_status_checks"
+      }
+    ],
+    "repository_settings": {
+      "allow_auto_merge": false,
+      "allow_merge_commit": true,
+      "allow_rebase_merge": true,
+      "allow_squash_merge": true,
+      "allow_update_branch": false,
+      "archived": false,
+      "default_branch": "main",
+      "delete_branch_on_merge": true,
+      "full_name": "scnehaux/codex",
+      "id": 1283007458,
+      "private": false
+    },
+    "request_ids": [
+      "DE6D:11565C:B0E60A:116FD13:6B1110B6",
+      "DE6E:19BBD0:B16516:1177D91:6B1110B7",
+      "DE6F:32AAA8:B304D1:11934CF:6B1110B7"
+    ]
+  },
+  "policy_reassessment": {
+    "path": "governance/scm/enforcement-policy.yaml",
+    "accepted_blob": "0d982747e46fed16363b0509f031366bab50b3f4",
+    "current_blob": "64a853effa83ef8afb81dc896c9156c8ab204496",
+    "added_line": "    source_bound: true",
+    "reason": "The production ruleset now binds Governance Qualification to the GitHub Actions App (provider-negative-002); the policy states that binding so the projection and live observer detect its removal. The change only adds a constraint: every Phase 10 accepted row and the reconciliation 001 assessment stay valid."
+  },
+  "main_history": {
+    "main_sha": "af5255f9c6c91c2dd2b6f983513c0853744118e5",
+    "first_parent_commits": 56,
+    "governance_qualification_success_by_actions": 54,
+    "without_qualification": [
+      "35ba5f427b8fcda41e8bb3a989cdf21cdf8e31cc",
+      "b2dd5ef7865c0e3758dd48b559abc02f57c9ff02"
+    ],
+    "without_merged_pull_request": [
+      "35ba5f427b8fcda41e8bb3a989cdf21cdf8e31cc",
+      "b2dd5ef7865c0e3758dd48b559abc02f57c9ff02",
+      "f4c9516919292dbc776f673e94ebed0a3d0064bc"
+    ],
+    "ruleset_created_at": "2026-09-14T00:32:07.896+07:00",
+    "exceptions": {
+      "35ba5f427b8fcda41e8bb3a989cdf21cdf8e31cc": "Genesis root; no CI existed before the root commit.",
+      "b2dd5ef7865c0e3758dd48b559abc02f57c9ff02": "Accidental direct push before the ruleset existed; its qualification run was cancelled; reverted 14 seconds later.",
+      "f4c9516919292dbc776f673e94ebed0a3d0064bc": "Direct-push revert of b2dd5ef before the ruleset existed; restores the exact prior tree; qualified."
+    }
+  },
+  "branch_hygiene": {
+    "production_branches": ["main"],
+    "merged_pull_requests": 53,
+    "open_to_merge_hours": {
+      "median": 1.1,
+      "max": 463.9
+    }
+  },
+  "claims": {
+    "isolated_negative_tests_with_controls": true,
+    "production_read_only_observation": true,
+    "production_ruleset_changed_by_owner": true,
+    "full_mirror_equivalence_proven": false,
+    "effective_enforcement_proven": false,
+    "two_party_review_proven": false,
+    "pre_root_qualification_proven": false
+  },
+  "claim_limits": [
+    "Fixtures copy production rules but replace App-bound checks with a synthetic context; they isolate GitHub mechanics and are not a production mirror.",
+    "No forbidden operation was attempted against scnehaux/codex; production evidence is a read-only observation.",
+    "The human gate runs under the GDC-003 bootstrap exception with zero required approvals; two-party review is not claimed.",
+    "No pre-root qualification record exists; CTRL-GDC-000-026 is verified as a compensating control from the Genesis root forward, with the residual risk accepted by the owner and stated in the Governance 1.0 release notes.",
+    "Open-to-merge time bounds pull-request lifetime, not branch creation time."
+  ],
+  "controls": {
+    "CTRL-GDC-002-003": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": ["direct_update_control", "direct_update_rejected"],
+      "basis": "Main accepts changes only through a pull request: an isolated direct ref update is refused while the same actor updates an unprotected ref; production requires a pull request with no bypass actor, and every first-parent commit since the ruleset existed came from a merged pull request."
+    },
+    "CTRL-GDC-003-004": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": ["direct_update_rejected", "head_branch_deleted_after_merge"],
+      "basis": "Changes reach main only from a separate branch through a pull request; merged head branches are deleted automatically, production holds only main, and the median pull request was open for about one hour."
+    },
+    "CTRL-GDC-003-005": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": [
+        "failing_check_rejected",
+        "passing_check_accepted",
+        "user_status_rejected_by_bound_check"
+      ],
+      "basis": "Both machine gates are required, App-bound and strict in production; a failing or wrongly sourced check blocks merge. The human gate runs under the documented GDC-003 bootstrap exception (zero required approvals; single-person review, two-party review not claimed)."
+    },
+    "CTRL-GDC-003-006": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": [
+        "failing_check_rejected",
+        "passing_check_accepted",
+        "user_status_rejected_by_bound_check",
+        "binding_removed",
+        "user_status_accepted_without_binding"
+      ],
+      "basis": "A failing required check blocks merge; the qualification check is now bound to the GitHub Actions App, so a same-named commit status cannot satisfy it (single-variable control). The policy, projection and observer require that binding."
+    },
+    "CTRL-GDC-003-010": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": [
+        "merge_commit_rejected",
+        "rebase_rejected",
+        "squash_accepted",
+        "head_branch_deleted_after_merge"
+      ],
+      "basis": "Only squash merges are accepted; merged head branches are deleted automatically (fixture 404 after merge, production delete_branch_on_merge true and PR #61 head_ref_deleted three seconds after merge)."
+    },
+    "CTRL-GDC-003-011": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": [
+        "behind_main_rejected",
+        "strict_relaxed",
+        "behind_main_accepted_without_strict",
+        "new_head_without_check_rejected"
+      ],
+      "basis": "A pull request that is green on its exact head but behind main is refused; changing only the strict setting lets the same merge through, so the refusal is caused by strict checks, which production enforces."
+    },
+    "CTRL-GDC-000-026": {
+      "assessment": "verified",
+      "method": "examine",
+      "rows": [],
+      "basis": "Compensating control, not a pre-root claim: no qualification record exists from before the Genesis root, and none is claimed (SLSA continuity). Every first-parent main commit since then carries a successful Actions qualification except the root and one accidental direct push that was reverted 14 seconds later to the exact prior tree; both predate the ruleset. The residual risk is accepted by the owner through review and merge of this candidate (ISO/IEC 27001 6.1.3 f)."
+    }
+  }
+}

@@ -41,6 +41,7 @@ def test_current_policy_loads_as_immutable_typed_contract():
     assert policy.review.bootstrap_exception.exit_condition.operator == "gte"
     assert policy.review.bootstrap_exception.exit_condition.value == 2
     assert policy.qualification.candidate.context == "Governance Qualification"
+    assert policy.qualification.candidate.source_bound is True
     assert (
         policy.qualification.external_authority.context == "Codex Governance Authority"
     )
@@ -83,6 +84,10 @@ def test_current_policy_loads_as_immutable_typed_contract():
         lambda data: data["qualification"].__setitem__("candidate", []),
         lambda data: data["qualification"].__setitem__("external_authority", []),
         lambda data: data["qualification"]["candidate"].__setitem__("context", 3),
+        lambda data: data["qualification"]["candidate"].__setitem__(
+            "source_bound", "true"
+        ),
+        lambda data: data["qualification"]["candidate"].pop("source_bound"),
         lambda data: data.__setitem__("workflow", []),
         lambda data: data["workflow"].__setitem__("repository_contents_permission", ""),
         lambda data: data.__setitem__("ownership", []),

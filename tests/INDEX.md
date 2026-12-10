@@ -18,6 +18,7 @@ This index documents the test suite utilities and fixtures.
 | **\_codes**                                                         | _(No docstring provided)_ |
 | **test_current_github_projection_matches_provider_neutral_policy**  | _(No docstring provided)_ |
 | **test_active_bootstrap_review_exception_projects_effective_state** | _(No docstring provided)_ |
+| **test_unbound_candidate_check_is_projection_drift**                | _(No docstring provided)_ |
 | **test_ruleset_projection_drift_is_detected**                       | _(No docstring provided)_ |
 | **test_workflow_is_validated_structurally_not_by_comments**         | _(No docstring provided)_ |
 | **test_candidate_workflow_cannot_emit_external_authority_job**      | _(No docstring provided)_ |
@@ -536,6 +537,14 @@ This index documents the test suite utilities and fixtures.
 | **test_reclassifications_match_the_registry**                                     | _(No docstring provided)_ |
 | **test_no_pending_control_targets_a_closed_slice**                                | _(No docstring provided)_ |
 | **test_unresolved_roots_remain_pending_in_slice_13_2**                            | _(No docstring provided)_ |
+| **\_evidence_003**                                                                | _(No docstring provided)_ |
+| **\_status_checks**                                                               | _(No docstring provided)_ |
+| **test_reconciliation_003_sources_are_pinned_to_authority**                       | _(No docstring provided)_ |
+| **test_provider_rows_show_negative_and_control_pairs**                            | _(No docstring provided)_ |
+| **test_production_rules_after_binding_match_the_projection**                      | _(No docstring provided)_ |
+| **test_policy_reassessment_adds_only_the_candidate_source_binding**               | _(No docstring provided)_ |
+| **test_main_history_exceptions_are_disclosed_and_predate_the_ruleset**            | _(No docstring provided)_ |
+| **test_reconciliation_003_controls_are_bound_to_the_registry**                    | _(No docstring provided)_ |
 
 ### `tests/control/governance/test_relationships.py`
 

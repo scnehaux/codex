@@ -33,6 +33,7 @@ qualification:
     required: true
     context: Governance Qualification
     strict_against_latest_base: true
+    source_bound: true
   external_authority:
     required: true
     context: Codex Governance Authority
