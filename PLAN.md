@@ -1205,6 +1205,8 @@ Status: DONE. Governance 1.0.0 is released. The annotated tag `governance-v1.0.0
 
 The release notes state the accepted residual risks: one person is author and approver under the review bootstrap exception (REC-13-003), no pre-root qualification record exists (`CTRL-GDC-000-026`), the manifest is unsigned (SLSA Build L1, REC-13-002), effective enforcement is not proven, and the reconciliation 004 evidence limits apply. The owner also created tag ruleset `29195837` (`governance-release-tags`), which refuses deletion, update and force-push of `refs/tags/governance-v*` with no bypass actor; it is an owner-administered provider setting that the SCM enforcement policy does not yet project or observe. Architecture admission remains closed; opening it is the first Phase 14 act, after the waiver date-type runtime defect is fixed.
 
+A test fixture in the release source cloned the repository with its tags and then created `governance-v1.0.0` itself, so qualification of `bbb8c69` fails in any checkout that already holds the real tag. Run `48552468726` qualified the source before the tag existed. The pull request that records this release makes the fixture clone without tags; re-qualifying 1.0.0 itself needs a checkout without the tag.
+
 - every root-of-trust control is `verified`
 - canonical qualification and the release verifier pass on the exact release commit
 - the release manifest, Authority publication evidence and release tag bind the same commit
