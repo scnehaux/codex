@@ -97,6 +97,8 @@ def estate(tmp_path_factory):
         "clone",
         "--shared",
         "--quiet",
+        # Real release tags must not leak into the synthetic estate.
+        "--no-tags",
         str(REPOSITORY_ROOT),
         str(source),
     )

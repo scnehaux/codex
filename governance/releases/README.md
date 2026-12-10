@@ -1,7 +1,16 @@
 # Governance release metadata
 
-This directory documents the Slice 13.4 release protocol. No Governance 1.0 release
-or GDC approval is declared by adding the verifier.
+This directory documents the Slice 13.4 release protocol. Adding the verifier
+declared no release or GDC approval.
+
+## Releases
+
+| Version | Tag                 | Source commit                              | Manifest SHA-256                                                   | Authority manifest revision                       |
+| ------- | ------------------- | ------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------- |
+| 1.0.0   | `governance-v1.0.0` | `bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3` | `455df6ebf3fee967b097f027cf041c5b85fdc5310997885cb91da7c6ce983c70` | `07442d234173efc7abdb64a459bd66e4683847d4` (#189) |
+
+Governance 1.0.0 was declared by release-candidate run `48552468726` and the tag; its release
+notes, with the accepted residual risks, are retained next to the manifest in Authority.
 
 The canonical JSON manifest lives in the independent `scnehaux/codex-authority`
 repository at `governance/releases/governance-MAJOR.MINOR.PATCH.json`. A Codex

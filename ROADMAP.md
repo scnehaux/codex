@@ -44,14 +44,14 @@ Genesis root commit                : 35ba5f427b8fcda41e8bb3a989cdf21cdf8e31cc
 Observed pre-closure baseline       : 107f0dc53e873ef6d24a9f12cd28da7348f79331
 Authority acceptance revision       : 360d9729310bf2903f4456f5b4464aaac17f873a
 Architecture admission              : CLOSED
-Governance baseline                 : draft / 0.x
+Governance baseline                 : approved / 1.0.0
 Live GitHub ruleset                  : INSTALLED / ACTIVE (23193929)
 Default branch protected by ruleset : YES / no bypass actors
 Desired/effective drift             : ALIGNED at acceptance preflight
 Phase 10                            : DONE in scoped reference-provider acceptance
 Phase 11                            : DONE; Slices 11.1-11.9 complete
-Active local phase                  : Phase 13; Governance 1.0
-Governance 1.0                       : NOT READY
+Active local phase                  : Phase 14 next; Phase 13 DONE
+Governance 1.0                       : RELEASED (governance-v1.0.0)
 ```
 
 The Genesis event already exists and MUST NOT be described as pending. Provider
@@ -185,7 +185,7 @@ remains active, while privileged bootstrap and standing publication remain disab
 Historical false component flags are not overwritten. Relevant provider/policy,
 App/runtime or review-exception changes require reassessment. Phase 11 and later
 phases retain their own acceptance boundaries; Phase 11 progress is recorded below.
-Governance 1.0 is not declared ready.
+Governance 1.0.0 was later released in Phase 13 (section 6).
 
 ---
 
@@ -328,7 +328,7 @@ This closure establishes the reproducibility/supply-chain prerequisite for Phase
 
 # 6. PHASE 13 — GOVERNANCE 1.0
 
-**Status: ACTIVE — Governance 1.0 NOT READY.**
+**Status: DONE — Governance 1.0.0 RELEASED (`governance-v1.0.0`).**
 
 Governance 1.0 requires:
 
@@ -343,14 +343,14 @@ No architecture admission opens merely because the engine tests are green
 
 ## 6.1 Phase 13 Ledger
 
-| Slice | Capability                           | Status  | Exit Evidence                                                                                |
-| ----- | ------------------------------------ | ------- | -------------------------------------------------------------------------------------------- |
-| 13.1  | Root-of-Trust Release Classification | DONE    | Every control carries one release class; readiness reports pending root-of-trust ids         |
-| 13.2  | Registry Evidence Reconciliation     | ACTIVE  | No pending control targets a retired phase; phase targets are validated                      |
-| 13.3  | Runtime Authority Closure            | DONE    | PR #45 merged after exact-head Authority check `111729656469`; PR #110 disarmed publication  |
-| 13.4  | Release Metadata Binding             | DONE    | PR #47 merged after exact-head Authority check `121288035795`; PR #118 disarmed publication  |
-| 13.5  | Stable GDC Baseline                  | DONE    | GDC-000 to GDC-011 `approved` / `1.0.0` (PRs #48, #50 to #60), each with an owner ARB record |
-| 13.6  | Governance 1.0 Release               | PLANNED | Release manifest, Authority evidence and tag bind one qualified commit                       |
+| Slice | Capability                           | Status | Exit Evidence                                                                                |
+| ----- | ------------------------------------ | ------ | -------------------------------------------------------------------------------------------- |
+| 13.1  | Root-of-Trust Release Classification | DONE   | Every control carries one release class; readiness reports pending root-of-trust ids         |
+| 13.2  | Registry Evidence Reconciliation     | DONE   | PRs #44, #61, #62 and #63; no pending root-of-trust control; phase targets are validated     |
+| 13.3  | Runtime Authority Closure            | DONE   | PR #45 merged after exact-head Authority check `111729656469`; PR #110 disarmed publication  |
+| 13.4  | Release Metadata Binding             | DONE   | PR #47 merged after exact-head Authority check `121288035795`; PR #118 disarmed publication  |
+| 13.5  | Stable GDC Baseline                  | DONE   | GDC-000 to GDC-011 `approved` / `1.0.0` (PRs #48, #50 to #60), each with an owner ARB record |
+| 13.6  | Governance 1.0 Release               | DONE   | Tag `governance-v1.0.0`, Authority manifest #189 and check `149156411382` bind `bbb8c69`     |
 
 Slice 13.2's retained-evidence reconciliation merged in Codex PR #44 after Authority check `111666125699` succeeded on the exact head; Authority PR #107 disarmed publication. Bootstrap provenance and two history/PR-path controls map to immutable Genesis and owner-accepted Phase 10 evidence, with its original reference-provider limits preserved. Registry counts are 82 verified / 84 pending. Four obligations remain pending: historical pre-root qualification, complete short-lived-branch evidence, automatic branch cleanup, and actual behind-main refusal. Slice 13.2 is not complete.
 
@@ -368,17 +368,21 @@ The Slice 13.2 evidence reconciliation 002 (Codex PR #61) pins the twelve owner 
 
 The evidence reconciliation 003 (Codex PR #62) pins Authority provider-negative-001 and -002 and verifies six repository-control roots by test (single-variable fixture controls for strict checks and App-bound checks, automatic branch deletion, squash-only and PR-only rows) and `CTRL-GDC-000-026` as a compensating control with no pre-root claim. Production `Governance Qualification` is now bound to the GitHub Actions App, and the SCM policy, projection and live observer require that binding. Registry counts became 113 verified / 53 pending, with 6 pending roots.
 
-The unmerged evidence reconciliation 004 closes those six with repository gates: production definitions that only tests reach and commented-out code fail CI, coverage cannot exclude production code, and the committed mutation audit refuses a rule change that skips its semantic or qualitative reconciliation (GDC-005 section 3). Registry counts become 119 verified / 47 pending, with no pending root-of-trust control.
+The evidence reconciliation 004 (Codex PR #63, merged at `f54367bcc80ae630176be1002a027d0b8d1ff2d7` after exact-head Authority check `149156411382`; Authority #186, #187 and #188 attested, activated and disarmed the publication) closes those six with repository gates: production definitions that only tests reach and commented-out code fail CI, coverage cannot exclude production code, and the committed mutation audit refuses a rule change that skips its semantic or qualitative reconciliation (GDC-005 section 3). Registry counts become 119 verified / 47 pending, with no pending root-of-trust control. Slice 13.2 is DONE.
+
+Slice 13.6: Governance 1.0.0 is released. The annotated tag `governance-v1.0.0` points at source commit `bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3`, the exact head of Codex PR #63 that received Authority check `149156411382`; #63 squash merged at `f54367bcc80ae630176be1002a027d0b8d1ff2d7` with the same tree `0f49c4c64103b0475c1dc315ee0172635ac6a943`. Authority PR #188 retained the publication outcome (revision `c20cfe27387068d3a2170919fd6775b9be1d2bf2`), and Authority PR #189 retains the canonical manifest `governance/releases/governance-1.0.0.json` (SHA-256 `455df6ebf3fee967b097f027cf041c5b85fdc5310997885cb91da7c6ce983c70`) and the release notes at revision `07442d234173efc7abdb64a459bd66e4683847d4`. The owner declared the release candidate on 2026-12-10 by dispatching Governance Release Candidate run `48552468726`: it recomputed the manifest, verified the provider readback and passed canonical qualification on the source (1298 tests, 98.67% coverage, per-file floor intact, root-of-trust release criterion satisfied). `scripts/governance_release.py verify --tag governance-v1.0.0` then reported `tag_verified: true`. The GitHub release is <https://github.com/scnehaux/codex/releases/tag/governance-v1.0.0>.
+
+The release notes state the accepted residual risks: one person is author and approver under the review bootstrap exception (REC-13-003), no pre-root qualification record exists (`CTRL-GDC-000-026`), the manifest is unsigned (SLSA Build L1, REC-13-002), effective enforcement is not proven, and the reconciliation 004 evidence limits apply. The owner also created tag ruleset `29195837` (`governance-release-tags`), which refuses deletion, update and force-push of `refs/tags/governance-v*` with no bypass actor; it is an owner-administered provider setting that the SCM enforcement policy does not yet project or observe. Architecture admission remains closed; opening it is the first Phase 14 act, after the waiver date-type runtime defect is fixed.
 
 ---
 
 # 7. PHASE 14 — ARCHITECTURE RE-ADMISSION
 
-**Status: BLOCKED**
+**Status: PLANNED**
 
 Consumer repository: `scnehaux/codex-architecture`
 
-Blocked by Governance 1.0
+Unblocked by Governance 1.0.0. Admission stays closed until its first governed act; the waiver date-type runtime defect is fixed first.
 
 No legacy bulk migration
 
@@ -406,7 +410,7 @@ Phase 10 Stabilization + scoped reference-provider acceptance  DONE
 -> Slice 11.8 Framework Extension / Company Pack Model          DONE
 -> Slice 11.9 Compatibility & Versioning                       DONE
 → Phase 12 Reproducibility                                    DONE
-→ Phase 13 Governance 1.0                                     ACTIVE
+→ Phase 13 Governance 1.0                                     DONE
 -> REC-13-001..003 owner decisions                             ACCEPTED (2026-10-05)
 -> Slice 13.1 Root-of-Trust Release Classification            DONE (#46)
 -> Slice 13.4 Release Metadata Binding                         DONE (#47)
@@ -424,8 +428,9 @@ Phase 10 Stabilization + scoped reference-provider acceptance  DONE
 -> Slice 13.5 Stable GDC Baseline: GDC-011                     DONE (#60)
 -> Slice 13.2 Registry Evidence Reconciliation: 13 roots      DONE (#61)
 -> Slice 13.2 Registry Evidence Reconciliation: 6 roots       DONE (#62)
--> Slice 13.2 Registry Evidence Reconciliation: 0 roots       NEXT
-→ Phase 14 Architecture Re-Admission                          BLOCKED
+-> Slice 13.2 Registry Evidence Reconciliation: 0 roots       DONE (#63)
+-> Slice 13.6 Governance 1.0 Release                          DONE (governance-v1.0.0)
+→ Phase 14 Architecture Re-Admission                          NEXT
 ```
 
 This critical path is the authoritative sequencing until new observed evidence changes it
@@ -438,7 +443,7 @@ This critical path is the authoritative sequencing until new observed evidence c
 - Phase 10 SCM Enforcement and Stabilization — DONE, scoped reference-provider acceptance
 - Phase 11 Executable Framework & Declarative Semantic Authority — DONE, Slices 11.1-11.9 governed and merged
 - Phase 12 Reproducibility and Supply-Chain Closure — DONE
-- Phase 13 Governance 1.0 — ACTIVE / NOT READY
-- Phase 14 Architecture Re-Admission — BLOCKED
+- Phase 13 Governance 1.0 — DONE; governance-v1.0.0 released
+- Phase 14 Architecture Re-Admission — PLANNED; admission closed
 
 <!-- PHASE-STATUS:END -->
