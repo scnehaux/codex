@@ -197,14 +197,7 @@ CLOSED_SLICES = {
     "Slice 13.3 Runtime Authority Closure",
     "Slice 13.4 Release Metadata Binding",
     "Slice 13.5 Stable GDC Baseline",
-}
-UNRESOLVED_ROOTS = {
-    "CTRL-GDC-001-013",
-    "CTRL-GDC-001-014",
-    "CTRL-GDC-001-015",
-    "CTRL-GDC-005-010",
-    "CTRL-GDC-005-012",
-    "CTRL-GDC-005-013",
+    "Slice 13.2 Registry Evidence Reconciliation",
 }
 
 
@@ -316,19 +309,14 @@ def test_no_pending_control_targets_a_closed_slice():
             assert record.target_phase not in CLOSED_SLICES, record.control_id
 
 
-def test_unresolved_roots_remain_pending_in_slice_13_2():
+def test_no_root_of_trust_control_remains_pending():
     pending_roots = {
         record.control_id
         for record in _registry().values()
         if record.release_class == "root-of-trust"
         and record.evidence_status != "verified"
     }
-    assert pending_roots == UNRESOLVED_ROOTS
-    registry = _registry()
-    for control_id in UNRESOLVED_ROOTS:
-        assert registry[control_id].target_phase == (
-            "Slice 13.2 Registry Evidence Reconciliation"
-        )
+    assert pending_roots == set()
 
 
 # Slice 13.2 evidence reconciliation 003: provider negatives, check-source binding and pre-root continuity.
@@ -493,6 +481,114 @@ def test_reconciliation_003_controls_are_bound_to_the_registry():
     for claim in (
         "full_mirror_equivalence_proven",
         "effective_enforcement_proven",
+        "two_party_review_proven",
+    ):
+        assert evidence["claims"][claim] is False, claim
+
+
+# Slice 13.2 evidence reconciliation 004: dead code, coverage integrity and the rule reconciliation flow.
+EVIDENCE_004 = "governance/github/evidence/registry-reconciliation-004.json"
+RECONCILED_004 = {
+    "CTRL-GDC-001-013",
+    "CTRL-GDC-001-014",
+    "CTRL-GDC-001-015",
+    "CTRL-GDC-005-010",
+    "CTRL-GDC-005-012",
+    "CTRL-GDC-005-013",
+}
+
+
+def _evidence_004():
+    return json.loads((ROOT / EVIDENCE_004).read_text(encoding="utf-8"))
+
+
+def _names(paths):
+    import ast
+
+    defined, used = set(), set()
+    for path in paths:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                defined.add(node.name)
+            elif isinstance(node, ast.Name):
+                used.add(node.id)
+            elif isinstance(node, ast.Attribute):
+                used.add(node.attr)
+    return defined, used
+
+
+def test_reconciliation_004_dispositions_hold_in_the_source():
+    audit = _evidence_004()["dead_code_audit"]
+    defined, _ = _names(sorted((ROOT / "engine" / "control").rglob("*.py")))
+    _, used = _names(sorted((ROOT / "engine").rglob("*.py")))
+    assert len(audit["findings"]) == 9
+    for finding in audit["findings"]:
+        assert (ROOT / finding["path"]).is_file()
+        assert finding["basis"]
+        if finding["disposition"] == "removed":
+            assert finding["name"] not in defined, finding["name"]
+        else:
+            assert finding["disposition"] == "wired"
+            assert finding["name"] in defined and finding["name"] in used
+    assert audit["unreferenced_after"] == 0
+    assert _evidence_004()["commented_out_code"]["findings_after"] == 0
+
+
+def test_reconciliation_004_coverage_record_matches_the_gate():
+    import tomllib
+
+    record = _evidence_004()["coverage_integrity"]
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    floor = pyproject["tool"]["scnehaux"]["coverage"]["per_file_min"]
+    assert record["per_file_floor"] == floor
+    assert record["lowest_engine_control_file"]["percent"] >= floor
+    assert record["total_percent"] >= floor
+    assert record["exclusions"] == [] and record["pragmas"] == 0
+
+
+def test_reconciliation_004_uncovered_failure_paths_are_disclosed():
+    paths = _evidence_004()["failure_paths"]
+    missed = paths["not_executed"]
+    assert paths["executed"] + len(missed) == paths["raise_statements"]
+    assert paths["executed"] / paths["raise_statements"] >= 0.9
+    for item in missed:
+        assert item["path"].startswith("engine/control/")
+        assert (ROOT / item["path"]).is_file()
+        assert item["line"] > 0 and item["function"]
+
+
+def test_reconciliation_004_rule_flow_rows_name_existing_tests():
+    flow = _evidence_004()["rule_reconciliation_flow"]
+    tests = (ROOT / flow["test_module"]).read_text(encoding="utf-8")
+    gate = (ROOT / flow["gate"]).read_text(encoding="utf-8")
+    assert flow["declaration"] in gate
+    outcomes = {row["expected"] for row in flow["rows"].values()}
+    assert outcomes == {"accepted", "refused"}
+    for name, row in flow["rows"].items():
+        assert f"def {row['test']}(" in tests, name
+        if row["expected"] == "refused":
+            assert f'"{row["finding"]}"' in gate, name
+        else:
+            assert row["finding"] is None, name
+
+
+def test_reconciliation_004_controls_are_bound_to_the_registry():
+    evidence = _evidence_004()
+    registry = _registry()
+    assert set(evidence["controls"]) == RECONCILED_004
+    for control_id, entry in evidence["controls"].items():
+        record = registry[control_id]
+        assert entry["assessment"] == "verified"
+        assert entry["method"] in evidence["methods"]
+        assert entry["basis"]
+        assert all(name in evidence for name in entry["rows"])
+        assert record.evidence_status == "verified"
+        assert record.release_class == "root-of-trust"
+        assert f"{EVIDENCE_004}#controls/{control_id}" in record.test_evidence
+    for claim in (
+        "branch_reachability_proven",
+        "mutation_testing_performed",
+        "production_rule_change_observed",
         "two_party_review_proven",
     ):
         assert evidence["claims"][claim] is False, claim

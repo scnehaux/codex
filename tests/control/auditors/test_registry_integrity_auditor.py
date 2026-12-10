@@ -238,6 +238,41 @@ def test_control_findings_has_no_false_positive_for_current_evidence_paths():
     assert findings == []
 
 
+def test_control_findings_report_registry_coverage_drift(tmp_path):
+    governance = tmp_path / "governance"
+    governance.mkdir()
+    (governance / "normative-control-registry.yaml").write_bytes(
+        (ROOT / "governance" / "normative-control-registry.yaml").read_bytes()
+    )
+    sources = sorted((ROOT / "governance").glob("GDC-*.md"))
+    for source in sources:
+        (governance / source.name).write_bytes(source.read_bytes())
+
+    def coverage(findings):
+        return [item for item in findings if "normative statement" in item]
+
+    assert coverage(_control_findings(tmp_path)) == []
+
+    target = governance / "GDC-001-fitness-functions.md"
+    text = target.read_text(encoding="utf-8")
+    removed = "Coverage MUST represent executable production behavior:"
+    assert text.count(removed) == 1
+    target.write_text(
+        text.replace(removed, "Coverage represents executable production behavior:")
+        + "\nA new rule MUST be registered.\n",
+        encoding="utf-8",
+    )
+
+    drift = coverage(_control_findings(tmp_path))
+    assert len(drift) == 2
+    assert drift[0].startswith(
+        "CONTROL normative statement has no registry record: GDC-001/"
+    )
+    assert drift[1] == (
+        "CONTROL registry record has no normative statement: GDC-001/8dd4f3244060"
+    )
+
+
 def test_audit_fail_closed_on_schema_boot_error(tmp_path):
     schema_dir = tmp_path / "schemas"
     schema_dir.mkdir(parents=True)

@@ -1239,12 +1239,16 @@ controls:
   severity: CRITICAL
   enforcement_mode: human-review
   implementation:
-  - governance/GDC-001-fitness-functions.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: continuous code review plus dead-code audit; no artificial coverage tests
-  control_owner: Architecture Review Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - Makefile
+  - tests/scripts/test_governance_scripts.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-004.json#controls/CTRL-GDC-001-013
+  - tests/scripts/test_governance_scripts.py::test_engine_control_has_no_definition_reachable_only_from_tests
+  - tests/scripts/test_governance_scripts.py::test_dead_code_gate_flags_a_definition_without_a_production_reference
+  - tests/scripts/test_governance_scripts.py::test_commented_out_code_is_a_lint_failure
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_004_dispositions_hold_in_the_source
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): every engine/control definition must have a non-test reference or a framework binding, and ERA001 fails commented-out code in lint; nine test-only definitions removed or wired; unreachable branches are left to review (statement coverage only, no branch analysis)'
 - control_id: CTRL-GDC-001-014
   release_class: root-of-trust
   release_rationale: Coverage must represent executable enforcement behavior.
@@ -1258,12 +1262,16 @@ controls:
   severity: ERROR
   enforcement_mode: human-review
   implementation:
-  - governance/GDC-001-fitness-functions.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: test review must confirm coverage represents reachable production behavior
-  control_owner: Architecture Review Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - pyproject.toml
+  - conftest.py
+  - tests/scripts/test_governance_scripts.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-004.json#controls/CTRL-GDC-001-014
+  - tests/scripts/test_governance_scripts.py::test_coverage_measures_all_production_code_without_exclusions
+  - tests/scripts/test_governance_scripts.py::test_engine_control_has_no_definition_reachable_only_from_tests
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_004_coverage_record_matches_the_gate
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): coverage measures all of engine with no omit, exclusion or pragma, the per-file floor holds, and no production definition is covered only by tests'
 - control_id: CTRL-GDC-001-015
   release_class: root-of-trust
   release_rationale: Real contract and failure-mode tests qualify enforcement behavior.
@@ -1277,12 +1285,14 @@ controls:
   severity: ERROR
   enforcement_mode: human-review
   implementation:
-  - governance/GDC-001-fitness-functions.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: test review must exercise reachable contracts and failure modes
-  control_owner: Architecture Review Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - pyproject.toml
+  - conftest.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-004.json#controls/CTRL-GDC-001-015
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_004_coverage_record_matches_the_gate
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_004_uncovered_failure_paths_are_disclosed
+  evidence_status: verified
+  evidence_expectation: 'examine (NIST SP 800-53A): failure-path execution measured from the qualification run, uncovered failure paths listed; adequacy accepted by the owner on merge (single reviewer, GDC-003 bootstrap); no mutation-testing claim'
 - control_id: CTRL-GDC-001-016
   release_class: root-of-trust
   release_rationale: Commit-time schema checks protect governed document identity.
@@ -2345,12 +2355,18 @@ controls:
   severity: ERROR
   enforcement_mode: process-control
   implementation:
-  - governance/GDC-005-gdc-guideline.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: governance-rule change PR demonstrates reconciliation flow
-  control_owner: Governance Process Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - engine/control/governance/committed_mutation.py
+  - scripts/committed_mutation_integrity.py
+  - .github/workflows/governance.yml
+  - Makefile
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-004.json#controls/CTRL-GDC-005-010
+  - tests/control/governance/test_committed_mutation.py::test_rule_change_without_semantic_definitions_is_refused
+  - tests/control/governance/test_committed_mutation.py::test_rule_change_with_semantic_definitions_passes
+  - tests/control/governance/test_committed_mutation.py::test_rule_change_must_synchronize_both_qualitative_artifacts
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_004_rule_flow_rows_name_existing_tests
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): the committed mutation audit run on every pull request refuses a rule change without its reconciliation; steps 1-2 are the schema/validator source and verify-generated (CTRL-GDC-005-011); demonstrated on synthetic repositories, no production rule change yet'
 - control_id: CTRL-GDC-005-011
   release_class: root-of-trust
   release_rationale: Generated policy projections prevent source/runtime drift.
@@ -2389,13 +2405,17 @@ controls:
   severity: ERROR
   enforcement_mode: human-review
   implementation:
+  - engine/control/governance/committed_mutation.py
+  - .github/workflows/governance.yml
   - governance/GDC-002-quality-rubric.md
   - governance/GDC-003-review-process.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: review record / approval evidence
-  control_owner: Architecture Review Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-004.json#controls/CTRL-GDC-005-012
+  - tests/control/governance/test_committed_mutation.py::test_rule_change_without_semantic_definitions_is_refused
+  - tests/control/governance/test_committed_mutation.py::test_validator_change_needs_semantics_or_an_explicit_declaration
+  - tests/control/governance/test_committed_mutation.py::test_rule_change_with_a_guideline_lacking_semantic_definitions_is_refused
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): a rule change cannot merge unless the guideline Semantic Definitions change or the commits declare unchanged semantics; the changed guideline needs a version bump and the owner review record for the GDC change (REC-13-003); single reviewer under the GDC-003 bootstrap'
 - control_id: CTRL-GDC-005-013
   release_class: root-of-trust
   release_rationale: Changed qualitative constraints must agree with their human approval gate.
@@ -2411,13 +2431,16 @@ controls:
   severity: ERROR
   enforcement_mode: human-review
   implementation:
+  - engine/control/governance/committed_mutation.py
+  - .github/workflows/governance.yml
   - governance/GDC-002-quality-rubric.md
-  - governance/GDC-003-review-process.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: review record / approval evidence
-  control_owner: Architecture Review Authority
-  target_phase: Slice 13.2 Registry Evidence Reconciliation
+  - templates/review-score-sheet.md
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-004.json#controls/CTRL-GDC-005-013
+  - tests/control/governance/test_committed_mutation.py::test_rule_change_must_synchronize_both_qualitative_artifacts
+  - tests/control/governance/test_committed_mutation.py::test_qualitative_artifacts_alone_and_unguided_schemas_are_not_rule_changes
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): within a rule change the quality rubric and the review score sheet change together or not at all; whether a rule has qualitative impact is judged at the owner review of the GDC change (single reviewer under the GDC-003 bootstrap)'
 - control_id: CTRL-GDC-006-001
   release_class: consumer-artifact
   release_rationale: GDC-006 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.

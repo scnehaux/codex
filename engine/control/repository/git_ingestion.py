@@ -143,36 +143,6 @@ class GitSourceProvenance:
         if sha256(raw).hexdigest() != self.content_sha256:
             raise ValueError("source content digest does not match recorded provenance")
 
-    def to_record(self) -> dict[str, str]:
-        return {
-            "repository_id": self.context.repository_id,
-            "organization_id": self.context.namespace.organization_id,
-            "namespace_repository_id": self.context.namespace.repository_id,
-            "revision": self.context.revision,
-            "source_path": self.source_path,
-            "content_sha256": self.content_sha256,
-        }
-
-    @classmethod
-    def from_record(cls, record: dict[str, str]) -> "GitSourceProvenance":
-        if set(record) != {
-            "repository_id",
-            "organization_id",
-            "namespace_repository_id",
-            "revision",
-            "source_path",
-            "content_sha256",
-        }:
-            raise ValueError("git provenance record fields are incomplete or ambiguous")
-        context = GitRepositoryContext(
-            repository_id=record["repository_id"],
-            namespace=ArchitectureNamespace(
-                record["organization_id"], record["namespace_repository_id"]
-            ),
-            revision=record["revision"],
-        )
-        return cls(context, record["source_path"], record["content_sha256"])
-
 
 @dataclass(frozen=True, slots=True)
 class GitIngestedCandidate:

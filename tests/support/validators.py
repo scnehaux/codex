@@ -2,12 +2,21 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from engine.control.config.loader import (
-    validate_blocking_severities,
-    validate_severity_schema,
-)
+from engine.control.config.severity import BlockingSeverity, SeverityRule
 from engine.control.validators.base import BaseValidator
 from tests.support.repository import REPOSITORY_ROOT
+
+
+def _assert_complete_severities(levels: dict, blocking) -> None:
+    """Reject test overrides that drift from the declared severity rules and blocking levels."""
+    rules = {rule.value for rule in SeverityRule}
+    if set(levels) != rules:
+        raise RuntimeError(f"severity override drift: {sorted(set(levels) ^ rules)}")
+    declared = {severity.value for severity in BlockingSeverity}
+    if set(blocking) != declared:
+        raise RuntimeError(
+            f"blocking override drift: {sorted(set(blocking) ^ declared)}"
+        )
 
 
 def _thaw(value):
@@ -68,8 +77,7 @@ def make_validator(
 
     merged_blocking = tuple(rules.get("blocking_severities", list(real_blocking)))
 
-    validate_severity_schema(merged_severity)
-    validate_blocking_severities(merged_blocking)
+    _assert_complete_severities(merged_severity, merged_blocking)
 
     validator = cls(
         file_path=file_path,

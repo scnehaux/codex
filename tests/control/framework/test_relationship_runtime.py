@@ -11,8 +11,8 @@ from engine.control.framework.contracts import (
 from engine.control.framework.relationships import (
     APPROVED_PARENT_FOR_ACTIVE_SAD,
     compile_relationship_runtime,
-    relationship_runtime,
 )
+from engine.control.framework.executable import executable_framework
 from tests.support.repository import REPOSITORY_ROOT
 
 
@@ -60,7 +60,7 @@ def _relation(data, name):
 
 
 def test_current_relationship_runtime_preserves_pre_cutover_semantics():
-    runtime = relationship_runtime()
+    runtime = executable_framework().relationships
     assert len(runtime.relationships) == 10
     assert runtime.ontology_sha256 == EXPECTED_DIGEST
     assert runtime.all_fields == frozenset(
@@ -236,7 +236,7 @@ def test_compiler_rejects_inconsistent_inverse(monkeypatch):
 
 
 def test_runtime_grouping_is_source_specific_and_immutable():
-    runtime = relationship_runtime()
+    runtime = executable_framework().relationships
     assert {spec.metadata_field for spec in runtime.by_source["TDD"]} == {
         "parent_sad",
     }

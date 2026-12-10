@@ -71,11 +71,9 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/config/loader.py`
 
-| Function                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **load_json_schema_file**        | Loads and parses a JSON schema file for the validation engine.<br>Enforces a hard crash (exit code 1) if the mandatory schema file is missing.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;- schema_path (str): File path to the JSON schema.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;dict: Parsed JSON schema.<br><br>Raises:<br>&nbsp;&nbsp;&nbsp;&nbsp;FileNotFoundError: If the schema file is not found.<br></pre>                             |
-| **validate_severity_schema**     | Validates that the provided schema severity levels comprehensively map<br>every SeverityRule defined in the system. Ensures no configuration drift.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;- schema_levels (dict): Dictionary mapping rule strings to severity strings.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;None<br><br>Raises:<br>&nbsp;&nbsp;&nbsp;&nbsp;RuntimeError: If a rule is missing or unrecognized.<br></pre>                   |
-| **validate_blocking_severities** | Validates that the provided schema blocking severities comprehensively map<br>every BlockingSeverity defined in the system. Ensures no configuration drift.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;- schema_blocking (list): List of blocking severity strings from base.schema.json.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;None<br><br>Raises:<br>&nbsp;&nbsp;&nbsp;&nbsp;RuntimeError: If a severity is missing or unrecognized.<br></pre> |
+| Function                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **load_json_schema_file** | Loads and parses a JSON schema file for the validation engine.<br>Enforces a hard crash (exit code 1) if the mandatory schema file is missing.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;- schema_path (str): File path to the JSON schema.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;dict: Parsed JSON schema.<br><br>Raises:<br>&nbsp;&nbsp;&nbsp;&nbsp;FileNotFoundError: If the schema file is not found.<br></pre> |
 
 ### `engine/control/framework/artifacts.py`
 
@@ -166,7 +164,6 @@ This index documents the internal functions and classes of the Fitness Function 
 | **\_statuses**                   | _(No docstring provided)_ |
 | **\_canonical**                  | _(No docstring provided)_ |
 | **compile_relationship_runtime** | _(No docstring provided)_ |
-| **relationship_runtime**         | _(No docstring provided)_ |
 
 ### `engine/control/framework/versioning.py`
 
@@ -205,15 +202,18 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/governance/committed_mutation.py`
 
-| Function                                | Description               |
-| :-------------------------------------- | :------------------------ |
-| **CommittedMutationReport.ok**          | _(No docstring provided)_ |
-| **\_default_git_runner**                | _(No docstring provided)_ |
-| **\_normalize**                         | _(No docstring provided)_ |
-| **\_show**                              | _(No docstring provided)_ |
-| **\_parse_entry**                       | _(No docstring provided)_ |
-| **audit_committed_mutation_integrity**  | _(No docstring provided)_ |
-| **assert_committed_mutation_integrity** | _(No docstring provided)_ |
+| Function                                | Description                                                                           |
+| :-------------------------------------- | :------------------------------------------------------------------------------------ |
+| **CommittedMutationReport.ok**          | _(No docstring provided)_                                                             |
+| **\_default_git_runner**                | _(No docstring provided)_                                                             |
+| **\_normalize**                         | _(No docstring provided)_                                                             |
+| **\_show**                              | _(No docstring provided)_                                                             |
+| **\_parse_entry**                       | _(No docstring provided)_                                                             |
+| **\_semantic_definitions**              | _(No docstring provided)_                                                             |
+| **\_rule_guideline**                    | _(No docstring provided)_                                                             |
+| **\_rule_flow_findings**                | GDC-005 section 3: a rule change carries its semantic and qualitative reconciliation. |
+| **audit_committed_mutation_integrity**  | _(No docstring provided)_                                                             |
+| **assert_committed_mutation_integrity** | _(No docstring provided)_                                                             |
 
 ### `engine/control/governance/controls.py`
 
@@ -324,7 +324,6 @@ This index documents the internal functions and classes of the Fitness Function 
 | :--------------------------------- | :------------------------ |
 | **normalize_relation_values**      | _(No docstring provided)_ |
 | **relationship_specs_for_source**  | _(No docstring provided)_ |
-| **relationship_spec_for**          | _(No docstring provided)_ |
 | **relationship_fields_for_source** | _(No docstring provided)_ |
 | **dag_relation_specs_for_source**  | _(No docstring provided)_ |
 | **relationship_contract_findings** | _(No docstring provided)_ |
@@ -416,7 +415,6 @@ This index documents the internal functions and classes of the Fitness Function 
 | **extract_section_contents**    | Extract all H2 (##) level sections from a markdown document.<br>Returns a dictionary mapping the lowercased, raw heading text to its content body.<br>Note: The heading text retains numbering. Use extract_sections_normalized for strict matching.                                                                                                                                                                                                                                                                                                                                                       |
 | **clean_content_for_length**    | Remove all semantic markdown structures (YAML frontmatter, code blocks, HTML blocks)<br>and collapse the remaining text nodes into a single flat string.<br>Used to accurately count the substantive prose length of a document or section.                                                                                                                                                                                                                                                                                                                                                                |
 | **extract_links**               | Traverse the Markdown AST to find and extract all hyperlink targets (href values).<br>Used to validate internal repository links and prevent link rot.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **normalize_section**           | Normalize section name for comparison by stripping numbering.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | **extract_sections_normalized** | Return {section_title: section_content} for H2 sections, with any leading<br>numbering stripped and the ORIGINAL case preserved<br>(e.g. '## 1. Context & Scope' -> key 'Context & Scope').<br><br>This is the canonical source of section identity for JSON-Schema validation:<br>schemas declare required/recommended sections by their Title-Case, unnumbered<br>name, and `content_rules` run `pattern` checks against the section's text.<br>(`extract_section_contents` lowercases the key and keeps the numeric prefix, so<br>it can neither satisfy a `required` match nor feed content patterns.) |
 | **strip_code_fences**           | Remove fenced and indented code blocks safely using AST parsing.<br>This replaces the blocks with an equivalent number of newlines to preserve line numbering,<br>avoiding regex false positives with nested backticks, indented blocks, or unclosed fences.<br><br>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;content (str): The raw Markdown text to be processed.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;str: The Markdown text with all code blocks replaced by blank lines.                                                                                                                                 |
 | **\_doc_id_reference_pattern**  | _(No docstring provided)_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -460,8 +458,6 @@ This index documents the internal functions and classes of the Fitness Function 
 | **GitSourceProvenance.source_reference**             | _(No docstring provided)_ |
 | **GitSourceProvenance.provenance_id**                | _(No docstring provided)_ |
 | **GitSourceProvenance.verify_content**               | _(No docstring provided)_ |
-| **GitSourceProvenance.to_record**                    | _(No docstring provided)_ |
-| **GitSourceProvenance.from_record**                  | _(No docstring provided)_ |
 | **GitIngestedCandidate.provenance_id**               | _(No docstring provided)_ |
 | **GitCandidateBatch.candidates**                     | _(No docstring provided)_ |
 | **GitCandidateBatch.batch_id**                       | _(No docstring provided)_ |

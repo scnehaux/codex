@@ -186,11 +186,6 @@ def extract_links(content: str) -> list[str]:
     return links
 
 
-def normalize_section(name: str) -> str:
-    """Normalize section name for comparison by stripping numbering."""
-    return re.sub(r"^\d+(\.\d+)*\.?\s*", "", name).strip().lower()
-
-
 def extract_sections_normalized(content: str) -> dict[str, str]:
     """
     Return {section_title: section_content} for H2 sections, with any leading

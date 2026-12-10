@@ -5,7 +5,6 @@ from engine.control.parsing.markdown_ast import (
     extract_links,
     extract_section_contents,
     clean_content_for_length,
-    normalize_section,
     parse_frontmatter,
     strip_code_fences,
     extract_doc_id_references,
@@ -63,11 +62,6 @@ def test_clean_content_for_length_html_block():
     cleaned = clean_content_for_length(content)
     assert "ignore" not in cleaned
     assert "Hello world" in cleaned
-
-
-def test_normalize_section():
-    assert normalize_section("1.2.3 Introduction ") == "introduction"
-    assert normalize_section("Background") == "background"
 
 
 def test_parse_frontmatter():

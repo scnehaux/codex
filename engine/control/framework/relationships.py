@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -277,10 +276,3 @@ def compile_relationship_runtime(repo_root: str | Path) -> RelationshipRuntimeVi
         ontology_sha256=sha256(_canonical(ontology_version, compiled)).hexdigest(),
         contract_sha256=contract.canonical_sha256,
     )
-
-
-@lru_cache(maxsize=1)
-def relationship_runtime() -> RelationshipRuntimeView:
-    from engine.control.framework.executable import executable_framework
-
-    return executable_framework().relationships
