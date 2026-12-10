@@ -385,9 +385,8 @@ def test_coverage_measures_all_production_code_without_exclusions():
 
 def test_commented_out_code_is_a_lint_failure():
     """GDC-001 2.10 (CTRL-GDC-001-013): ERA001 runs on every path `make lint-code` checks."""
-    import tomllib
-
-    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert "ERA001" in pyproject["tool"]["ruff"]["lint"]["extend-select"]
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
-    assert "\truff check engine tests generators scripts conftest.py\n" in makefile
+    assert (
+        "\nlint-code:\n"
+        "\truff check --extend-select ERA001 engine tests generators scripts conftest.py\n"
+    ) in makefile

@@ -51,7 +51,7 @@ check-waivers:
 
 # Auto-format Python code using Ruff
 format-code:
-	ruff check --fix engine tests generators scripts conftest.py
+	ruff check --extend-select ERA001 --fix engine tests generators scripts conftest.py
 	ruff format engine tests generators scripts conftest.py
 
 # Auto-format Markdown & JSON documents using Prettier
@@ -63,7 +63,7 @@ format: format-code format-docs
 
 # Check Python code formatting (no auto-fix, used by CI/CD & Git hooks)
 lint-code:
-	ruff check engine tests generators scripts conftest.py
+	ruff check --extend-select ERA001 engine tests generators scripts conftest.py
 	ruff format --check engine tests generators scripts conftest.py
 
 # Check document formatting (no auto-fix, used by CI/CD & Git hooks)

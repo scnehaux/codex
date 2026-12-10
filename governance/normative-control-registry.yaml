@@ -1239,7 +1239,6 @@ controls:
   severity: CRITICAL
   enforcement_mode: human-review
   implementation:
-  - pyproject.toml
   - Makefile
   - tests/scripts/test_governance_scripts.py
   test_evidence:
