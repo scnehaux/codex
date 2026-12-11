@@ -2,13 +2,16 @@
 Audits ADR waivers for temporal expiration.
 
 Extracts all documents where `adr_type == "exception"` and `status == "accepted"`.
-Checks the `expiry_date` inside `exception_info` against the current system date.
+Reads `expiry_date` inside `exception_info` with the canonical governance date
+parser, so a quoted `YYYY-MM-DD` string and an unquoted YAML date are the same
+value, and compares it with the governance evaluation date.
 If the date has passed, triggers an `exception_expired` hard block.
 If it is approaching within 30 days, triggers an `exception_expiring_soon` warning.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 from engine.control.config.severity import SeverityRule
+from engine.control.governance.temporal import evaluation_date, parse_canonical_date
 
 
 def audit_waiver_expirations(
@@ -25,7 +28,7 @@ def audit_waiver_expirations(
         list of tuples: [(filepath, level, message), ...]
     """
     errors = []
-    today = date.today()
+    today = evaluation_date()
     warning_threshold = today + timedelta(days=30)
 
     for doc_id, meta in all_doc_metadata.items():
@@ -38,10 +41,12 @@ def audit_waiver_expirations(
         status = meta.get("status")
 
         if adr_type == "exception" and status == "accepted":
-            exception_info = meta.get("exception_info", {})
-            expiry_str = exception_info.get("expiry_date")
+            exception_info = meta.get("exception_info")
+            if not isinstance(exception_info, dict):
+                exception_info = {}
+            expiry_raw = exception_info.get("expiry_date")
 
-            if not expiry_str:
+            if expiry_raw is None or expiry_raw == "":
                 errors.append(
                     (
                         filepath,
@@ -51,15 +56,13 @@ def audit_waiver_expirations(
                 )
                 continue
 
-            try:
-                # ISO Format: YYYY-MM-DD
-                expiry_date = datetime.strptime(expiry_str, "%Y-%m-%d").date()
-            except ValueError:
+            expiry_date = parse_canonical_date(expiry_raw)
+            if expiry_date is None:
                 errors.append(
                     (
                         filepath,
                         "ERROR",
-                        f"Invalid expiry_date format '{expiry_str}'. Must be YYYY-MM-DD.",
+                        f"Invalid expiry_date format '{expiry_raw}'. Must be YYYY-MM-DD.",
                     )
                 )
                 continue
@@ -69,7 +72,7 @@ def audit_waiver_expirations(
                     (
                         filepath,
                         severity_levels[SeverityRule.EXCEPTION_EXPIRED],
-                        f"[exception_expired] Waiver expired on {expiry_str}. "
+                        f"[exception_expired] Waiver expired on {expiry_date.isoformat()}. "
                         "Resolve the technical debt or request a renewal (GDC-010 §2.4.3).",
                     )
                 )
@@ -79,7 +82,7 @@ def audit_waiver_expirations(
                     (
                         filepath,
                         "WARNING",
-                        f"[exception_expiring_soon] Waiver will expire in {days_left} days on {expiry_str}.",
+                        f"[exception_expiring_soon] Waiver will expire in {days_left} days on {expiry_date.isoformat()}.",
                     )
                 )
 

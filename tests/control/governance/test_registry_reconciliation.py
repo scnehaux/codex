@@ -11,6 +11,7 @@ import yaml
 
 from engine.control.governance.controls import load_control_registry
 from engine.control.governance.scm_policy import load_scm_enforcement_policy
+from engine.core.governance.versioning import SemanticVersion
 from engine.control.governance.genesis import (
     _manifest_findings,
     assert_genesis_integrity,
@@ -252,7 +253,11 @@ def test_every_required_gdc_has_an_owner_record_for_its_approved_head():
     for document in required:
         (path,) = (ROOT / "governance").glob(f"{document}-*.md")
         meta = _doc_meta(path)
-        assert (meta["status"], meta["version"]) == ("approved", "1.0.0"), document
+        # The 002 records approved 1.0.0; a later patch carries its own exact-head record.
+        assert meta["status"] == "approved", document
+        assert SemanticVersion.parse(meta["version"]) >= SemanticVersion(1, 0, 0), (
+            document
+        )
 
 
 def test_single_person_review_is_disclosed_not_claimed_as_two_party():
