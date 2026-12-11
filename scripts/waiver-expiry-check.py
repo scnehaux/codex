@@ -3,6 +3,7 @@ from datetime import date
 import sys
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from engine.control.governance.temporal import evaluation_date
 from engine.control.parsing.markdown_ast import parse_date, parse_frontmatter
 
 
@@ -20,7 +21,7 @@ def check_waiver_expiry(
     Returns 1 for expired waivers or invalid expiry dates, otherwise 0.
     """
     adr_dir = adr_dir or default_adr_dir()
-    today = current_date or date.today()
+    today = current_date or evaluation_date()
     has_errors = False
     warning_days = 30
 
