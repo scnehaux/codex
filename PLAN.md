@@ -1330,6 +1330,18 @@ EAD
 → ADR / TDD
 ```
 
+### Slice 14.1 — Waiver Date Integrity
+
+Invariant: an accepted Exception ADR's `expiry_date` is one value whether YAML reads it as text or as a date, and every waiver rule evaluates it against the same governance evaluation date.
+
+Status: CANDIDATE (unmerged). GDC-010 disclosed the defect when it was approved (Codex PR #59): the waiver audit called `datetime.strptime` on `expiry_date`, so an unquoted `expiry_date: 2027-06-30`, which `yaml.safe_load` reads as a `datetime.date`, raised `TypeError` and stopped the audit, while `adr_validator.py` checked expiry only for that date form and silently skipped the quoted string that GDC-010 told authors to write. The candidate:
+
+- reads `expiry_date` in the waiver audit and the ADR validator with the canonical governance date parser (`parse_canonical_date`), so both forms are the same value and a malformed or non-text value is a reported ERROR, not a crash
+- evaluates expiry against `evaluation_date()` in the audit, the validator and `scripts/waiver-expiry-check.py`, the same deterministic date the metadata age rules use
+- updates GDC-010 §2.2 and §2.3.4 to state that both forms are accepted, as `1.0.1`; this is a GDC change, so the owner's exact-head ARB record (REC-13-003) must be merged in Authority before its permit
+
+No Exception ADR exists yet, because architecture admission is closed; the fix lands before the first admission act.
+
 ---
 
 # 8. Current Next Action
@@ -1360,6 +1372,7 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 13.2 Registry Evidence Reconciliation: reconciliation 004 merged (#63); 0 pending roots; DONE
 -> Slice 13.6 Governance 1.0 Release: governance-v1.0.0 released (manifest Authority #189)
 -> Phase 14 Architecture Re-Admission: next; fix the waiver date-type defect before admission opens
+-> Slice 14.1 Waiver Date Integrity: candidate (GDC-010 1.0.1); owner ARB record required before its permit
 ```
 
 Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is complete and Governance 1.0.0 is released; architecture admission remains closed until its first Phase 14 act.

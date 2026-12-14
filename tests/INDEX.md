@@ -118,9 +118,13 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/auditors/test_waiver_auditor.py`
 
-| Function                          | Description               |
-| :-------------------------------- | :------------------------ |
-| **test_audit_waiver_expirations** | _(No docstring provided)_ |
+| Function                                                     | Description               |
+| :----------------------------------------------------------- | :------------------------ |
+| **test_audit_waiver_expirations**                            | _(No docstring provided)_ |
+| **\_accepted_waiver**                                        | _(No docstring provided)_ |
+| **test_quoted_and_unquoted_expiry_dates_are_the_same_value** | _(No docstring provided)_ |
+| **test_valid_expiry_in_either_form_has_no_finding**          | _(No docstring provided)_ |
+| **test_malformed_or_missing_expiry_is_an_error_not_a_crash** | _(No docstring provided)_ |
 
 ### `tests/control/config/test_loader.py`
 
@@ -920,10 +924,13 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/validators/domains/test_adr_validator.py`
 
-| Function                       | Description               |
-| :----------------------------- | :------------------------ |
-| **\_global_rules**             | _(No docstring provided)_ |
-| **test_adr_exception_expired** | _(No docstring provided)_ |
+| Function                                                             | Description               |
+| :------------------------------------------------------------------- | :------------------------ |
+| **\_global_rules**                                                   | _(No docstring provided)_ |
+| **test_adr_exception_expired**                                       | _(No docstring provided)_ |
+| **\_exception_validator**                                            | _(No docstring provided)_ |
+| **test_adr_exception_expiry_reads_quoted_and_unquoted_dates**        | _(No docstring provided)_ |
+| **test_adr_exception_not_past_or_unparsable_is_left_to_other_rules** | _(No docstring provided)_ |
 
 ### `tests/control/validators/domains/test_all_domains.py`
 

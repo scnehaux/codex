@@ -1,5 +1,5 @@
+from engine.control.governance.temporal import evaluation_date, parse_canonical_date
 from engine.control.validators.base import BaseValidator
-import datetime
 
 
 class ADRValidator(BaseValidator):
@@ -28,19 +28,19 @@ class ADRValidator(BaseValidator):
         if adr_type == "exception":
             # @flow-domain: CheckADRType -->|Yes| CheckExceptionInfo{"Has exception_info?"}
             exception_info = self.doc_meta.get("exception_info")
-            if exception_info:
+            if exception_info and isinstance(exception_info, dict):
                 # Expired Exception Check (only for active waivers)
                 status = self.doc_meta.get("status")
                 # @flow-domain: CheckExceptionInfo -->|Yes| CheckStatus{"Is status 'accepted'?"}
                 if status == "accepted":
                     # @flow-domain: CheckStatus -->|Yes| CheckExpiry{"Is expiry_date past?"}
-                    expiry_date = exception_info.get("expiry_date")
-                    if (
-                        isinstance(expiry_date, datetime.date)
-                        and expiry_date < datetime.date.today()
-                    ):
+                    # A quoted YYYY-MM-DD string and an unquoted YAML date are one value.
+                    expiry_date = parse_canonical_date(
+                        exception_info.get("expiry_date")
+                    )
+                    if expiry_date is not None and expiry_date < evaluation_date():
                         # @flow-domain: CheckExpiry -->|Yes| ErrExpired["Error: Exception expired"]
                         self.add_error(
                             "exception_expired",
-                            f"Exception waiver has expired on {expiry_date}.",
+                            f"Exception waiver has expired on {expiry_date.isoformat()}.",
                         )

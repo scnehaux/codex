@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-010
   title: Architecture Decision Record (ADR) Guideline
   owner: Architecture Authority
-  version: 1.0.0
+  version: 1.0.1
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 180
   created_date: 2026-01-01
-  last_reviewed: 2026-11-12
+  last_reviewed: 2026-12-11
 ---
 
 # Architecture Decision Record (ADR) Guideline
@@ -58,7 +58,7 @@ In addition to the global structural enforcement defined in **[GDC-001](GDC-001-
 | Linter Component  | File                                                 | Enforcement Logic                                                                                                                                                                                                                                                   |
 | :---------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **JSON Schema**   | `schemas/adr.schema.json`                            | Requires `adr_type`, `created` and `created_by` (plus the base fields `id`, `title`, `status` and `created_date`), the eight sections of §2.3.5 and the filename pattern of §2.3.1. When `adr_type` is `exception`, requires `exception_info` with its four fields. |
-| **Python Engine** | `engine/control/validators/domains/adr_validator.py` | Reports `exception_expired` (ERROR) for an `accepted` Exception ADR whose `expiry_date` is a date before today.                                                                                                                                                     |
+| **Python Engine** | `engine/control/validators/domains/adr_validator.py` | Reports `exception_expired` (ERROR) for an `accepted` Exception ADR whose `expiry_date` is before the governance evaluation date.                                                                                                                                   |
 | **Waiver Audit**  | `engine/control/auditors/waiver_auditor.py`          | Repository audit of `accepted` Exception ADRs: `exception_expired` (ERROR) once `expiry_date` has passed, `exception_expiring_soon` (WARNING) within 30 days of it, and ERROR when `expiry_date` is missing or not `YYYY-MM-DD`.                                    |
 
 **Engine Execution Mechanics**:
@@ -67,7 +67,7 @@ In addition to the global structural enforcement defined in **[GDC-001](GDC-001-
 2. **Automated Waiver Expiration (Hard Block)**: The CI pipeline performs temporal validation on Exception ADRs. If an active (`accepted`) waiver ADR passes its `expiry_date` (the waiver is valid through that date), the linter triggers a **Hard CI Block (Exit 1)** with an `exception_expired` error. To clear this block, the team must either resolve the technical debt or secure a waiver renewal. In either case, the expired ADR's `status` MUST be transitioned from `accepted` to either `deprecated` (if the debt is resolved and the waiver is no longer needed) or `superseded` (if a new Exception ADR is approved to extend the timeline). It cannot revert to `proposed` or be arbitrarily deleted.
 3. **No Immutability Check**: no engine rule compares an `accepted` or `rejected` ADR with its earlier content, and the version-bump audit reports no findings. The Immutability Principle (§2.4.2) is a review obligation.
 
-_Current automation_: write `expiry_date` as a quoted string (`expiry_date: '2027-06-30'`). The waiver audit parses text; an unquoted date is read by YAML as a date value, which the waiver audit does not accept. Every ADR status gets full validation (`governance/framework/contracts/lifecycle.yaml`); a `proposed` ADR has no age limit.
+_Current automation_: `expiry_date` may be quoted (`expiry_date: '2027-06-30'`) or unquoted (`expiry_date: 2027-06-30`). The validator and the waiver audit read both forms as the same date through the canonical governance date parser and compare it with the governance evaluation date (`SCNEHAUX_EVALUATION_DATE` when set, otherwise the current date). Every ADR status gets full validation (`governance/framework/contracts/lifecycle.yaml`); a `proposed` ADR has no age limit.
 
 ### 2.3 Semantic Definitions
 
@@ -110,12 +110,12 @@ architecture/
 
 **Exception Info Required Fields (Conditional)** _Required only if `adr_type` is `exception`._
 
-| Metadata Field        | Type   | Description / Purpose                                                                                                                  |
-| --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `approved_by`         | String | The Sponsor, Approver Name, or ARB granting the waiver.                                                                                |
-| `expiry_date`         | Date   | Last day of waiver validity, written as a quoted `YYYY-MM-DD` string. The 365-day cap is a review check; the linter does not check it. |
-| `risk_classification` | String | The evaluated risk (`low`, `medium`, `high`). The schema accepts any string.                                                           |
-| `exception_reason`    | String | Brief rationale explaining the standard deviation.                                                                                     |
+| Metadata Field        | Type   | Description / Purpose                                                                                                                     |
+| --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `approved_by`         | String | The Sponsor, Approver Name, or ARB granting the waiver.                                                                                   |
+| `expiry_date`         | Date   | Last day of waiver validity, as a `YYYY-MM-DD` date, quoted or unquoted. The 365-day cap is a review check; the linter does not check it. |
+| `risk_classification` | String | The evaluated risk (`low`, `medium`, `high`). The schema accepts any string.                                                              |
+| `exception_reason`    | String | Brief rationale explaining the standard deviation.                                                                                        |
 
 ##### Allowed Lifecycle Statuses
 
