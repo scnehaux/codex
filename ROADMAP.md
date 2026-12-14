@@ -384,7 +384,9 @@ Consumer repository: `scnehaux/codex-architecture`
 
 Unblocked by Governance 1.0.0. Admission stays closed until its first governed act; the waiver date-type runtime defect is fixed first.
 
-Slice 14.1 Waiver Date Integrity (candidate, unmerged): the waiver audit and the ADR validator read `expiry_date` with the canonical governance date parser and the governance evaluation date, so a quoted string and an unquoted YAML date are one value and a malformed value is an ERROR instead of a crash. GDC-010 becomes `1.0.1` and needs the owner's exact-head ARB record before its permit.
+Slice 14.1 Waiver Date Integrity (DONE, #65): the waiver audit and the ADR validator read `expiry_date` with the canonical governance date parser and the governance evaluation date, so a quoted string and an unquoted YAML date are one value and a malformed value is an ERROR instead of a crash. GDC-010 is `1.0.1` (owner ARB record Authority #193); under the Slice 14.2 table that change is Minor, which is disclosed rather than re-versioned.
+
+Slice 14.2 GDC Version Classification (candidate, unmerged): GDC-005 classes each GDC version bump by conformance, aligned with Semantic Versioning 2.0.0. Major when something that conformed can fail or an obligation is removed or lowered, Minor when new or reinterpreted content is met by everything that conformed, Patch when meaning is unchanged. GDC-005 becomes `1.1.0` and needs the owner's exact-head ARB record before its permit.
 
 No legacy bulk migration
 
@@ -433,7 +435,8 @@ Phase 10 Stabilization + scoped reference-provider acceptance  DONE
 -> Slice 13.2 Registry Evidence Reconciliation: 0 roots       DONE (#63)
 -> Slice 13.6 Governance 1.0 Release                          DONE (governance-v1.0.0)
 → Phase 14 Architecture Re-Admission                          NEXT
--> Slice 14.1 Waiver Date Integrity                           CANDIDATE
+-> Slice 14.1 Waiver Date Integrity                           DONE (#65)
+-> Slice 14.2 GDC Version Classification                      CANDIDATE
 ```
 
 This critical path is the authoritative sequencing until new observed evidence changes it

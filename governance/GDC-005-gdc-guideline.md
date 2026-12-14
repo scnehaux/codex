@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-005
   title: Governance Document Contract (GDC) Guideline
   owner: Architecture Authority
-  version: 1.0.0
+  version: 1.1.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 180
   created_date: 2026-01-01
-  last_reviewed: 2026-11-10
+  last_reviewed: 2026-12-14
 ---
 
 # Governance Document Contract (GDC) Guideline
@@ -116,11 +116,15 @@ While the exact string values are enforced by the CI Linter, their semantic mean
 
 ##### Semantic Versioning Classification
 
-| Version           | Trigger / Architectural Change                                |
-| ----------------- | ------------------------------------------------------------- |
-| **Major (2.0.0)** | Breaking rule changes, introducing new strict policies.       |
-| **Minor (1.1.0)** | Adding new optional guidelines or non-breaking constraints.   |
-| **Patch (1.0.1)** | Editorial updates, typo fixes, formatting, fixing dead links. |
+The classes follow Semantic Versioning 2.0.0, measured by conformance rather than by the size of the edit: the deciding question is whether anything that conformed before the change can fail to conform after it.
+
+| Version           | Trigger / Governance Change                                                                                                                                                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Major (2.0.0)** | A governed artifact, review or process that conformed before the change can fail to conform after it (a new obligation it does not already meet, or a tightened constraint), or a normative obligation is removed or lowered (for example `MUST` to `SHOULD`). |
+| **Minor (1.1.0)** | New or reinterpreted normative content that everything conforming before the change still meets: a new obligation that is already satisfied, new optional guidance, or a clarification that changes how a rule is read or enforced.                            |
+| **Patch (1.0.1)** | No change in meaning: editorial wording, typo fixes, formatting, fixing dead links.                                                                                                                                                                            |
+
+When two classes seem to apply, the higher class applies.
 
 #### 2.3.5 Artifact Section
 
