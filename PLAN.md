@@ -1334,13 +1334,27 @@ EAD
 
 Invariant: an accepted Exception ADR's `expiry_date` is one value whether YAML reads it as text or as a date, and every waiver rule evaluates it against the same governance evaluation date.
 
-Status: CANDIDATE (unmerged). GDC-010 disclosed the defect when it was approved (Codex PR #59): the waiver audit called `datetime.strptime` on `expiry_date`, so an unquoted `expiry_date: 2027-06-30`, which `yaml.safe_load` reads as a `datetime.date`, raised `TypeError` and stopped the audit, while `adr_validator.py` checked expiry only for that date form and silently skipped the quoted string that GDC-010 told authors to write. The candidate:
+Status: DONE (Codex #65, merged at `321762d`; owner ARB record Authority #193, attestation #194, activation #195, disarm #196). GDC-010 disclosed the defect when it was approved (Codex PR #59): the waiver audit called `datetime.strptime` on `expiry_date`, so an unquoted `expiry_date: 2027-06-30`, which `yaml.safe_load` reads as a `datetime.date`, raised `TypeError` and stopped the audit, while `adr_validator.py` checked expiry only for that date form and silently skipped the quoted string that GDC-010 told authors to write. The candidate:
 
 - reads `expiry_date` in the waiver audit and the ADR validator with the canonical governance date parser (`parse_canonical_date`), so both forms are the same value and a malformed or non-text value is a reported ERROR, not a crash
 - evaluates expiry against `evaluation_date()` in the audit, the validator and `scripts/waiver-expiry-check.py`, the same deterministic date the metadata age rules use
 - updates GDC-010 §2.2 and §2.3.4 to state that both forms are accepted, as `1.0.1`; this is a GDC change, so the owner's exact-head ARB record (REC-13-003) must be merged in Authority before its permit
 
 No Exception ADR exists yet, because architecture admission is closed; the fix lands before the first admission act.
+
+Disclosure: `1.0.1` was proposed as a patch without checking the GDC-005 classification table. The change alters how §2.3.4 is read (an unquoted date becomes valid and expiry is measured against the evaluation date), which the GDC-005 table classes above Patch; under the Slice 14.2 table it is Minor. GDC-010 keeps `1.0.1`, because the owner's ARB record is bound to that version and head; it moves to the next version when its content next changes.
+
+### Slice 14.2 — GDC Version Classification
+
+Invariant: every GDC version bump has one class, decided by whether anything that conformed before the change can fail to conform after it.
+
+Status: CANDIDATE (unmerged). The GDC-005 `1.0.0` table classed "introducing new strict policies" as Major and "non-breaking constraints" as Minor, so one change could fit both; it named no reference for "breaking", gave no class to a change that reinterprets a rule, and gave none to removing or lowering an obligation. The Slice 14.1 patch classification exposed the gap. The candidate:
+
+- replaces the GDC-005 §2.3.4 Semantic Versioning Classification table with conformance-based classes, aligned with Semantic Versioning 2.0.0: Major when something that conformed can fail or an obligation is removed or lowered, Minor when new or reinterpreted content is met by everything that conformed, Patch when meaning is unchanged; the higher class applies when two seem to apply
+- classes its own change as Minor (`1.1.0`): it removes no obligation and invalidates no existing GDC version; this is a GDC change, so the owner's exact-head ARB record (REC-13-003) must be merged in Authority before its permit
+- leaves the artifact classification tables of GDC-006 to GDC-011 unchanged: they version consumer artifacts, which stay out of scope until admission opens
+
+The next GDC change, release-tag immutability in GDC-003, is classified under this table.
 
 ---
 
@@ -1372,7 +1386,8 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 13.2 Registry Evidence Reconciliation: reconciliation 004 merged (#63); 0 pending roots; DONE
 -> Slice 13.6 Governance 1.0 Release: governance-v1.0.0 released (manifest Authority #189)
 -> Phase 14 Architecture Re-Admission: next; fix the waiver date-type defect before admission opens
--> Slice 14.1 Waiver Date Integrity: candidate (GDC-010 1.0.1); owner ARB record required before its permit
+-> Slice 14.1 Waiver Date Integrity: DONE (#65; GDC-010 1.0.1; ARB record Authority #193)
+-> Slice 14.2 GDC Version Classification: candidate (GDC-005 1.1.0); owner ARB record required before its permit
 ```
 
 Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is complete and Governance 1.0.0 is released; architecture admission remains closed until its first Phase 14 act.
