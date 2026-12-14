@@ -30,6 +30,11 @@ that the PR is merged into `scnehaux/codex` main, its squash commit has exactly 
 source tree, and that merge is an ancestor of the fetched `origin/main`. This
 preserves the exact published commit identity without treating two SHAs as equal.
 
+A release tag is never deleted or moved (GDC-003 §3.1). The GitHub tag ruleset
+`governance-release-tags` enforces this with no bypass actor; its projection is
+`governance/github/release-tags-ruleset.json`, and the live observer reports drift
+if it is removed or weakened. A defective release is corrected by a new release.
+
 Authority first retains the publisher's actual successful outcome at
 `governance/publications/HEAD_SHA.json` through its normal reviewed PR path. The
 outcome is the existing `codex-publication-outcome` wire record, including the exact

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from engine.adapters.scm.github import RELEASE_TAG_RULESET_NAME
 from engine.adapters.scm.github_live import find_ruleset_summary, observe_github_state
 from engine.control.governance.scm_observer import evidence_dict
 from engine.control.governance.scm_policy import assert_scm_enforcement_policy
@@ -86,21 +87,28 @@ def observe(repository: str, token: str | None):
     )
 
     detail = None
+    tag_detail = None
     if rulesets_error is None and rulesets is not None:
         try:
             summary = find_ruleset_summary(rulesets)
+            tag_summary = find_ruleset_summary(rulesets, name=RELEASE_TAG_RULESET_NAME)
         except ValueError as exc:
             rulesets_error = str(exc)
-            summary = None
-        if summary is not None:
-            ruleset_id = summary.get("id")
-            if isinstance(ruleset_id, int):
-                detail, detail_error = _get_json(
-                    f"{API}/repos/{repository}/rulesets/{ruleset_id}",
-                    token,
-                )
-                if detail_error:
-                    rulesets_error = f"ruleset detail unavailable: {detail_error}"
+            summary = tag_summary = None
+        for item, label in ((summary, "ruleset"), (tag_summary, "release tag ruleset")):
+            ruleset_id = item.get("id") if item is not None else None
+            if not isinstance(ruleset_id, int):
+                continue
+            payload, detail_error = _get_json(
+                f"{API}/repos/{repository}/rulesets/{ruleset_id}",
+                token,
+            )
+            if detail_error:
+                rulesets_error = f"{label} detail unavailable: {detail_error}"
+            elif item is summary:
+                detail = payload
+            else:
+                tag_detail = payload
 
     _, branch_error = _get_json(
         f"{API}/repos/{repository}/branches/main/protection",
@@ -115,6 +123,7 @@ def observe(repository: str, token: str | None):
         ruleset_detail=detail,
         rulesets_error=rulesets_error,
         branch_protection_error=branch_error,
+        release_tag_detail=tag_detail,
     )
 
 

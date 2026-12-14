@@ -32,6 +32,10 @@ class SCMEffectivePolicy:
     external_authority_check_context: str
     external_authority_source_bound: bool
     bypass_allowed: bool
+    release_tag_pattern: str
+    release_tag_deletion_allowed: bool
+    release_tag_update_allowed: bool
+    release_tag_bypass_allowed: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +86,10 @@ def desired_effective_policy(policy: SCMEnforcementPolicy) -> SCMEffectivePolicy
         ),
         external_authority_source_bound=external_required,
         bypass_allowed=policy.bypass.allowed,
+        release_tag_pattern=policy.release_tags.pattern,
+        release_tag_deletion_allowed=policy.release_tags.deletion_allowed,
+        release_tag_update_allowed=policy.release_tags.update_allowed,
+        release_tag_bypass_allowed=policy.bypass.allowed,
     )
 
 

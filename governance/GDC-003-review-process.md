@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-003
   title: Architecture Review Process
   owner: Architecture Authority
-  version: 1.0.0
+  version: 1.1.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 90
   created_date: 2026-01-01
-  last_reviewed: 2026-11-03
+  last_reviewed: 2026-12-14
 ---
 
 # Architecture Review Process
@@ -122,6 +122,7 @@ This canonical repository (`scnehaux/codex`) follows a simplified Trunk-Based De
 - **The `main` Branch**: The absolute source of truth. It is strictly protected. Direct pushes to `main` are universally blocked.
 - **Short-Lived Branches**: All changes must be made on feature branches (e.g., `feature/add-payment-sad` or `update/iam-pad-v1.1`).
 - **No Environment Branches**: Because this is documentation and not executable code, there are no `dev`, `staging`, or `release` branches.
+- **Immutable Release Tags**: A governance release tag (`governance-vMAJOR.MINOR.PATCH`) MUST NOT be deleted or moved after it is created, and no actor can bypass this rule. A defective release is corrected by a new release, never by rewriting its tag.
 
 ### 3.2 Branch Protection & Merge Rules
 

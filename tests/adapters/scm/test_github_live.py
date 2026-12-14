@@ -5,6 +5,7 @@ import pytest
 from engine.adapters.scm.github_live import (
     find_ruleset_summary,
     normalize_github_ruleset,
+    normalize_release_tag_ruleset,
     observe_github_state,
 )
 from engine.control.governance.scm_policy import assert_scm_enforcement_policy
@@ -12,6 +13,45 @@ from tests.support.repository import REPOSITORY_ROOT
 
 
 POLICY = assert_scm_enforcement_policy(REPOSITORY_ROOT)
+RULESETS = [
+    {"id": 7, "name": "main-governance"},
+    {"id": 8, "name": "governance-release-tags"},
+]
+RELEASE_TAG_FIELDS = (
+    "release_tag_pattern",
+    "release_tag_deletion_allowed",
+    "release_tag_update_allowed",
+    "release_tag_bypass_allowed",
+)
+
+
+def _tag_detail():
+    return {
+        "name": "governance-release-tags",
+        "target": "tag",
+        "enforcement": "active",
+        "bypass_actors": [],
+        "conditions": {
+            "ref_name": {"include": ["refs/tags/governance-v*"], "exclude": []}
+        },
+        "rules": [
+            {"type": "deletion"},
+            {"type": "update"},
+            {"type": "non_fast_forward"},
+        ],
+    }
+
+
+def _observe(tag_detail, rulesets=RULESETS):
+    return observe_github_state(
+        repository="scnehaux/codex",
+        observed_revision="abc",
+        policy=POLICY,
+        rulesets_payload=rulesets,
+        ruleset_detail=_detail(),
+        release_tag_detail=tag_detail,
+        observation_time="2026-12-15T00:00:00+00:00",
+    )
 
 
 def _detail():
@@ -113,8 +153,9 @@ def test_aligned_live_ruleset_has_zero_semantic_drift():
         repository="scnehaux/codex",
         observed_revision="abc",
         policy=POLICY,
-        rulesets_payload=[{"id": 7, "name": "main-governance"}],
+        rulesets_payload=RULESETS,
         ruleset_detail=_detail(),
+        release_tag_detail=_tag_detail(),
         observation_time="2026-09-05T00:00:00+00:00",
     )
     assert evidence.installed_state == "installed"
@@ -149,8 +190,9 @@ def test_github_live_fail_closed_and_partial_observation_paths():
         repository="scnehaux/codex",
         observed_revision="abc",
         policy=POLICY,
-        rulesets_payload=[{"id": 7, "name": "main-governance"}],
+        rulesets_payload=RULESETS,
         ruleset_detail=missing_external,
+        release_tag_detail=_tag_detail(),
         observation_time="2026-09-05T00:00:00+00:00",
     )
     assert "external_authority_check_required" in evidence.drift
@@ -168,8 +210,9 @@ def test_github_live_fail_closed_and_partial_observation_paths():
         repository="scnehaux/codex",
         observed_revision="abc",
         policy=POLICY,
-        rulesets_payload=[{"id": 7, "name": "main-governance"}],
+        rulesets_payload=RULESETS,
         ruleset_detail=unbound_external,
+        release_tag_detail=_tag_detail(),
         observation_time="2026-09-05T00:00:00+00:00",
     )
     assert evidence.drift == ("external_authority_source_bound",)
@@ -189,8 +232,9 @@ def test_github_live_fail_closed_and_partial_observation_paths():
             repository="scnehaux/codex",
             observed_revision="abc",
             policy=POLICY,
-            rulesets_payload=[{"id": 7, "name": "main-governance"}],
+            rulesets_payload=RULESETS,
             ruleset_detail=unbound_candidate,
+            release_tag_detail=_tag_detail(),
             observation_time="2026-09-05T00:00:00+00:00",
         )
         assert evidence.drift == ("candidate_check_source_bound",)
@@ -199,10 +243,64 @@ def test_github_live_fail_closed_and_partial_observation_paths():
         repository="scnehaux/codex",
         observed_revision="abc",
         policy=POLICY,
-        rulesets_payload=[{"id": 7, "name": "main-governance"}],
+        rulesets_payload=RULESETS,
         ruleset_detail=None,
         observation_time="2026-09-05T00:00:00+00:00",
     )
     assert evidence.observation_state == "unknown"
     assert evidence.installed_state == "installed"
     assert evidence.enforcement_state == "unknown"
+
+
+def test_release_tag_ruleset_is_normalized_from_the_live_tag_ruleset():
+    effective = normalize_release_tag_ruleset(_tag_detail())
+    assert effective == {
+        "release_tag_pattern": "governance-v*",
+        "release_tag_deletion_allowed": False,
+        "release_tag_update_allowed": False,
+        "release_tag_bypass_allowed": False,
+    }
+    assert _observe(_tag_detail()).drift == ()
+
+
+def test_absent_or_inactive_release_tag_ruleset_protects_nothing():
+    absent = _observe(None, rulesets=RULESETS[:1])
+    assert absent.drift == RELEASE_TAG_FIELDS[:3]
+    assert "governance-release-tags is not installed" in absent.notes[-1]
+    for key, value in (("enforcement", "evaluate"), ("target", "branch")):
+        detail = _tag_detail()
+        detail[key] = value
+        assert _observe(detail).drift == RELEASE_TAG_FIELDS[:3]
+
+
+def test_weakened_release_tag_ruleset_is_drift():
+    for rule in ("update", "non_fast_forward"):
+        detail = _tag_detail()
+        detail["rules"] = [r for r in detail["rules"] if r["type"] != rule]
+        assert _observe(detail).drift == ("release_tag_update_allowed",)
+    detail = _tag_detail()
+    detail["rules"] = detail["rules"][1:]
+    assert _observe(detail).drift == ("release_tag_deletion_allowed",)
+    detail = _tag_detail()
+    detail["bypass_actors"] = [{"actor_type": "RepositoryRole", "actor_id": 5}]
+    assert _observe(detail).drift == ("release_tag_bypass_allowed",)
+    for ref_name in (
+        {"include": ["refs/tags/v*"], "exclude": []},
+        {"include": ["refs/tags/governance-v*", "refs/tags/x"], "exclude": []},
+        {
+            "include": ["refs/tags/governance-v*"],
+            "exclude": ["refs/tags/governance-v0*"],
+        },
+        {"include": ["governance-v*"], "exclude": []},
+    ):
+        detail = _tag_detail()
+        detail["conditions"] = {"ref_name": ref_name}
+        assert _observe(detail).drift == ("release_tag_pattern",)
+
+
+def test_unreadable_release_tag_ruleset_detail_is_unknown():
+    evidence = _observe(None)
+    assert evidence.observation_state == "unknown"
+    assert evidence.installed_state == "installed"
+    assert evidence.drift_state == "unknown"
+    assert "release tag ruleset" in evidence.notes[-1]

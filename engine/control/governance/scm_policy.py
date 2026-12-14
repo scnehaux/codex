@@ -113,6 +113,13 @@ class OwnershipPolicy:
 
 
 @dataclass(frozen=True, slots=True)
+class ReleaseTagPolicy:
+    pattern: str
+    deletion_allowed: bool
+    update_allowed: bool
+
+
+@dataclass(frozen=True, slots=True)
 class SCMEnforcementPolicy:
     default_branch: DefaultBranchPolicy
     merge: MergePolicy
@@ -121,6 +128,7 @@ class SCMEnforcementPolicy:
     qualification: QualificationPolicy
     workflow: WorkflowPolicy
     ownership: OwnershipPolicy
+    release_tags: ReleaseTagPolicy
 
 
 def _mapping(value: object, path: str) -> Mapping[str, Any]:
@@ -191,11 +199,12 @@ def load_scm_enforcement_policy(repo_root: str | Path) -> SCMEnforcementPolicy:
             "qualification",
             "workflow",
             "ownership",
+            "release_tags",
         },
         "policy",
     )
-    if root["contract_version"] != 2:
-        raise SCMPolicyError("contract_version must be 2")
+    if root["contract_version"] != 3:
+        raise SCMPolicyError("contract_version must be 3")
     if root["kind"] != "scm-enforcement-policy":
         raise SCMPolicyError("kind must be scm-enforcement-policy")
     if root["provider_neutral"] is not True:
@@ -313,6 +322,19 @@ def load_scm_enforcement_policy(repo_root: str | Path) -> SCMEnforcementPolicy:
         },
         "ownership",
     )
+
+    release_tags = _mapping(root["release_tags"], "release_tags")
+    _keys(
+        release_tags,
+        {"pattern", "deletion_allowed", "update_allowed"},
+        "release_tags",
+    )
+    release_tag_pattern = _string(release_tags["pattern"], "release_tags.pattern")
+    # A tag name pattern, not a provider ref: adapters add their own ref prefix.
+    if release_tag_pattern.startswith("refs/") or release_tag_pattern != (
+        release_tag_pattern.strip()
+    ):
+        raise SCMPolicyError("release_tags.pattern must be a bare tag name pattern")
 
     return SCMEnforcementPolicy(
         default_branch=DefaultBranchPolicy(
@@ -452,6 +474,15 @@ def load_scm_enforcement_policy(repo_root: str | Path) -> SCMEnforcementPolicy:
             provider_config_owner_required=_bool(
                 ownership["provider_config_owner_required"],
                 "ownership.provider_config_owner_required",
+            ),
+        ),
+        release_tags=ReleaseTagPolicy(
+            pattern=release_tag_pattern,
+            deletion_allowed=_bool(
+                release_tags["deletion_allowed"], "release_tags.deletion_allowed"
+            ),
+            update_allowed=_bool(
+                release_tags["update_allowed"], "release_tags.update_allowed"
             ),
         ),
     )

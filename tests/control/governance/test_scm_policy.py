@@ -45,6 +45,9 @@ def test_current_policy_loads_as_immutable_typed_contract():
     assert (
         policy.qualification.external_authority.context == "Codex Governance Authority"
     )
+    assert policy.release_tags.pattern == "governance-v*"
+    assert policy.release_tags.deletion_allowed is False
+    assert policy.release_tags.update_allowed is False
     with pytest.raises(FrozenInstanceError):
         policy.default_branch.selector = "main"
 
@@ -52,7 +55,15 @@ def test_current_policy_loads_as_immutable_typed_contract():
 @pytest.mark.parametrize(
     "mutator",
     (
-        lambda data: data.__setitem__("contract_version", 3),
+        lambda data: data.__setitem__("contract_version", 2),
+        lambda data: data.pop("release_tags"),
+        lambda data: data.__setitem__("release_tags", []),
+        lambda data: data["release_tags"].__setitem__("extra", True),
+        lambda data: data["release_tags"].__setitem__("pattern", ""),
+        lambda data: data["release_tags"].__setitem__("pattern", "refs/tags/v*"),
+        lambda data: data["release_tags"].__setitem__("pattern", " governance-v*"),
+        lambda data: data["release_tags"].__setitem__("deletion_allowed", "false"),
+        lambda data: data["release_tags"].__setitem__("update_allowed", None),
         lambda data: data.__setitem__("kind", "github-ruleset"),
         lambda data: data.__setitem__("provider_neutral", False),
         lambda data: data.__setitem__("extra", True),

@@ -122,7 +122,7 @@ def test_provider_assessment_remains_bound_to_unchanged_semantic_policy():
     for path, expected in completion["source"][
         "semantic_policy_blobs_unchanged"
     ].items():
-        raw = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        raw = _policy_before_005(path)
         current = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
         if path == reassessed["path"]:
             assert reassessed["accepted_blob"] == expected
@@ -443,7 +443,7 @@ def test_production_rules_after_binding_match_the_projection():
 
 def test_policy_reassessment_adds_only_the_candidate_source_binding():
     reassessed = _evidence_003()["policy_reassessment"]
-    raw = (ROOT / reassessed["path"]).read_bytes().replace(b"\r\n", b"\n")
+    raw = _policy_before_005(reassessed["path"])
     line = reassessed["added_line"].encode() + b"\n"
     assert raw.count(line) == 1
     original = raw.replace(line, b"", 1)
@@ -597,3 +597,140 @@ def test_reconciliation_004_controls_are_bound_to_the_registry():
         "two_party_review_proven",
     ):
         assert evidence["claims"][claim] is False, claim
+
+
+EVIDENCE_005 = "governance/github/evidence/registry-reconciliation-005.json"
+RELEASE_TAG_OBJECT = "7ec7b6ee101d466427a95efa74b77e1b84e83177"
+CORRECTED_005 = {
+    "CTRL-GDC-007-008",
+    "CTRL-GDC-008-002",
+    "CTRL-GDC-009-001",
+    "CTRL-GDC-009-006",
+    "CTRL-GDC-010-012",
+    "CTRL-GDC-011-001",
+    "CTRL-GDC-011-002",
+    "CTRL-GDC-011-004",
+}
+
+
+def _evidence_005():
+    return json.loads((ROOT / EVIDENCE_005).read_text(encoding="utf-8"))
+
+
+def _policy_before_005(path):
+    """Policy bytes as reconciliation 003 left them: reconciliation 005 reverted."""
+    raw = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+    change = _evidence_005()["policy_reassessment"]
+    if path != change["path"]:
+        return raw
+    appended = change["appended"].encode()
+    assert raw.endswith(appended)
+    raw = raw[: -len(appended)]
+    before, after = (change["replaced"][k].encode() + b"\n" for k in ("from", "to"))
+    assert raw.count(after) == 1
+    return raw.replace(after, before)
+
+
+def test_reconciliation_005_release_tag_refusals_have_controls():
+    release_tag = _evidence_005()["release_tag"]
+    test = release_tag["negative_test"]
+    assert test["result"] == "passed" and test["actor_bypass"] == "never"
+    assert test["release_tag"]["remote_before"] == RELEASE_TAG_OBJECT
+    assert test["release_tag"]["remote_after"] == RELEASE_TAG_OBJECT
+    assert test["release_tag"]["restored"] is False
+    assert test["control_tag"]["remaining_after"] is False
+    assert test["ruleset_before"] == test["ruleset_after"]
+    pairs = {}
+    for step in test["steps"]:
+        protected = step["ref"] == "refs/tags/governance-v1.0.0"
+        assert step["passed"] and step["outcome"] == step["expected"]
+        assert step["outcome"] == ("refused" if protected else "accepted")
+        # Outcomes come from the remote ref state, and refusals from a rule.
+        final = step["attempts"][-1]
+        assert step["rule_violation"] is protected is final["rule_violation"]
+        if protected:
+            assert len(step["attempts"]) == 1
+            assert final["ref_after"] == step["ref_before"]
+        else:
+            moved = test["control_tag"]["move_target"]
+            assert final["ref_after"] == (moved if step["operation"] == "move" else None)
+        pairs.setdefault((step["channel"], step["operation"]), set()).add(protected)
+    assert pairs == {
+        (channel, operation): {False, True}
+        for channel in ("git-push", "rest-api")
+        for operation in ("move", "delete")
+    }
+    # The discarded first run is disclosed: its protected refusals held too.
+    (earlier,) = release_tag["earlier_attempts"]
+    assert earlier["record"]["result"] == "failed" and earlier["disposition"]
+    assert earlier["record"]["release_tag"]["remote_after"] == RELEASE_TAG_OBJECT
+    for step in earlier["record"]["steps"]:
+        if step["ref"] == "refs/tags/governance-v1.0.0":
+            assert step["outcome"] == "refused"
+            assert any("Repository rule violations" in line for line in step["output"])
+
+
+def test_reconciliation_005_production_tag_ruleset_matches_the_projection():
+    from engine.adapters.scm.github_live import normalize_release_tag_ruleset
+    from engine.control.governance.scm_observer import desired_effective_policy
+
+    observed = _evidence_005()["release_tag"]["production_observation"]
+    ruleset = observed["ruleset"]
+    desired = json.loads(
+        (ROOT / "governance/github/release-tags-ruleset.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    for key in (
+        "name",
+        "target",
+        "enforcement",
+        "conditions",
+        "rules",
+        "bypass_actors",
+    ):
+        assert ruleset[key] == desired[key]
+    assert ruleset["current_user_can_bypass"] == "never"
+    assert observed["tag_ref"]["object"] == RELEASE_TAG_OBJECT
+    effective = normalize_release_tag_ruleset(ruleset)
+    wanted = desired_effective_policy(load_scm_enforcement_policy(ROOT))
+    assert all(getattr(wanted, key) == value for key, value in effective.items())
+    tested = _evidence_005()["release_tag"]["negative_test"]["ruleset_before"]
+    assert {k: tested[k] for k in ("id", "rules", "conditions", "updated_at")} == {
+        k: ruleset[k] for k in ("id", "rules", "conditions", "updated_at")
+    }
+
+
+def test_reconciliation_005_policy_reassessment_only_adds_release_tags():
+    change = _evidence_005()["policy_reassessment"]
+    raw = (ROOT / change["path"]).read_bytes().replace(b"\r\n", b"\n")
+    assert (
+        sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        == (change["current_blob"])
+    )
+    before = _policy_before_005(change["path"])
+    base = sha1(b"blob " + str(len(before)).encode() + b"\0" + before).hexdigest()
+    assert base == change["base_blob"]
+    assert base == _evidence_003()["policy_reassessment"]["current_blob"]
+
+
+def test_reconciliation_005_controls_are_bound_to_the_registry():
+    evidence = _evidence_005()
+    registry = _registry()
+    assert set(evidence["controls"]) == {"CTRL-GDC-003-020"}
+    for control_id, entry in evidence["controls"].items():
+        record = registry[control_id]
+        assert entry["assessment"] == "verified"
+        assert entry["method"] in evidence["methods"]
+        assert record.evidence_status == "verified"
+        assert record.release_class == "root-of-trust"
+        assert f"{EVIDENCE_005}#controls/{control_id}" in record.test_evidence
+    assert set(evidence["registry_corrections"]) == CORRECTED_005
+    for control_id, entry in evidence["registry_corrections"].items():
+        record = registry[control_id]
+        assert record.release_class == "consumer-artifact"
+        assert entry["before"]["evidence_status"] == "verified"
+        assert record.evidence_status == entry["after"]["evidence_status"] == "pending"
+        assert record.enforcement_mode == entry["after"]["enforcement_mode"]
+        assert record.test_evidence == ()
+        assert entry["basis"]

@@ -46,6 +46,25 @@ def _check(
         findings.append(_finding(code, message))
 
 
+RELEASE_TAG_RULESET_NAME = "governance-release-tags"
+
+
+def release_tag_ref(policy: SCMEnforcementPolicy) -> str:
+    """GitHub ref selector for the provider-neutral release tag name pattern."""
+    return "refs/tags/" + policy.release_tags.pattern
+
+
+def release_tag_rule_types(policy: SCMEnforcementPolicy) -> tuple[str, ...]:
+    """GitHub tag rules that make release tags immutable as the policy requires."""
+    types: list[str] = []
+    if not policy.release_tags.deletion_allowed:
+        types.append("deletion")
+    if not policy.release_tags.update_allowed:
+        # `update` refuses every move; `non_fast_forward` also refuses a force push.
+        types.extend(("update", "non_fast_forward"))
+    return tuple(types)
+
+
 def candidate_check(policy: SCMEnforcementPolicy) -> dict[str, Any]:
     """Required-status-check entry for the candidate qualification job."""
     check: dict[str, Any] = {"context": policy.qualification.candidate.context}
@@ -119,6 +138,11 @@ def audit_github_projection(
         ruleset = json.loads(
             (root / "governance/github/main-ruleset.json").read_text(encoding="utf-8")
         )
+        tag_ruleset = json.loads(
+            (root / "governance/github/release-tags-ruleset.json").read_text(
+                encoding="utf-8"
+            )
+        )
         binding = yaml.safe_load(
             (root / "governance/github/authority-binding.yaml").read_text(
                 encoding="utf-8"
@@ -135,8 +159,39 @@ def audit_github_projection(
         )
 
     ruleset = _mapping(ruleset)
+    tag_ruleset = _mapping(tag_ruleset)
     binding = _mapping(binding)
     workflow = _mapping(workflow)
+
+    _check(
+        tag_ruleset.get("name") == RELEASE_TAG_RULESET_NAME
+        and tag_ruleset.get("target") == "tag"
+        and tag_ruleset.get("enforcement") == "active",
+        "release-tag-ruleset-activation-drift",
+        "GitHub release tag ruleset must be named governance-release-tags, target "
+        "tags and be active",
+        findings,
+    )
+    _check(
+        (tag_ruleset.get("bypass_actors") == []) == (not policy.bypass.allowed),
+        "release-tag-bypass-projection-mismatch",
+        "GitHub release tag bypass actors do not match SCM policy",
+        findings,
+    )
+    _check(
+        _mapping(tag_ruleset.get("conditions")).get("ref_name")
+        == {"include": [release_tag_ref(policy)], "exclude": []},
+        "release-tag-selector-projection-mismatch",
+        "GitHub release tag ruleset must select exactly the policy tag pattern",
+        findings,
+    )
+    _check(
+        tag_ruleset.get("rules")
+        == [{"type": rule} for rule in release_tag_rule_types(policy)],
+        "release-tag-rules-projection-mismatch",
+        "GitHub release tag rules do not match SCM policy",
+        findings,
+    )
 
     _check(
         ruleset.get("name") == "main-governance",

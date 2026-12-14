@@ -1947,6 +1947,36 @@ controls:
   - tests/scripts/test_scm_policy_check.py
   evidence_status: verified
   evidence_expectation: bootstrap review exception is explicit, temporary, exit-bound, and projected from provider-neutral policy
+- control_id: CTRL-GDC-003-020
+  release_class: root-of-trust
+  release_rationale: An immutable release tag keeps a governance release bound to its exact qualified commit.
+  source_gdc: GDC-003
+  source_file: GDC-003-review-process.md
+  source_clause: Architecture Review Process > 3. The Git Workflow & Access Control > 3.1 Branching Strategy
+  source_fingerprint: 9efe8cf9c563
+  modality: MUST NOT
+  statement: 'Immutable Release Tags: A governance release tag (governance-vMAJOR.MINOR.PATCH) MUST NOT be deleted or
+    moved after it is created, and no actor can bypass this rule. A defective release is corrected by a new release,
+    never by rewriting its tag.'
+  scope: review-process
+  severity: CRITICAL
+  enforcement_mode: repository-control
+  implementation:
+  - governance/scm/enforcement-policy.yaml
+  - governance/github/release-tags-ruleset.json
+  - engine/adapters/scm/github.py
+  - engine/adapters/scm/github_live.py
+  test_evidence:
+  - governance/github/evidence/registry-reconciliation-005.json#controls/CTRL-GDC-003-020
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_005_release_tag_refusals_have_controls
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_005_production_tag_ruleset_matches_the_projection
+  - tests/control/governance/test_registry_reconciliation.py::test_reconciliation_005_controls_are_bound_to_the_registry
+  - tests/adapters/scm/test_github.py::test_release_tag_projection_drift_is_detected
+  - tests/adapters/scm/test_github_live.py::test_weakened_release_tag_ruleset_is_drift
+  evidence_status: verified
+  evidence_expectation: 'test (NIST SP 800-53A): owner-run refusals of moving and deleting governance-v1.0.0 through
+    git push and the REST API, each paired with the same accepted operation on an uncovered control tag, plus a read-only
+    production observation; creating a new release tag is not restricted'
 - control_id: CTRL-GDC-004-001
   release_class: consumer-artifact
   release_rationale: GDC-004 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -2724,13 +2754,12 @@ controls:
   severity: ERROR
   enforcement_mode: automated
   implementation:
-  - schemas/*.schema.json
-  - engine/control/validators/base.py
-  test_evidence:
-  - tests/control/validators/test_base.py
-  - tests/control/validators/test_gdc_schema_lifecycle.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  - schemas/std.schema.json
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'a rule that accepts only the four GDC-004 phases as STD status, with tests; std.schema.json also accepts approved, draft, proposed and deprecated, so the schema enum alone does not enforce it'
+  control_owner: RepositoryModel / Topology Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-007-009
   release_class: consumer-artifact
   release_rationale: GDC-007 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -2807,13 +2836,15 @@ controls:
     must be delegated to downstream Web Developer Portals, and physical container details belong in SADs.'
   scope: pad
   severity: ERROR
-  enforcement_mode: automated
+  enforcement_mode: human-review
   implementation:
-  - engine/control/validators/metadata_rules.py
-  test_evidence:
-  - tests/control/validators/test_metadata_rules.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  - governance/GDC-002-quality-rubric.md
+  - governance/GDC-003-review-process.md
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'review record / approval evidence; no linter rule reads PAD content for physical detail (metadata_rules.py only checks declared technologies)'
+  control_owner: Architecture Review Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-008-003
   release_class: consumer-artifact
   release_rationale: GDC-008 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -2955,13 +2986,15 @@ controls:
     physical deployment topology, technology stacks, cache stores, database engines, and physical container boundaries.'
   scope: sad
   severity: ERROR
-  enforcement_mode: automated
+  enforcement_mode: human-review
   implementation:
-  - engine/control/validators/metadata_rules.py
-  test_evidence:
-  - tests/control/validators/test_metadata_rules.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  - governance/GDC-002-quality-rubric.md
+  - governance/GDC-003-review-process.md
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'review record / approval evidence; no linter rule checks that a SAD names its deployment topology or technology stack (metadata_rules.py only checks declared technologies)'
+  control_owner: Architecture Review Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-009-002
   release_class: consumer-artifact
   release_rationale: GDC-009 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -3063,15 +3096,15 @@ controls:
     topologies. No linter rule checks that a SAD contains this information; the ARB checks it in review.'
   scope: sad
   severity: ERROR
-  enforcement_mode: automated
+  enforcement_mode: human-review
   implementation:
-  - schemas/*.schema.json
-  - engine/control/validators/base.py
-  test_evidence:
-  - tests/control/validators/test_base.py
-  - tests/control/validators/test_gdc_schema_lifecycle.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  - governance/GDC-002-quality-rubric.md
+  - governance/GDC-003-review-process.md
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'review record / approval evidence; the statement itself says no linter rule checks it and the ARB checks it in review'
+  control_owner: Architecture Review Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-009-007
   release_class: consumer-artifact
   release_rationale: GDC-009 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -3498,13 +3531,14 @@ controls:
   statement: 'Action: The organization must update the Global STD to officially permit the new technology or pattern.'
   scope: adr
   severity: ERROR
-  enforcement_mode: automated
+  enforcement_mode: process-control
   implementation:
-  - engine/control/validators/metadata_rules.py
-  test_evidence:
-  - tests/control/validators/test_metadata_rules.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  - governance/GDC-010-adr-guideline.md
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'auditable process record or approval artifact: the merged Global STD change that permits the waived technology; no linter rule can check an organisational action'
+  control_owner: Governance Process Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-010-013
   release_class: consumer-artifact
   release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -3540,14 +3574,12 @@ controls:
   scope: tdd
   severity: CRITICAL
   enforcement_mode: automated
-  implementation:
-  - engine/control/governance/relationships.py
-  - engine/control/auditors/graph_auditor.py
-  test_evidence:
-  - tests/control/governance/test_relationships.py
-  - tests/control/auditors/test_graph_auditor.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  implementation: []
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'a rule that reads TDD paths and rejects a shared designs/ folder holding TDDs of different parent SADs, with adversarial tests; relationships.py and graph_auditor.py do not read file paths'
+  control_owner: RepositoryModel / Topology Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-011-002
   release_class: consumer-artifact
   release_rationale: GDC-011 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -3561,15 +3593,14 @@ controls:
     detailed setup instructions.'
   scope: tdd
   severity: CRITICAL
-  enforcement_mode: automated
+  enforcement_mode: repository-control
   implementation:
-  - schemas/*.schema.json
-  - engine/control/validators/base.py
-  test_evidence:
-  - tests/control/validators/test_base.py
-  - tests/control/validators/test_gdc_schema_lifecycle.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  - GitHub/downstream repository governance
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'downstream repository evidence that pipelines run the central linter remotely, the same obligation as CTRL-GDC-001-017; schema validation does not reach downstream pipelines'
+  control_owner: Repository Governance Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-011-003
   release_class: consumer-artifact
   release_rationale: GDC-011 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -3604,15 +3635,15 @@ controls:
     design aspects must be fully encapsulated within the single canonical document''s mandated sections to prevent drift.'
   scope: tdd
   severity: ERROR
-  enforcement_mode: automated
+  enforcement_mode: human-review
   implementation:
-  - schemas/*.schema.json
-  - engine/control/validators/base.py
-  test_evidence:
-  - tests/control/validators/test_base.py
-  - tests/control/validators/test_gdc_schema_lifecycle.py
-  evidence_status: verified
-  evidence_expectation: executable rule and control-specific test evidence
+  - governance/GDC-002-quality-rubric.md
+  - governance/GDC-003-review-process.md
+  test_evidence: []
+  evidence_status: pending
+  evidence_expectation: 'review record / approval evidence; no linter rule detects a TDD split into several files'
+  control_owner: Architecture Review Authority
+  target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-011-005
   release_class: consumer-artifact
   release_rationale: GDC-011 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
