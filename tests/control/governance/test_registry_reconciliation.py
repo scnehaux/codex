@@ -653,7 +653,9 @@ def test_reconciliation_005_release_tag_refusals_have_controls():
             assert final["ref_after"] == step["ref_before"]
         else:
             moved = test["control_tag"]["move_target"]
-            assert final["ref_after"] == (moved if step["operation"] == "move" else None)
+            assert final["ref_after"] == (
+                moved if step["operation"] == "move" else None
+            )
         pairs.setdefault((step["channel"], step["operation"]), set()).add(protected)
     assert pairs == {
         (channel, operation): {False, True}
