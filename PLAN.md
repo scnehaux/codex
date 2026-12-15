@@ -1348,13 +1348,34 @@ Disclosure: `1.0.1` was proposed as a patch without checking the GDC-005 classif
 
 Invariant: every GDC version bump has one class, decided by whether anything that conformed before the change can fail to conform after it.
 
-Status: CANDIDATE (unmerged). The GDC-005 `1.0.0` table classed "introducing new strict policies" as Major and "non-breaking constraints" as Minor, so one change could fit both; it named no reference for "breaking", gave no class to a change that reinterprets a rule, and gave none to removing or lowering an obligation. The Slice 14.1 patch classification exposed the gap. The candidate:
+Status: DONE (Codex #66, merged at `944dd6c`; owner ARB record Authority #197, attestation #198, activation #199, disarm #200). The GDC-005 `1.0.0` table classed "introducing new strict policies" as Major and "non-breaking constraints" as Minor, so one change could fit both; it named no reference for "breaking", gave no class to a change that reinterprets a rule, and gave none to removing or lowering an obligation. The Slice 14.1 patch classification exposed the gap. The candidate:
 
 - replaces the GDC-005 §2.3.4 Semantic Versioning Classification table with conformance-based classes, aligned with Semantic Versioning 2.0.0: Major when something that conformed can fail or an obligation is removed or lowered, Minor when new or reinterpreted content is met by everything that conformed, Patch when meaning is unchanged; the higher class applies when two seem to apply
 - classes its own change as Minor (`1.1.0`): it removes no obligation and invalidates no existing GDC version; this is a GDC change, so the owner's exact-head ARB record (REC-13-003) must be merged in Authority before its permit
 - leaves the artifact classification tables of GDC-006 to GDC-011 unchanged: they version consumer artifacts, which stay out of scope until admission opens
 
 The next GDC change, release-tag immutability in GDC-003, is classified under this table.
+
+### Slice 14.3 — Release Tag Immutability and Registry Evidence Correction
+
+Invariant: a governance release tag stays bound to its released commit, and no registry record claims more evidence than its rule provides.
+
+Status: CANDIDATE (unmerged). Two Phase 14 backlog items close in one pull request:
+
+- **Release tags.** The owner created GitHub tag ruleset `29195837` for the Governance 1.0.0 release, but no normative clause, policy, projection or observer covered it, so removing or weakening it would go unnoticed. The candidate:
+  - adds the GDC-003 §3.1 clause "Immutable Release Tags" (`MUST NOT` delete or move a `governance-vMAJOR.MINOR.PATCH` tag) as `1.1.0`; under the Slice 14.2 table this is Minor, because production already meets the new obligation; this is a GDC change, so the owner's exact-head ARB record (REC-13-003) must be merged in Authority before its permit
+  - adds root-of-trust control `CTRL-GDC-003-020`
+  - states the rule in the SCM policy as `release_tags` (contract version 3), projects it in `governance/github/release-tags-ruleset.json`, audits the projection and reports `release_tag_*` drift from the live observer when the production tag ruleset is missing, inactive or weakened
+  - retains registry reconciliation 005: an owner-run refusal test (moving and deleting `governance-v1.0.0` through `git push` and the REST API is refused, while the same operations succeed on an uncovered control tag), a read-only production observation and the SCM policy reassessment; creating a new release tag is not restricted
+- **Registry evidence.** The Slice 13.5 reviews (Codex #56 to #60) found eight consumer-artifact records marked `verified` with evidence that does not check their obligation. Reconciliation 005 returns them to `pending` with the honest mode: `CTRL-GDC-007-008` and `CTRL-GDC-011-001` stay automated and need a rule; `CTRL-GDC-008-002`, `CTRL-GDC-009-001`, `CTRL-GDC-009-006` and `CTRL-GDC-011-004` become ARB review items; `CTRL-GDC-010-012` becomes a process control; `CTRL-GDC-011-002` becomes the repository control it duplicates (`CTRL-GDC-001-017`). None is root-of-trust, so the release criterion is unaffected.
+
+A separate Authority change makes the provider acceptance planner refuse a production snapshot whose `Governance Qualification` check has lost its GitHub Actions binding (Authority #201).
+
+Phase 14 backlog after this slice:
+
+- a setup-from-zero guide for both repositories, with the owner operation scripts versioned and the guide tested by a rebuild drill in a sandbox repository
+- design decisions from the Slice 13.5 reviews that are not overstatements: an STD in `hold` is a blocking ERROR (#56); `lifecycle.yaml` has no class for the four STD phases (#56); GDC-001 §2.3.2 still cites `EAD-EXAMPLE-001` (#56); an empty `fulfilled_by` is an ERROR although `pad-fulfilled-by` allows 0 targets (#57); `pad.schema.json` accepts uppercase filenames (#58); nothing enforces ADR immutability (#59); `tdd-parent-sad` does not require an approved parent (#60)
+- the statement extractor drops `*` inside inline code, so `CTRL-GDC-011-003` stores `\d{3}[A-Z]-` instead of `\d{3}[A-Z]*-` (#60)
 
 ---
 
@@ -1387,7 +1408,8 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 13.6 Governance 1.0 Release: governance-v1.0.0 released (manifest Authority #189)
 -> Phase 14 Architecture Re-Admission: next; fix the waiver date-type defect before admission opens
 -> Slice 14.1 Waiver Date Integrity: DONE (#65; GDC-010 1.0.1; ARB record Authority #193)
--> Slice 14.2 GDC Version Classification: candidate (GDC-005 1.1.0); owner ARB record required before its permit
+-> Slice 14.2 GDC Version Classification: DONE (#66; GDC-005 1.1.0; ARB record Authority #197)
+-> Slice 14.3 Release Tag Immutability and Registry Evidence Correction: candidate (GDC-003 1.1.0); owner ARB record required before its permit
 ```
 
 Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is complete and Governance 1.0.0 is released; architecture admission remains closed until its first Phase 14 act.

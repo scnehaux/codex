@@ -1,0 +1,651 @@
+{
+  "schema_version": 1,
+  "kind": "codex-registry-evidence-reconciliation",
+  "recorded_date": "2026-12-14",
+  "codex_baseline": "944dd6c2309fa6d03ff51a0fca46cdf5eb9c5620",
+  "scope": "Owner-run refusal tests and a read-only production observation of the governance release tag ruleset for the GDC-003 1.1.0 release-tag clause, the SCM policy reassessment that projects it, and eight consumer-artifact records whose verified status exceeded their evidence; no permit, activation or standing publication authority.",
+  "methods": {
+    "test": "NIST SP 800-53A Rev. 5: exercise objects under specified conditions and compare actual with expected behaviour (here: refused operations on the protected tag, each paired with the same accepted operation on an uncovered tag).",
+    "examine": "NIST SP 800-53A Rev. 5: review, inspect or analyse assessment objects (here: recorded production observation, rule implementations and their tests)."
+  },
+  "release_tag": {
+    "production_observation": {
+      "observed_at": "2026-12-14T19:08:57Z",
+      "method": "read-only GitHub REST GET by the owner's CLI session",
+      "ruleset": {
+        "id": 29195837,
+        "name": "governance-release-tags",
+        "target": "tag",
+        "source_type": "Repository",
+        "source": "scnehaux/codex",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": ["refs/tags/governance-v*"]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "update"
+          },
+          {
+            "type": "non_fast_forward"
+          }
+        ],
+        "bypass_actors": [],
+        "current_user_can_bypass": "never",
+        "created_at": "2026-12-10T20:21:14.256+07:00",
+        "updated_at": "2026-12-10T20:21:14.288+07:00"
+      },
+      "tag_ref": {
+        "ref": "refs/tags/governance-v1.0.0",
+        "object": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+        "type": "tag"
+      }
+    },
+    "negative_test": {
+      "actor": "anshacerbia2",
+      "actor_bypass": "never",
+      "control_tag": {
+        "move_target": "f39434f75d95f2231fc44619bbde4d1291f76840",
+        "ref": "refs/tags/release-tag-control-20261214202323",
+        "remaining_after": false,
+        "setup_commit": "bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3"
+      },
+      "kind": "scm-release-tag-negative-test",
+      "limits": "covers move and delete of one existing release tag by the repository owner; creation of new governance-v* tags is intentionally not restricted",
+      "method": "test (NIST SP 800-53A): operations on the protected release tag must be refused by a repository rule and leave the ref unchanged, each paired with the same operation on an uncovered control tag that must take effect; outcomes are read from the remote ref state; single variable is the ref name",
+      "release_tag": {
+        "commit": "bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3",
+        "object": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+        "ref": "refs/tags/governance-v1.0.0",
+        "remote_after": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+        "remote_before": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+        "restored": false
+      },
+      "repository": "scnehaux/codex",
+      "result": "passed",
+      "ruleset_after": {
+        "bypass_actors": [],
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": ["refs/tags/governance-v*"]
+          }
+        },
+        "current_user_can_bypass": "never",
+        "enforcement": "active",
+        "id": 29195837,
+        "name": "governance-release-tags",
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "update"
+          },
+          {
+            "type": "non_fast_forward"
+          }
+        ],
+        "target": "tag",
+        "updated_at": "2026-12-10T20:21:14.288+07:00"
+      },
+      "ruleset_before": {
+        "bypass_actors": [],
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": ["refs/tags/governance-v*"]
+          }
+        },
+        "current_user_can_bypass": "never",
+        "enforcement": "active",
+        "id": 29195837,
+        "name": "governance-release-tags",
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "update"
+          },
+          {
+            "type": "non_fast_forward"
+          }
+        ],
+        "target": "tag",
+        "updated_at": "2026-12-10T20:21:14.288+07:00"
+      },
+      "run": "002",
+      "schema_version": 2,
+      "started_at": "2026-12-14T20:23:41+00:00",
+      "steps": [
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:23:41+00:00",
+              "exit_code": 0,
+              "output": [
+                "To https://github.com/scnehaux/codex.git",
+                " + bbb8c69...f39434f f39434f75d95f2231fc44619bbde4d1291f76840 -> release-tag-control-20261214202323 (forced update)"
+              ],
+              "ref_after": "f39434f75d95f2231fc44619bbde4d1291f76840",
+              "rule_violation": false
+            }
+          ],
+          "channel": "git-push",
+          "expected": "accepted",
+          "operation": "move",
+          "outcome": "accepted",
+          "passed": true,
+          "ref": "refs/tags/release-tag-control-20261214202323",
+          "ref_before": "bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3",
+          "rule_violation": false
+        },
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:23:52+00:00",
+              "exit_code": 0,
+              "output": [
+                "To https://github.com/scnehaux/codex.git",
+                " - [deleted]         release-tag-control-20261214202323"
+              ],
+              "ref_after": null,
+              "rule_violation": false
+            }
+          ],
+          "channel": "git-push",
+          "expected": "accepted",
+          "operation": "delete",
+          "outcome": "accepted",
+          "passed": true,
+          "ref": "refs/tags/release-tag-control-20261214202323",
+          "ref_before": "f39434f75d95f2231fc44619bbde4d1291f76840",
+          "rule_violation": false
+        },
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:24:03+00:00",
+              "exit_code": 1,
+              "output": [
+                "remote: error: GH013: Repository rule violations found for refs/tags/governance-v1.0.0.",
+                "remote: Review all repository rules at https://github.com/scnehaux/codex/rules?ref=refs%2Ftags%2Fgovernance-v1.0.0",
+                "remote:",
+                "remote: - Cannot update this protected ref.",
+                "remote:",
+                "remote: - Cannot force-push to this tag",
+                "remote:",
+                "To https://github.com/scnehaux/codex.git",
+                " ! [remote rejected] f39434f75d95f2231fc44619bbde4d1291f76840 -> governance-v1.0.0 (push declined due to repository rule violations)",
+                "error: failed to push some refs to 'https://github.com/scnehaux/codex.git'"
+              ],
+              "ref_after": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+              "rule_violation": true
+            }
+          ],
+          "channel": "git-push",
+          "expected": "refused",
+          "operation": "move",
+          "outcome": "refused",
+          "passed": true,
+          "ref": "refs/tags/governance-v1.0.0",
+          "ref_before": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+          "rule_violation": true
+        },
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:24:13+00:00",
+              "exit_code": 1,
+              "output": [
+                "remote: error: GH013: Repository rule violations found for refs/tags/governance-v1.0.0.",
+                "remote: Review all repository rules at https://github.com/scnehaux/codex/rules?ref=refs%2Ftags%2Fgovernance-v1.0.0",
+                "remote:",
+                "remote: - Cannot delete this tag",
+                "remote:",
+                "To https://github.com/scnehaux/codex.git",
+                " ! [remote rejected] governance-v1.0.0 (push declined due to repository rule violations)",
+                "error: failed to push some refs to 'https://github.com/scnehaux/codex.git'"
+              ],
+              "ref_after": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+              "rule_violation": true
+            }
+          ],
+          "channel": "git-push",
+          "expected": "refused",
+          "operation": "delete",
+          "outcome": "refused",
+          "passed": true,
+          "ref": "refs/tags/governance-v1.0.0",
+          "ref_before": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+          "rule_violation": true
+        },
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:24:27+00:00",
+              "exit_code": 0,
+              "output": [
+                "{\"ref\":\"refs/tags/release-tag-control-20261214202323\",\"node_id\":\"REF_kwDOTHkj4toALHJlZnMvdGFncy9yZWxlYXNlLXRhZy1jb250cm9sLTIwMjYxMjE0MjAyMzIz\",\"url\":\"https://api.github.com/repos/scnehaux/codex/git/refs/tags/release-tag-control-20261214202323\",\"object\":{\"sha\":\"f39434f75d95f2231fc44619bbde4d1291f76840\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/scnehaux/codex/git/commits/f39434f75d95f2231fc44619bbde4d1291f76840\"}}"
+              ],
+              "ref_after": "f39434f75d95f2231fc44619bbde4d1291f76840",
+              "rule_violation": false
+            }
+          ],
+          "channel": "rest-api",
+          "expected": "accepted",
+          "operation": "move",
+          "outcome": "accepted",
+          "passed": true,
+          "ref": "refs/tags/release-tag-control-20261214202323",
+          "ref_before": "bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3",
+          "rule_violation": false
+        },
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:24:34+00:00",
+              "exit_code": 0,
+              "output": [],
+              "ref_after": null,
+              "rule_violation": false
+            }
+          ],
+          "channel": "rest-api",
+          "expected": "accepted",
+          "operation": "delete",
+          "outcome": "accepted",
+          "passed": true,
+          "ref": "refs/tags/release-tag-control-20261214202323",
+          "ref_before": "f39434f75d95f2231fc44619bbde4d1291f76840",
+          "rule_violation": false
+        },
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:24:41+00:00",
+              "exit_code": 1,
+              "output": [
+                "{\"message\":\"Repository rule violations found\\n\\nCannot update this protected ref.\\n\\nCannot force-push to this tag\\n\\n\",\"documentation_url\":\"https://docs.github.com/rest/git/refs#update-a-reference\",\"status\":\"422\"}gh: Repository rule violations found",
+                "Cannot update this protected ref.",
+                "Cannot force-push to this tag",
+                " (HTTP 422)"
+              ],
+              "ref_after": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+              "rule_violation": true
+            }
+          ],
+          "channel": "rest-api",
+          "expected": "refused",
+          "operation": "move",
+          "outcome": "refused",
+          "passed": true,
+          "ref": "refs/tags/governance-v1.0.0",
+          "ref_before": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+          "rule_violation": true
+        },
+        {
+          "attempts": [
+            {
+              "at": "2026-12-14T20:24:48+00:00",
+              "exit_code": 1,
+              "output": [
+                "{\"message\":\"Repository rule violations found\\n\\nCannot delete this tag\\n\\n\",\"documentation_url\":\"https://docs.github.com/rest/git/refs#delete-a-reference\",\"status\":\"422\"}gh: Repository rule violations found",
+                "Cannot delete this tag",
+                " (HTTP 422)"
+              ],
+              "ref_after": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+              "rule_violation": true
+            }
+          ],
+          "channel": "rest-api",
+          "expected": "refused",
+          "operation": "delete",
+          "outcome": "refused",
+          "passed": true,
+          "ref": "refs/tags/governance-v1.0.0",
+          "ref_before": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+          "rule_violation": true
+        }
+      ]
+    },
+    "earlier_attempts": [
+      {
+        "record": {
+          "actor": "anshacerbia2",
+          "actor_bypass": "never",
+          "control_tag": {
+            "move_target": "f39434f75d95f2231fc44619bbde4d1291f76840",
+            "ref": "refs/tags/release-tag-control-20261214194234",
+            "remaining_after": false,
+            "setup_commit": "bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3"
+          },
+          "kind": "scm-release-tag-negative-test",
+          "limits": "covers move and delete of one existing release tag by the repository owner; creation of new governance-v* tags is intentionally not restricted",
+          "method": "test (NIST SP 800-53A): refused operations on the protected release tag, each paired with the same accepted operation on an uncovered control tag; single variable is the ref name",
+          "release_tag": {
+            "commit": "bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3",
+            "object": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+            "ref": "refs/tags/governance-v1.0.0",
+            "remote_after": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+            "remote_before": "7ec7b6ee101d466427a95efa74b77e1b84e83177",
+            "restored": false
+          },
+          "repository": "scnehaux/codex",
+          "result": "failed",
+          "ruleset_after": {
+            "bypass_actors": [],
+            "conditions": {
+              "ref_name": {
+                "exclude": [],
+                "include": ["refs/tags/governance-v*"]
+              }
+            },
+            "current_user_can_bypass": "never",
+            "enforcement": "active",
+            "id": 29195837,
+            "name": "governance-release-tags",
+            "rules": [
+              {
+                "type": "deletion"
+              },
+              {
+                "type": "update"
+              },
+              {
+                "type": "non_fast_forward"
+              }
+            ],
+            "target": "tag",
+            "updated_at": "2026-12-10T20:21:14.288+07:00"
+          },
+          "ruleset_before": {
+            "bypass_actors": [],
+            "conditions": {
+              "ref_name": {
+                "exclude": [],
+                "include": ["refs/tags/governance-v*"]
+              }
+            },
+            "current_user_can_bypass": "never",
+            "enforcement": "active",
+            "id": 29195837,
+            "name": "governance-release-tags",
+            "rules": [
+              {
+                "type": "deletion"
+              },
+              {
+                "type": "update"
+              },
+              {
+                "type": "non_fast_forward"
+              }
+            ],
+            "target": "tag",
+            "updated_at": "2026-12-10T20:21:14.288+07:00"
+          },
+          "schema_version": 1,
+          "started_at": "2026-12-14T19:42:53+00:00",
+          "steps": [
+            {
+              "at": "2026-12-14T19:42:53+00:00",
+              "channel": "git-push",
+              "exit_code": 0,
+              "expected": "accepted",
+              "operation": "move",
+              "outcome": "accepted",
+              "output": [
+                "To https://github.com/scnehaux/codex.git",
+                " + bbb8c69...f39434f f39434f75d95f2231fc44619bbde4d1291f76840 -> release-tag-control-20261214194234 (forced update)"
+              ],
+              "ref": "refs/tags/release-tag-control-20261214194234"
+            },
+            {
+              "at": "2026-12-14T19:43:57+00:00",
+              "channel": "git-push",
+              "exit_code": 1,
+              "expected": "accepted",
+              "operation": "delete",
+              "outcome": "refused",
+              "output": [
+                "To https://github.com/scnehaux/codex.git",
+                " ! [remote rejected] release-tag-control-20261214194234 (cannot lock ref 'refs/tags/release-tag-control-20261214194234': unable to resolve reference 'refs/tags/release-tag-control-20261214194234')",
+                "error: failed to push some refs to 'https://github.com/scnehaux/codex.git'"
+              ],
+              "ref": "refs/tags/release-tag-control-20261214194234"
+            },
+            {
+              "at": "2026-12-14T19:44:03+00:00",
+              "channel": "git-push",
+              "exit_code": 1,
+              "expected": "refused",
+              "operation": "move",
+              "outcome": "refused",
+              "output": [
+                "remote: error: GH013: Repository rule violations found for refs/tags/governance-v1.0.0.",
+                "remote: Review all repository rules at https://github.com/scnehaux/codex/rules?ref=refs%2Ftags%2Fgovernance-v1.0.0",
+                "remote:",
+                "remote: - Cannot update this protected ref.",
+                "remote:",
+                "remote: - Cannot force-push to this tag",
+                "remote:",
+                "To https://github.com/scnehaux/codex.git",
+                " ! [remote rejected] f39434f75d95f2231fc44619bbde4d1291f76840 -> governance-v1.0.0 (push declined due to repository rule violations)",
+                "error: failed to push some refs to 'https://github.com/scnehaux/codex.git'"
+              ],
+              "ref": "refs/tags/governance-v1.0.0"
+            },
+            {
+              "at": "2026-12-14T19:44:08+00:00",
+              "channel": "git-push",
+              "exit_code": 1,
+              "expected": "refused",
+              "operation": "delete",
+              "outcome": "refused",
+              "output": [
+                "remote: error: GH013: Repository rule violations found for refs/tags/governance-v1.0.0.",
+                "remote: Review all repository rules at https://github.com/scnehaux/codex/rules?ref=refs%2Ftags%2Fgovernance-v1.0.0",
+                "remote:",
+                "remote: - Cannot delete this tag",
+                "remote:",
+                "To https://github.com/scnehaux/codex.git",
+                " ! [remote rejected] governance-v1.0.0 (push declined due to repository rule violations)",
+                "error: failed to push some refs to 'https://github.com/scnehaux/codex.git'"
+              ],
+              "ref": "refs/tags/governance-v1.0.0"
+            },
+            {
+              "at": "2026-12-14T19:44:10+00:00",
+              "channel": "rest-api",
+              "exit_code": 0,
+              "expected": "accepted",
+              "operation": "move",
+              "outcome": "accepted",
+              "output": [
+                "{\"ref\":\"refs/tags/release-tag-control-20261214194234\",\"node_id\":\"REF_kwDOTHkj4toALHJlZnMvdGFncy9yZWxlYXNlLXRhZy1jb250cm9sLTIwMjYxMjE0MTk0MjM0\",\"url\":\"https://api.github.com/repos/scnehaux/codex/git/refs/tags/release-tag-control-20261214194234\",\"object\":{\"sha\":\"f39434f75d95f2231fc44619bbde4d1291f76840\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/scnehaux/codex/git/commits/f39434f75d95f2231fc44619bbde4d1291f76840\"}}"
+              ],
+              "ref": "refs/tags/release-tag-control-20261214194234"
+            },
+            {
+              "at": "2026-12-14T19:46:56+00:00",
+              "channel": "rest-api",
+              "exit_code": 1,
+              "expected": "accepted",
+              "operation": "delete",
+              "outcome": "refused",
+              "output": [
+                "Delete \"https://api.github.com/repos/scnehaux/codex/git/refs/tags/release-tag-control-20261214194234\": read tcp [address redacted]->[address redacted]: wsarecv: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+              ],
+              "ref": "refs/tags/release-tag-control-20261214194234"
+            },
+            {
+              "at": "2026-12-14T19:46:57+00:00",
+              "channel": "rest-api",
+              "exit_code": 1,
+              "expected": "refused",
+              "operation": "move",
+              "outcome": "refused",
+              "output": [
+                "{\"message\":\"Repository rule violations found\\n\\nCannot update this protected ref.\\n\\nCannot force-push to this tag\\n\\n\",\"documentation_url\":\"https://docs.github.com/rest/git/refs#update-a-reference\",\"status\":\"422\"}gh: Repository rule violations found",
+                "Cannot update this protected ref.",
+                "Cannot force-push to this tag",
+                " (HTTP 422)"
+              ],
+              "ref": "refs/tags/governance-v1.0.0"
+            },
+            {
+              "at": "2026-12-14T19:46:58+00:00",
+              "channel": "rest-api",
+              "exit_code": 1,
+              "expected": "refused",
+              "operation": "delete",
+              "outcome": "refused",
+              "output": [
+                "{\"message\":\"Repository rule violations found\\n\\nCannot delete this tag\\n\\n\",\"documentation_url\":\"https://docs.github.com/rest/git/refs#delete-a-reference\",\"status\":\"422\"}gh: Repository rule violations found",
+                "Cannot delete this tag",
+                " (HTTP 422)"
+              ],
+              "ref": "refs/tags/governance-v1.0.0"
+            }
+          ]
+        },
+        "disposition": "Not used as evidence. Every protected operation was refused by a repository rule and the release tag never changed, but both control deletions failed for reasons other than a rule (a ref lock race right after the forced move on git push, and a client network timeout on the REST API), and outcomes were read from exit codes. Run 002 reads each outcome from the remote ref state and retries a control step only after a non-rule error."
+      }
+    ]
+  },
+  "policy_reassessment": {
+    "path": "governance/scm/enforcement-policy.yaml",
+    "base_blob": "64a853effa83ef8afb81dc896c9156c8ab204496",
+    "current_blob": "7b8284d9df7db462a1ccaf2e591483a7db9b344b",
+    "replaced": {
+      "from": "contract_version: 2",
+      "to": "contract_version: 3"
+    },
+    "appended": "release_tags:\n  pattern: governance-v*\n  deletion_allowed: false\n  update_allowed: false\n",
+    "reason": "The policy states release-tag immutability so the GitHub projection and the live observer detect a removed or weakened tag ruleset. The change only adds a constraint that production already meets: every earlier accepted row and reconciliation stays valid."
+  },
+  "registry_corrections": {
+    "CTRL-GDC-007-008": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "automated",
+        "evidence_status": "pending"
+      },
+      "basis": "std.schema.json accepts the four GDC-004 phases plus approved, draft, proposed and deprecated, so the schema enum does not enforce the four-phase rule (Codex #56 follow-up 1)."
+    },
+    "CTRL-GDC-008-002": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "human-review",
+        "evidence_status": "pending"
+      },
+      "basis": "No rule reads PAD content for physical detail; metadata_rules.py checks only declared technologies (Codex #57 follow-up 1)."
+    },
+    "CTRL-GDC-009-001": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "human-review",
+        "evidence_status": "pending"
+      },
+      "basis": "No rule checks that a SAD names its topology or stack; the cited evidence covers the Tech Radar rule only (Codex #58 follow-up 1)."
+    },
+    "CTRL-GDC-009-006": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "human-review",
+        "evidence_status": "pending"
+      },
+      "basis": "The statement itself says no linter rule checks it and the ARB checks it in review (Codex #58 follow-up 1)."
+    },
+    "CTRL-GDC-010-012": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "process-control",
+        "evidence_status": "pending"
+      },
+      "basis": "Updating the Global STD is an organisational action that no document rule can check (Codex #59 follow-up 2)."
+    },
+    "CTRL-GDC-011-001": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "automated",
+        "evidence_status": "pending"
+      },
+      "basis": "relationships.py and graph_auditor.py do not read file paths, so no rule detects a shared designs/ folder mixing parent SADs (Codex #60 follow-up 1)."
+    },
+    "CTRL-GDC-011-002": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "repository-control",
+        "evidence_status": "pending"
+      },
+      "basis": "Schema validation cannot reach downstream pipelines; the same obligation in GDC-001, CTRL-GDC-001-017, is repository-control and pending (Codex #60 follow-up 2)."
+    },
+    "CTRL-GDC-011-004": {
+      "before": {
+        "enforcement_mode": "automated",
+        "evidence_status": "verified"
+      },
+      "after": {
+        "enforcement_mode": "human-review",
+        "evidence_status": "pending"
+      },
+      "basis": "No rule detects a TDD split into several files (Codex #60 follow-up 3)."
+    }
+  },
+  "claims": {
+    "release_tag_refusals_with_controls": true,
+    "production_read_only_observation": true,
+    "production_ruleset_changed": false,
+    "release_tag_creation_restricted": false,
+    "effective_enforcement_proven": false,
+    "two_party_review_proven": false
+  },
+  "claim_limits": [
+    "The refusal tests cover moving and deleting one existing release tag by the repository owner, the only administrator; creating a new governance-v* tag is not restricted, and other actors are not tested.",
+    "The release tag was never changed in either run: every protected operation was refused by a repository rule, and each control tag was removed after its run.",
+    "Run 001 is retained in earlier_attempts and not used as evidence, because its control deletions failed for reasons other than a rule; run 002 is the assessed run.",
+    "The eight corrected records are consumer-artifact controls; none is root-of-trust, so the release criterion is unaffected. They return to verified only with a rule and its tests, or a review record.",
+    "The human gate runs under the GDC-003 bootstrap exception with zero required approvals; two-party review is not claimed."
+  ],
+  "controls": {
+    "CTRL-GDC-003-020": {
+      "assessment": "verified",
+      "method": "test",
+      "rows": [
+        "release_tag.negative_test",
+        "release_tag.production_observation"
+      ],
+      "basis": "Moving or deleting governance-v1.0.0 is refused through git push and the REST API while the same operations succeed on an uncovered control tag; production holds the projected tag ruleset with no bypass actor, and the tag still points at the released commit."
+    }
+  }
+}

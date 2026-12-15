@@ -1,4 +1,4 @@
-contract_version: 2
+contract_version: 3
 kind: scm-enforcement-policy
 provider_neutral: true
 default_branch:
@@ -47,3 +47,7 @@ ownership:
   repository_default_owner_required: true
   governance_path_owner_required: true
   provider_config_owner_required: true
+release_tags:
+  pattern: governance-v*
+  deletion_allowed: false
+  update_allowed: false

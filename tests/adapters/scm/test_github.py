@@ -19,6 +19,7 @@ PUBLISHER_EVIDENCE = "governance/github/evidence/publisher-test.json"
 ESTATE = (
     "governance/scm/enforcement-policy.yaml",
     "governance/github/main-ruleset.json",
+    "governance/github/release-tags-ruleset.json",
     "governance/github/authority-binding.yaml",
     "governance/github/evidence/live-provenance-001.json",
     "governance/github/evidence/publisher-live-001.json",
@@ -112,6 +113,75 @@ def test_ruleset_projection_drift_is_detected(tmp_path):
     ]
     path.write_text(json.dumps(data), encoding="utf-8")
     assert "force-push-projection-mismatch" in _codes(root)
+
+
+def test_release_tag_ruleset_projects_the_policy():
+    ruleset = json.loads(
+        (REPOSITORY_ROOT / "governance/github/release-tags-ruleset.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    policy = load_scm_enforcement_policy(REPOSITORY_ROOT)
+    assert policy.release_tags.pattern == "governance-v*"
+    assert ruleset["conditions"]["ref_name"]["include"] == ["refs/tags/governance-v*"]
+    assert [r["type"] for r in ruleset["rules"]] == [
+        "deletion",
+        "update",
+        "non_fast_forward",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("mutate", "code"),
+    [
+        (lambda d: d.update(name="other"), "release-tag-ruleset-activation-drift"),
+        (lambda d: d.update(target="branch"), "release-tag-ruleset-activation-drift"),
+        (
+            lambda d: d.update(enforcement="evaluate"),
+            "release-tag-ruleset-activation-drift",
+        ),
+        (
+            lambda d: d.update(bypass_actors=[{"actor_id": 5}]),
+            "release-tag-bypass-projection-mismatch",
+        ),
+        (
+            lambda d: d["conditions"]["ref_name"].update(include=["refs/tags/v*"]),
+            "release-tag-selector-projection-mismatch",
+        ),
+        (
+            lambda d: d["conditions"]["ref_name"].update(exclude=["refs/tags/x"]),
+            "release-tag-selector-projection-mismatch",
+        ),
+        (lambda d: d["rules"].pop(1), "release-tag-rules-projection-mismatch"),
+        (lambda d: d["rules"].pop(0), "release-tag-rules-projection-mismatch"),
+        (
+            lambda d: d["rules"].append({"type": "creation"}),
+            "release-tag-rules-projection-mismatch",
+        ),
+    ],
+)
+def test_release_tag_projection_drift_is_detected(tmp_path, mutate, code):
+    root = _copy(tmp_path)
+    assert _codes(root) == set()
+    path = root / "governance/github/release-tags-ruleset.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    mutate(data)
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert _codes(root) == {code}
+
+
+def test_release_tag_projection_follows_policy_permissions(tmp_path):
+    root = _copy(tmp_path)
+    policy_path = root / "governance/scm/enforcement-policy.yaml"
+    policy = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+    policy["release_tags"].update(deletion_allowed=True, update_allowed=True)
+    policy_path.write_text(yaml.safe_dump(policy), encoding="utf-8")
+    assert _codes(root) == {"release-tag-rules-projection-mismatch"}
+    path = root / "governance/github/release-tags-ruleset.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["rules"] = []
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert _codes(root) == set()
 
 
 @pytest.mark.parametrize("helper_first", [False, True])

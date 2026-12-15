@@ -20,6 +20,9 @@ This index documents the test suite utilities and fixtures.
 | **test_active_bootstrap_review_exception_projects_effective_state** | _(No docstring provided)_ |
 | **test_unbound_candidate_check_is_projection_drift**                | _(No docstring provided)_ |
 | **test_ruleset_projection_drift_is_detected**                       | _(No docstring provided)_ |
+| **test_release_tag_ruleset_projects_the_policy**                    | _(No docstring provided)_ |
+| **test_release_tag_projection_drift_is_detected**                   | _(No docstring provided)_ |
+| **test_release_tag_projection_follows_policy_permissions**          | _(No docstring provided)_ |
 | **test_workflow_is_validated_structurally_not_by_comments**         | _(No docstring provided)_ |
 | **test_candidate_workflow_cannot_emit_external_authority_job**      | _(No docstring provided)_ |
 | **test_authority_binding_and_codeowners_projection_drift**          | _(No docstring provided)_ |
@@ -27,15 +30,21 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/adapters/scm/test_github_live.py`
 
-| Function                                                       | Description               |
-| :------------------------------------------------------------- | :------------------------ |
-| **\_detail**                                                   | _(No docstring provided)_ |
-| **test_find_ruleset_summary_is_strict**                        | _(No docstring provided)_ |
-| **test_normalized_ruleset_matches_current_effective_policy**   | _(No docstring provided)_ |
-| **test_absent_ruleset_is_observed_not_installed_and_drifted**  | _(No docstring provided)_ |
-| **test_inaccessible_rulesets_are_unknown_not_absent**          | _(No docstring provided)_ |
-| **test_aligned_live_ruleset_has_zero_semantic_drift**          | _(No docstring provided)_ |
-| **test_github_live_fail_closed_and_partial_observation_paths** | _(No docstring provided)_ |
+| Function                                                             | Description               |
+| :------------------------------------------------------------------- | :------------------------ |
+| **\_tag_detail**                                                     | _(No docstring provided)_ |
+| **\_observe**                                                        | _(No docstring provided)_ |
+| **\_detail**                                                         | _(No docstring provided)_ |
+| **test_find_ruleset_summary_is_strict**                              | _(No docstring provided)_ |
+| **test_normalized_ruleset_matches_current_effective_policy**         | _(No docstring provided)_ |
+| **test_absent_ruleset_is_observed_not_installed_and_drifted**        | _(No docstring provided)_ |
+| **test_inaccessible_rulesets_are_unknown_not_absent**                | _(No docstring provided)_ |
+| **test_aligned_live_ruleset_has_zero_semantic_drift**                | _(No docstring provided)_ |
+| **test_github_live_fail_closed_and_partial_observation_paths**       | _(No docstring provided)_ |
+| **test_release_tag_ruleset_is_normalized_from_the_live_tag_ruleset** | _(No docstring provided)_ |
+| **test_absent_or_inactive_release_tag_ruleset_protects_nothing**     | _(No docstring provided)_ |
+| **test_weakened_release_tag_ruleset_is_drift**                       | _(No docstring provided)_ |
+| **test_unreadable_release_tag_ruleset_detail_is_unknown**            | _(No docstring provided)_ |
 
 ### `tests/adapters/scm/test_github_release.py`
 
@@ -531,42 +540,48 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/governance/test_registry_reconciliation.py`
 
-| Function                                                                          | Description               |
-| :-------------------------------------------------------------------------------- | :------------------------ |
-| **\_evidence**                                                                    | _(No docstring provided)_ |
-| **\_git**                                                                         | _(No docstring provided)_ |
-| **\_canonical_digest**                                                            | _(No docstring provided)_ |
-| **test_imported_authority_records_retain_reviewed_content_and_identity**          | _(No docstring provided)_ |
-| **test_bootstrap_provenance_matches_the_immutable_genesis_source**                | _(No docstring provided)_ |
-| **test_accepted_provider_rows_do_not_exceed_the_owner_approved_scope**            | _(No docstring provided)_ |
-| **test_provider_assessment_remains_bound_to_unchanged_semantic_policy**           | _(No docstring provided)_ |
-| **test_incomplete_obligations_remain_pending**                                    | _(No docstring provided)_ |
-| **test_promotion_evidence_does_not_grant_publication_or_change_component_claims** | _(No docstring provided)_ |
-| **\_evidence_002**                                                                | _(No docstring provided)_ |
-| **\_registry**                                                                    | _(No docstring provided)_ |
-| **\_doc_meta**                                                                    | _(No docstring provided)_ |
-| **test_owner_records_retain_reviewed_content_and_identity**                       | _(No docstring provided)_ |
-| **test_every_required_gdc_has_an_owner_record_for_its_approved_head**             | _(No docstring provided)_ |
-| **test_single_person_review_is_disclosed_not_claimed_as_two_party**               | _(No docstring provided)_ |
-| **test_examined_controls_are_bound_to_this_assessment**                           | _(No docstring provided)_ |
-| **test_reclassifications_match_the_registry**                                     | _(No docstring provided)_ |
-| **test_no_pending_control_targets_a_closed_slice**                                | _(No docstring provided)_ |
-| **test_no_root_of_trust_control_remains_pending**                                 | _(No docstring provided)_ |
-| **\_evidence_003**                                                                | _(No docstring provided)_ |
-| **\_status_checks**                                                               | _(No docstring provided)_ |
-| **test_reconciliation_003_sources_are_pinned_to_authority**                       | _(No docstring provided)_ |
-| **test_provider_rows_show_negative_and_control_pairs**                            | _(No docstring provided)_ |
-| **test_production_rules_after_binding_match_the_projection**                      | _(No docstring provided)_ |
-| **test_policy_reassessment_adds_only_the_candidate_source_binding**               | _(No docstring provided)_ |
-| **test_main_history_exceptions_are_disclosed_and_predate_the_ruleset**            | _(No docstring provided)_ |
-| **test_reconciliation_003_controls_are_bound_to_the_registry**                    | _(No docstring provided)_ |
-| **\_evidence_004**                                                                | _(No docstring provided)_ |
-| **\_names**                                                                       | _(No docstring provided)_ |
-| **test_reconciliation_004_dispositions_hold_in_the_source**                       | _(No docstring provided)_ |
-| **test_reconciliation_004_coverage_record_matches_the_gate**                      | _(No docstring provided)_ |
-| **test_reconciliation_004_uncovered_failure_paths_are_disclosed**                 | _(No docstring provided)_ |
-| **test_reconciliation_004_rule_flow_rows_name_existing_tests**                    | _(No docstring provided)_ |
-| **test_reconciliation_004_controls_are_bound_to_the_registry**                    | _(No docstring provided)_ |
+| Function                                                                          | Description                                                                |
+| :-------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| **\_evidence**                                                                    | _(No docstring provided)_                                                  |
+| **\_git**                                                                         | _(No docstring provided)_                                                  |
+| **\_canonical_digest**                                                            | _(No docstring provided)_                                                  |
+| **test_imported_authority_records_retain_reviewed_content_and_identity**          | _(No docstring provided)_                                                  |
+| **test_bootstrap_provenance_matches_the_immutable_genesis_source**                | _(No docstring provided)_                                                  |
+| **test_accepted_provider_rows_do_not_exceed_the_owner_approved_scope**            | _(No docstring provided)_                                                  |
+| **test_provider_assessment_remains_bound_to_unchanged_semantic_policy**           | _(No docstring provided)_                                                  |
+| **test_incomplete_obligations_remain_pending**                                    | _(No docstring provided)_                                                  |
+| **test_promotion_evidence_does_not_grant_publication_or_change_component_claims** | _(No docstring provided)_                                                  |
+| **\_evidence_002**                                                                | _(No docstring provided)_                                                  |
+| **\_registry**                                                                    | _(No docstring provided)_                                                  |
+| **\_doc_meta**                                                                    | _(No docstring provided)_                                                  |
+| **test_owner_records_retain_reviewed_content_and_identity**                       | _(No docstring provided)_                                                  |
+| **test_every_required_gdc_has_an_owner_record_for_its_approved_head**             | _(No docstring provided)_                                                  |
+| **test_single_person_review_is_disclosed_not_claimed_as_two_party**               | _(No docstring provided)_                                                  |
+| **test_examined_controls_are_bound_to_this_assessment**                           | _(No docstring provided)_                                                  |
+| **test_reclassifications_match_the_registry**                                     | _(No docstring provided)_                                                  |
+| **test_no_pending_control_targets_a_closed_slice**                                | _(No docstring provided)_                                                  |
+| **test_no_root_of_trust_control_remains_pending**                                 | _(No docstring provided)_                                                  |
+| **\_evidence_003**                                                                | _(No docstring provided)_                                                  |
+| **\_status_checks**                                                               | _(No docstring provided)_                                                  |
+| **test_reconciliation_003_sources_are_pinned_to_authority**                       | _(No docstring provided)_                                                  |
+| **test_provider_rows_show_negative_and_control_pairs**                            | _(No docstring provided)_                                                  |
+| **test_production_rules_after_binding_match_the_projection**                      | _(No docstring provided)_                                                  |
+| **test_policy_reassessment_adds_only_the_candidate_source_binding**               | _(No docstring provided)_                                                  |
+| **test_main_history_exceptions_are_disclosed_and_predate_the_ruleset**            | _(No docstring provided)_                                                  |
+| **test_reconciliation_003_controls_are_bound_to_the_registry**                    | _(No docstring provided)_                                                  |
+| **\_evidence_004**                                                                | _(No docstring provided)_                                                  |
+| **\_names**                                                                       | _(No docstring provided)_                                                  |
+| **test_reconciliation_004_dispositions_hold_in_the_source**                       | _(No docstring provided)_                                                  |
+| **test_reconciliation_004_coverage_record_matches_the_gate**                      | _(No docstring provided)_                                                  |
+| **test_reconciliation_004_uncovered_failure_paths_are_disclosed**                 | _(No docstring provided)_                                                  |
+| **test_reconciliation_004_rule_flow_rows_name_existing_tests**                    | _(No docstring provided)_                                                  |
+| **test_reconciliation_004_controls_are_bound_to_the_registry**                    | _(No docstring provided)_                                                  |
+| **\_evidence_005**                                                                | _(No docstring provided)_                                                  |
+| **\_policy_before_005**                                                           | Policy bytes as reconciliation 003 left them: reconciliation 005 reverted. |
+| **test_reconciliation_005_release_tag_refusals_have_controls**                    | _(No docstring provided)_                                                  |
+| **test_reconciliation_005_production_tag_ruleset_matches_the_projection**         | _(No docstring provided)_                                                  |
+| **test_reconciliation_005_policy_reassessment_only_adds_release_tags**            | _(No docstring provided)_                                                  |
+| **test_reconciliation_005_controls_are_bound_to_the_registry**                    | _(No docstring provided)_                                                  |
 
 ### `tests/control/governance/test_relationships.py`
 

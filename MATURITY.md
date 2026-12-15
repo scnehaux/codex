@@ -18,9 +18,9 @@
 
 ## 2. Normative Control Evidence
 
-- Total registered controls: **166**
-- `pending`: **47**
-- `verified`: **119**
+- Total registered controls: **167**
+- `pending`: **55**
+- `verified`: **112**
 
 ## 3. Evidence Registry Integrity
 

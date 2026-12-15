@@ -3,7 +3,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
-from engine.adapters.scm.github import GITHUB_ACTIONS_INTEGRATION_ID
+from engine.adapters.scm.github import (
+    GITHUB_ACTIONS_INTEGRATION_ID,
+    RELEASE_TAG_RULESET_NAME,
+)
 from engine.control.governance.scm_observer import (
     SCMEffectivePolicy,
     SCMLiveStateEvidence,
@@ -46,9 +49,40 @@ def find_ruleset_summary(
     return matches[0] if matches else None
 
 
+def normalize_release_tag_ruleset(detail: object | None) -> dict[str, Any]:
+    """Effective release tag protection; an absent or inactive ruleset protects nothing."""
+    ruleset = _mapping(detail)
+    if ruleset.get("enforcement") != "active" or ruleset.get("target") != "tag":
+        return {
+            "release_tag_pattern": "",
+            "release_tag_deletion_allowed": True,
+            "release_tag_update_allowed": True,
+            "release_tag_bypass_allowed": False,
+        }
+    ref = _mapping(_mapping(ruleset.get("conditions")).get("ref_name"))
+    include = ref.get("include")
+    single = (
+        isinstance(include, list)
+        and len(include) == 1
+        and isinstance(include[0], str)
+        and include[0].startswith("refs/tags/")
+        and ref.get("exclude") == []
+    )
+    rules = _rule_map(ruleset)
+    return {
+        "release_tag_pattern": include[0][len("refs/tags/") :] if single else "",
+        "release_tag_deletion_allowed": "deletion" not in rules,
+        "release_tag_update_allowed": not (
+            "update" in rules and "non_fast_forward" in rules
+        ),
+        "release_tag_bypass_allowed": bool(ruleset.get("bypass_actors")),
+    }
+
+
 def normalize_github_ruleset(
     detail: object,
     policy: SCMEnforcementPolicy,
+    release_tag_detail: object | None = None,
 ) -> SCMEffectivePolicy:
     ruleset = _mapping(detail)
     if not ruleset:
@@ -110,6 +144,7 @@ def normalize_github_ruleset(
             type(external_integration_id) is int and external_integration_id > 0
         ),
         bypass_allowed=bool(ruleset.get("bypass_actors")),
+        **normalize_release_tag_ruleset(release_tag_detail),
     )
 
 
@@ -123,6 +158,7 @@ def observe_github_state(
     rulesets_error: str | None = None,
     branch_protection_error: str | None = None,
     observation_time: str | None = None,
+    release_tag_detail: object | None = None,
 ) -> SCMLiveStateEvidence:
     now = observation_time or datetime.now(timezone.utc).isoformat()
     notes: list[str] = []
@@ -180,7 +216,26 @@ def observe_github_state(
             notes=tuple(notes),
         )
 
-    effective = normalize_github_ruleset(ruleset_detail, policy)
+    if find_ruleset_summary(rulesets_payload, name=RELEASE_TAG_RULESET_NAME) is None:
+        notes.append(
+            f"desired GitHub ruleset {RELEASE_TAG_RULESET_NAME} is not installed"
+        )
+    elif release_tag_detail is None:
+        notes.append("release tag ruleset summary observed but detail is unavailable")
+        return SCMLiveStateEvidence(
+            provider="github",
+            repository=repository,
+            observed_revision=observed_revision or "unknown",
+            observation_time=now,
+            observation_state="unknown",
+            installed_state="installed",
+            enforcement_state="unknown",
+            effective_policy=None,
+            drift=(),
+            notes=tuple(notes),
+        )
+
+    effective = normalize_github_ruleset(ruleset_detail, policy, release_tag_detail)
     desired = desired_effective_policy(policy)
     drift = compare_effective_policy(desired, effective)
     enforcement = (

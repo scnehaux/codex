@@ -473,6 +473,7 @@ governance_qualification:
       implementation:
       - engine/adapters/scm/github.py
       - governance/github/main-ruleset.json
+      - governance/github/release-tags-ruleset.json
       - governance/github/authority-binding.yaml
       - .github/workflows/governance.yml
       - .github/CODEOWNERS
@@ -553,6 +554,7 @@ github_reference_enforcement:
   semantic_authority: governance/scm/enforcement-policy.yaml
   adapter: engine/adapters/scm/github.py
   desired_state: governance/github/main-ruleset.json
+  release_tag_state: governance/github/release-tags-ruleset.json
   external_authority_binding: governance/github/authority-binding.yaml
   workflow: .github/workflows/governance.yml
   invocation: scripts/github_policy_check.py

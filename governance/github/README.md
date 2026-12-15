@@ -8,6 +8,7 @@ This directory contains the GitHub reference-provider projection and operator ru
 
 - `authority-binding.yaml` — desired binding between the provider-neutral external governance authority and the GitHub App identity. This file is desired state only; it does not prove that the App is authenticated, running, or enforced.
 - `main-ruleset.json` — desired GitHub ruleset projection for the default branch. Repository text alone is not evidence that the ruleset is installed or effective.
+- `release-tags-ruleset.json` — desired GitHub tag ruleset projection that keeps `governance-v*` release tags immutable (GDC-003 §3.1). Production ruleset `29195837` holds it.
 - `README.md` — this operator runbook for local GitHub App setup, authentication preflight, key storage, recovery, and evaluator activation.
 
 ## Trust boundary
@@ -89,6 +90,22 @@ credential or publication activation changed.
 The [registry reconciliation 004](evidence/registry-reconciliation-004.json) is
 repository-local: it records the GDC-001 2.10 dead-code and coverage gates and the
 GDC-005 section 3 rule reconciliation gate, and changes no provider setting.
+
+### Release tag immutability
+
+GDC-003 §3.1 forbids deleting or moving a `governance-vMAJOR.MINOR.PATCH` tag. The SCM
+policy states it as `release_tags` (contract version 3), `release-tags-ruleset.json`
+projects it, the projection audit rejects a different name, selector, rule set or
+bypass, and the live observer reports `release_tag_*` drift when the production tag
+ruleset is missing, inactive or weakened. The owner created production ruleset
+`29195837` on 10 December 2026 for the Governance 1.0.0 release.
+
+The [registry reconciliation 005](evidence/registry-reconciliation-005.json) retains
+an owner-run refusal test: moving and deleting `governance-v1.0.0` through `git push`
+and the REST API is refused, while the same operations succeed on an uncovered
+control tag. Creating a new `governance-v*` tag is not restricted. The same
+reconciliation returns eight consumer-artifact records to `pending` because no rule
+checks what they claimed; it changes no provider setting.
 
 ---
 
@@ -808,7 +825,10 @@ governance/github/authority-binding.yaml
     GitHub App desired binding
 
 governance/github/main-ruleset.json
-    GitHub provider projection
+    GitHub provider projection (default branch)
+
+governance/github/release-tags-ruleset.json
+    GitHub provider projection (release tags)
 
 governance/github/README.md
     operator runbook (this document)
