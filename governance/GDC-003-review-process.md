@@ -9,7 +9,7 @@ doc_meta:
   governed_by: [GDC-000]
   review_cycle_days: 90
   created_date: 2026-01-01
-  last_reviewed: 2026-12-14
+  last_reviewed: 2026-12-15
 ---
 
 # Architecture Review Process
