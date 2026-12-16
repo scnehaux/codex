@@ -44,14 +44,15 @@ Genesis root commit                : 35ba5f427b8fcda41e8bb3a989cdf21cdf8e31cc
 Observed pre-closure baseline       : 107f0dc53e873ef6d24a9f12cd28da7348f79331
 Authority acceptance revision       : 360d9729310bf2903f4456f5b4464aaac17f873a
 Architecture admission              : CLOSED
-Governance baseline                 : approved / 1.0.0
+Governance baseline                 : approved; released as governance-v2.0.0
 Live GitHub ruleset                  : INSTALLED / ACTIVE (23193929)
 Default branch protected by ruleset : YES / no bypass actors
 Desired/effective drift             : ALIGNED at acceptance preflight
 Phase 10                            : DONE in scoped reference-provider acceptance
 Phase 11                            : DONE; Slices 11.1-11.9 complete
-Active local phase                  : Phase 14 next; Phase 13 DONE
+Active local phase                  : Phase 14 active; Phase 13 DONE
 Governance 1.0                       : RELEASED (governance-v1.0.0)
+Governance 2.0                       : RELEASED (governance-v2.0.0)
 ```
 
 The Genesis event already exists and MUST NOT be described as pending. Provider
@@ -378,7 +379,7 @@ The release notes state the accepted residual risks: one person is author and ap
 
 # 7. PHASE 14 — ARCHITECTURE RE-ADMISSION
 
-**Status: PLANNED**
+**Status: ACTIVE — Slices 14.1-14.4 DONE; Governance 2.0.0 RELEASED (`governance-v2.0.0`); admission closed.**
 
 Consumer repository: `scnehaux/codex-architecture`
 
@@ -390,7 +391,9 @@ Slice 14.2 GDC Version Classification (DONE, #66): GDC-005 classes each GDC vers
 
 Slice 14.3 Release Tag Immutability and Registry Evidence Correction (DONE, #67): GDC-003 `1.1.0` forbids deleting or moving a `governance-v*` release tag; the SCM policy, a tag ruleset projection and the live observer cover production ruleset `29195837`, and an owner-run refusal test with controls verifies `CTRL-GDC-003-020`. Eight consumer-artifact records that claimed more than their rules check returned to `pending` (owner ARB record Authority #202).
 
-Slice 14.4 Slice 13.5 Review Design Decisions (candidate, unmerged): GDC-000, GDC-001, GDC-003, GDC-007, GDC-008, GDC-010 and GDC-011 move to `2.0.0`. An STD declares one of four phases and `hold` is a WARNING; PAD filenames are lowercase and a PAD lists at least one SAD; an active TDD needs approved parent SADs; accepted and rejected ADRs are immutable except for a declared typo fix; the statement extractor keeps inline code. Relationship ontology `2.0.0` and framework `0.3.0` carry a breaking migration rule. Each GDC needs the owner's exact-head ARB record before its permit; the Governance `2.0.0` release follows the merge.
+Slice 14.4 Slice 13.5 Review Design Decisions (DONE, #68; owner ARB records Authority #207 and #208): GDC-000, GDC-001, GDC-003, GDC-007, GDC-008, GDC-010 and GDC-011 move to `2.0.0`. An STD declares one of four phases and `hold` is a WARNING; PAD filenames are lowercase and a PAD lists at least one SAD; an active TDD needs approved parent SADs; accepted and rejected ADRs are immutable except for a declared typo fix; the statement extractor keeps inline code. Relationship ontology `2.0.0` and framework `0.3.0` carry a breaking migration rule.
+
+Governance 2.0.0 is released. The annotated tag `governance-v2.0.0` points at source commit `1a9bd4297bd8cefd526880f99e30f2ebd51418a7`, the exact head of #68 that received Authority check `153253048998`; #68 squash merged at `5c0bdbaae25b69c271fb520043ada10c69daffdd` with the same tree. Authority PR #217 retains the canonical manifest `governance/releases/governance-2.0.0.json` (SHA-256 `1702cbef78494b2c86d62477c17db52137f7c4d92fef68845ffdcaf0ec4f4519`) and the release notes at revision `40eb2b7dcf8e5cd47a402745a6f145c54feda4b8`. The owner declared the release candidate on 2026-12-16 with Governance Release Candidate run `49751183818` (1374 tests, 98.71% coverage, root-of-trust release criterion satisfied), and `verify --tag governance-v2.0.0` reported `tag_verified: true`. The residual risks recorded for 1.0.0 are unchanged. The GitHub release is <https://github.com/scnehaux/codex/releases/tag/governance-v2.0.0>.
 
 No legacy bulk migration
 
@@ -438,12 +441,12 @@ Phase 10 Stabilization + scoped reference-provider acceptance  DONE
 -> Slice 13.2 Registry Evidence Reconciliation: 6 roots       DONE (#62)
 -> Slice 13.2 Registry Evidence Reconciliation: 0 roots       DONE (#63)
 -> Slice 13.6 Governance 1.0 Release                          DONE (governance-v1.0.0)
-→ Phase 14 Architecture Re-Admission                          NEXT
+→ Phase 14 Architecture Re-Admission                          ACTIVE
 -> Slice 14.1 Waiver Date Integrity                           DONE (#65)
 -> Slice 14.2 GDC Version Classification                      DONE (#66)
 -> Slice 14.3 Release Tag Immutability and Registry Evidence  DONE (#67)
--> Slice 14.4 Slice 13.5 Review Design Decisions             CANDIDATE
--> Governance 2.0.0 Release                                   NEXT
+-> Slice 14.4 Slice 13.5 Review Design Decisions             DONE (#68)
+-> Governance 2.0.0 Release                                   DONE (governance-v2.0.0)
 ```
 
 This critical path is the authoritative sequencing until new observed evidence changes it
@@ -457,6 +460,6 @@ This critical path is the authoritative sequencing until new observed evidence c
 - Phase 11 Executable Framework & Declarative Semantic Authority — DONE, Slices 11.1-11.9 governed and merged
 - Phase 12 Reproducibility and Supply-Chain Closure — DONE
 - Phase 13 Governance 1.0 — DONE; governance-v1.0.0 released
-- Phase 14 Architecture Re-Admission — PLANNED; admission closed
+- Phase 14 Architecture Re-Admission — ACTIVE; Slices 14.1-14.4 done; governance-v2.0.0 released; admission closed
 
 <!-- PHASE-STATUS:END -->

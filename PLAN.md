@@ -43,7 +43,7 @@ Governance 1.0 readiness            : NOT READY (later phases remain)
 This snapshot is source-bound historical evidence, not an automatically refreshed
 current-state feed. Phase 10 is closed for the accepted reference-provider scope;
 the Phase 11 ledger and Current Next Action below own implementation sequencing.
-Phase 11, Phase 12 and Phase 13 are closed. Governance 1.0.0 is released (tag `governance-v1.0.0`, section 6); all twelve required GDCs are `approved` / `1.0.0`. Architecture admission remains closed. This status grants no standing publication.
+Phase 11, Phase 12 and Phase 13 are closed. Governance 1.0.0 is released (tag `governance-v1.0.0`, section 6), and Governance 2.0.0 is released (tag `governance-v2.0.0`, Slice 14.4 in section 7); all twelve required GDCs are `approved`. Architecture admission remains closed. This status grants no standing publication.
 
 Git history is the historical ledger
 
@@ -1379,7 +1379,7 @@ The setup-from-zero guide for both repositories, with the owner operation script
 
 Invariant: every rule a GDC states about a consumer artifact is the rule the engine runs, and every registry statement is the text its GDC renders.
 
-Status: CANDIDATE (unmerged). The eight remaining Slice 13.5 review items close in one pull request. Seven GDCs change; each change can fail something that conformed or lowers an obligation, so each is Major (GDC-005 §2.3.4) and needs the owner's exact-head ARB record (REC-13-003) before its permit:
+Status: DONE (#68, merged at `5c0bdbaae25b69c271fb520043ada10c69daffdd` after exact-head Authority check `153253048998` on `1a9bd4297bd8cefd526880f99e30f2ebd51418a7`, with the same tree; owner ARB records Authority #207 and #208, attestation #214, activation #215, disarm #216). The eight remaining Slice 13.5 review items closed in one pull request. Seven GDCs change; each change can fail something that conformed or lowers an obligation, so each is Major (GDC-005 §2.3.4) and needed the owner's exact-head ARB record (REC-13-003) before its permit:
 
 | GDC     | Version | Change                                                                                                                                                   |
 | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1396,9 +1396,12 @@ Status: CANDIDATE (unmerged). The eight remaining Slice 13.5 review items close 
 - **Statement extractor.** `_strip_inline_markdown` keeps inline-code content verbatim, so `CTRL-GDC-011-003` now stores `\d{3}[A-Z]*-` (#60). Twenty statements change their rendered text and are re-keyed with unchanged clauses; `CTRL-GDC-008-004` is re-keyed for the new lowercase filename rule.
 - **Registry.** New control `CTRL-GDC-010-014` (the `ADR-Editorial` obligation). `CTRL-GDC-007-007`, `CTRL-GDC-007-008`, `CTRL-GDC-010-005`, `CTRL-GDC-010-008` and `CTRL-GDC-000-022` move to automated, verified evidence; `CTRL-GDC-007-008` closes the gap Reconciliation 005 recorded. `CTRL-GDC-010-010` (supersession by a new ADR) stays an ARB review item. All are consumer-artifact records, so the release criterion is unaffected.
 
-Phase 14 backlog after this slice:
+Governance 2.0.0 is released. The annotated tag `governance-v2.0.0` points at source commit `1a9bd4297bd8cefd526880f99e30f2ebd51418a7`, the exact head of Codex PR #68 that received Authority check `153253048998`; #68 squash merged at `5c0bdbaae25b69c271fb520043ada10c69daffdd` with the same tree `401db126599dbebcf41c193c3bdae1067bfb7c50`. Authority PR #216 retained the publication outcome (revision `fa3e7c6f8f28e2b86b5e7e8d5f0a1010fa06b9f2`), and Authority PR #217 retains the canonical manifest `governance/releases/governance-2.0.0.json` (SHA-256 `1702cbef78494b2c86d62477c17db52137f7c4d92fef68845ffdcaf0ec4f4519`) and the release notes at revision `40eb2b7dcf8e5cd47a402745a6f145c54feda4b8`. The manifest binds the twelve required GDCs as `approved` (seven at `2.0.0`), engine `1.0.0`, framework `0.3.0` with ontology `2.0.0`, and no pending root-of-trust control. The owner declared the release candidate on 2026-12-16 by dispatching Governance Release Candidate run `49751183818`: it recomputed the manifest, verified the provider readback and passed canonical qualification on the source (1374 tests, 98.71% coverage, per-file floor intact, root-of-trust release criterion satisfied with 68 root-of-trust controls). A second dispatch with the same inputs (run `49806533995`) passed the same checks; the tag and release already existed, so creating them again was refused and nothing changed. `scripts/governance_release.py verify --tag governance-v2.0.0`, run from a clean checkout of the source commit, then reported `tag_verified: true`. The GitHub release is <https://github.com/scnehaux/codex/releases/tag/governance-v2.0.0>.
 
-- the Governance `2.0.0` release (tag, release-candidate run, manifest in Authority) after this slice merges
+The 2.0.0 release notes keep the 1.0.0 residual risks unchanged: one person is author and approver under the review bootstrap exception (REC-13-003), no pre-root qualification record exists (`CTRL-GDC-000-026`), the manifest is unsigned (SLSA Build L1, REC-13-002), and effective enforcement is not proven. Registry counts at the release are 168 controls, 117 verified and 51 pending; every pending control is a consumer-artifact record that targets Phase 14.
+
+Phase 14 backlog:
+
 - a rebuild drill of the setup guide in a sandbox repository from a second workstation (deferred by the owner: no second device)
 - one identity configuration file per repository, done at the next re-genesis (deferred by the owner)
 
@@ -1435,11 +1438,11 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 14.1 Waiver Date Integrity: DONE (#65; GDC-010 1.0.1; ARB record Authority #193)
 -> Slice 14.2 GDC Version Classification: DONE (#66; GDC-005 1.1.0; ARB record Authority #197)
 -> Slice 14.3 Release Tag Immutability and Registry Evidence Correction: DONE (#67; GDC-003 1.1.0; ARB record Authority #202)
--> Slice 14.4 Slice 13.5 Review Design Decisions: candidate (GDC-000, 001, 003, 007, 008, 010, 011 at 2.0.0); owner ARB records required before its permit
--> Governance 2.0.0 release: after Slice 14.4 merges
+-> Slice 14.4 Slice 13.5 Review Design Decisions: DONE (#68; GDC-000, 001, 003, 007, 008, 010, 011 at 2.0.0; ARB records Authority #207, #208)
+-> Governance 2.0.0 release: governance-v2.0.0 released (manifest Authority #217; release-candidate run 49751183818)
 ```
 
-Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is complete and Governance 1.0.0 is released; architecture admission remains closed until its first Phase 14 act.
+Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is complete; Governance 1.0.0 and 2.0.0 are released. Architecture admission remains closed until its first Phase 14 act.
 
 <!-- PHASE-STATUS:START -->
 
@@ -1451,6 +1454,6 @@ Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, a
 - Phase 11 Executable Framework & Declarative Semantic Authority — DONE, Slices 11.1-11.9 governed and merged
 - Phase 12 Reproducibility and Supply-Chain Closure — DONE
 - Phase 13 Governance 1.0 — DONE; governance-v1.0.0 released
-- Phase 14 Architecture Re-Admission — PLANNED; admission closed
+- Phase 14 Architecture Re-Admission — ACTIVE; Slices 14.1-14.4 done; governance-v2.0.0 released; admission closed
 
 <!-- PHASE-STATUS:END -->
