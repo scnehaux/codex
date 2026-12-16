@@ -10,6 +10,7 @@ from engine.control.governance.genesis import (
     GitResult,
     parse_frontmatter,
 )
+from engine.control.parsing.markdown_ast import extract_sections_normalized
 from engine.core.governance.versioning import SemanticVersion
 
 
@@ -31,13 +32,48 @@ GOVERNED_DOCUMENT_ROOTS = frozenset(
 # top-level roots. Current repository layout MUST use GOVERNED_DOCUMENT_ROOTS above.
 LEGACY_NUMBERED_GOVERNED_ROOT_RE = re.compile(r"^0[0-5]-[A-Za-z0-9][A-Za-z0-9._-]*$")
 
+# GDC-010 section 2.4.2: an ADR is not versioned. Once it is accepted or rejected,
+# its core sections never change; a typo fix is declared with a commit trailer.
+ADR_IMMUTABLE_STATUSES = frozenset({"accepted", "rejected"})
+ADR_CORE_SECTIONS = ("Context", "Decision Drivers", "Decision", "Consequences")
+ADR_EDITORIAL_TRAILER_RE = re.compile(r"^ADR-Editorial:\s*(ADR-\S+)\s*$")
+
 
 @dataclass(frozen=True, slots=True)
 class VersionedDocument:
     path: str
     document_id: str
-    version: SemanticVersion
+    version: SemanticVersion | None
     status: str | None
+    core_sections: tuple[tuple[str, str | None], ...] = ()
+
+    @property
+    def is_adr(self) -> bool:
+        return is_adr_id(self.document_id)
+
+
+def is_adr_id(document_id: str) -> bool:
+    return document_id.split("-", 1)[0] == "ADR"
+
+
+def adr_core_sections(text: str) -> tuple[tuple[str, str | None], ...]:
+    sections = extract_sections_normalized(text)
+    return tuple(
+        (
+            name,
+            " ".join(sections[name].split()) if name in sections else None,
+        )
+        for name in ADR_CORE_SECTIONS
+    )
+
+
+def adr_editorial_ids(commit_messages: str) -> frozenset[str]:
+    """ADR ids declared as typo-only edits by `ADR-Editorial: <id>` trailers."""
+    return frozenset(
+        match.group(1)
+        for line in commit_messages.splitlines()
+        if (match := ADR_EDITORIAL_TRAILER_RE.match(line.strip())) is not None
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +185,17 @@ def parse_versioned_document(
                 message="doc_meta.id must be a non-empty string",
             )
         )
+    elif is_adr_id(document_id):
+        return (
+            VersionedDocument(
+                path=normalized,
+                document_id=document_id,
+                version=None,
+                status=status if isinstance(status, str) else None,
+                core_sections=adr_core_sections(text),
+            ),
+            (),
+        )
 
     try:
         version = SemanticVersion.parse(version_raw)
@@ -179,9 +226,41 @@ def parse_versioned_document(
     )
 
 
+def _adr_mutation_findings(
+    before: VersionedDocument,
+    after: VersionedDocument,
+    editorial_ids: frozenset[str],
+) -> list[MutationFinding]:
+    if not (before.is_adr and after.is_adr):
+        return []
+    if str(before.status or "").strip().lower() not in ADR_IMMUTABLE_STATUSES:
+        return []
+    changed = [
+        name
+        for (name, old), (_, new) in zip(before.core_sections, after.core_sections)
+        if old != new
+    ]
+    if not changed or after.document_id in editorial_ids:
+        return []
+    return [
+        MutationFinding(
+            code="adr-immutable-content-mutation",
+            path=after.path,
+            message=(
+                f"{after.document_id} is {before.status}; its "
+                f"{', '.join(changed)} must not change (GDC-010 section 2.4.2). "
+                "Supersede it with a new ADR, or declare a typo-only fix with "
+                f"'ADR-Editorial: {after.document_id}' in a commit message"
+            ),
+        )
+    ]
+
+
 def validate_document_mutation(
     before: VersionedDocument,
     after: VersionedDocument,
+    *,
+    editorial_ids: frozenset[str] = frozenset(),
 ) -> tuple[MutationFinding, ...]:
     findings: list[MutationFinding] = []
 
@@ -196,6 +275,10 @@ def validate_document_mutation(
                 ),
             )
         )
+
+    if before.version is None or after.version is None:
+        findings.extend(_adr_mutation_findings(before, after, editorial_ids))
+        return tuple(findings)
 
     if after.version < before.version:
         findings.append(

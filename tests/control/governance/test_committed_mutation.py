@@ -451,3 +451,88 @@ def test_qualitative_artifacts_alone_and_unguided_schemas_are_not_rule_changes(
     commit(root, "unrelated changes")
 
     assert audit_committed_mutation_integrity(root, base_ref=base).ok
+
+
+def adr(status, decision="Use PostgreSQL.", compliance="None."):
+    return (
+        "---\n"
+        "doc_meta:\n"
+        "  id: ADR-GLB-001\n"
+        f"  status: {status}\n"
+        "---\n"
+        "# ADR-GLB-001 Database\n\n"
+        "## Status\n\n| Date | Status |\n\n"
+        "## Context\n\nWe need storage.\n\n"
+        "## Decision Drivers\n\nCost.\n\n"
+        f"## Decision\n\n{decision}\n\n"
+        "## Consequences\n\nOne engine.\n\n"
+        f"## Compliance Impact\n\n{compliance}\n"
+    )
+
+
+def adr_repo(tmp_path, status):
+    root = init(tmp_path)
+    decisions = root / "decisions" / "_global"
+    decisions.mkdir(parents=True)
+    path = decisions / "ADR-GLB-001-database.md"
+    path.write_text(adr(status), encoding="utf-8")
+    return root, path, commit(root, "base")
+
+
+def test_accepted_adr_core_content_cannot_change(tmp_path):
+    root, path, base = adr_repo(tmp_path, "accepted")
+    path.write_text(adr("accepted", decision="Use MySQL."), encoding="utf-8")
+    commit(root, "change the decision")
+
+    report = audit_committed_mutation_integrity(root, base_ref=base)
+    assert codes(report) == ["adr-immutable-content-mutation"]
+    assert report.findings[0].path == "decisions/_global/ADR-GLB-001-database.md"
+    assert "Decision must not change" in report.findings[0].message
+
+
+def test_rejected_adr_core_content_cannot_change_but_a_declared_typo_fix_can(
+    tmp_path,
+):
+    root, path, base = adr_repo(tmp_path, "rejected")
+    path.write_text(adr("rejected", decision="Use PostgreSQL!"), encoding="utf-8")
+    commit(root, "fix a typo\n\nADR-Editorial: ADR-GLB-002")
+    assert codes(audit_committed_mutation_integrity(root, base_ref=base)) == [
+        "adr-immutable-content-mutation"
+    ]
+
+    run(root, "commit", "--allow-empty", "-m", "typo\n\nADR-Editorial: ADR-GLB-001")
+    assert audit_committed_mutation_integrity(root, base_ref=base).ok
+
+
+def test_accepted_adr_status_and_compliance_impact_stay_editable(tmp_path):
+    root, path, base = adr_repo(tmp_path, "accepted")
+    path.write_text(
+        adr("superseded", compliance="Superseded by ADR-GLB-002."), encoding="utf-8"
+    )
+    commit(root, "supersede")
+    report = audit_committed_mutation_integrity(root, base_ref=base)
+    assert report.ok and report.checked_mutations == 1
+
+
+def test_proposed_adr_may_change_and_needs_no_version(tmp_path):
+    root, path, base = adr_repo(tmp_path, "proposed")
+    path.write_text(adr("accepted", decision="Use MySQL."), encoding="utf-8")
+    commit(root, "accept a revised decision")
+    assert audit_committed_mutation_integrity(root, base_ref=base).ok
+
+
+def test_adr_identity_and_deletion_stay_protected(tmp_path):
+    root, path, base = adr_repo(tmp_path, "accepted")
+    path.write_text(
+        adr("accepted").replace("id: ADR-GLB-001", "id: ADR-GLB-009"), encoding="utf-8"
+    )
+    commit(root, "rename the id")
+    assert codes(audit_committed_mutation_integrity(root, base_ref=base)) == [
+        "document-id-mutation"
+    ]
+
+    path.unlink()
+    commit(root, "delete")
+    assert codes(audit_committed_mutation_integrity(root, base_ref=base)) == [
+        "governed-document-deletion"
+    ]

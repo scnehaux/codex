@@ -336,11 +336,11 @@ controls:
   source_file: GDC-000-governance-policy.md
   source_clause: Documentation Governance Policy (The Constitution) > 2. Policy Framework > 2.2 Metadata Governance (YAML
     Frontmatter)
-  source_fingerprint: 611c057aa7cc
+  source_fingerprint: b7c5b8b3618c
   modality: MUST
-  statement: To fulfill the core objective of Architectural Integrity & Consistency and establish a true Federated Single
-    Source of Truth, every architectural document MUST declare its identity within a YAML Frontmatter block (docmeta) at the
-    absolute top of the file.
+  statement: To fulfill the core objective of Architectural Integrity & Consistency and establish a true Federated Single Source
+    of Truth, every architectural document MUST declare its identity within a YAML Frontmatter block (doc_meta) at the absolute
+    top of the file.
   scope: governance-constitution
   severity: ERROR
   enforcement_mode: automated
@@ -494,8 +494,8 @@ controls:
   evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-000-022
   release_class: consumer-artifact
-  release_rationale: Semantic versioning and ADR supersession apply to architecture artifacts; GDC versions are protected by
-    the verified approved-version stability and Authority gates. Exercisable once Phase 14 admits artifacts.
+  release_rationale: Semantic versioning and ADR supersession apply to architecture artifacts; GDC versions are protected
+    by the verified approved-version stability and Authority gates.
   source_gdc: GDC-000
   source_file: GDC-000-governance-policy.md
   source_clause: Documentation Governance Policy (The Constitution) > 2. Policy Framework > 2.6 Artifact Lifecycle & Versioning
@@ -506,14 +506,15 @@ controls:
     treated as Versioned Artifacts and must utilize Semantic Versioning.'
   scope: governance-constitution
   severity: ERROR
-  enforcement_mode: process-control
+  enforcement_mode: automated
   implementation:
-  - governance/GDC-003-review-process.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: Phase 7 Version/Mutation engine; PR review remains interim evidence
-  control_owner: Governance Process Authority
-  target_phase: Phase 14 Architecture Re-Admission
+  - engine/control/governance/mutation.py
+  - engine/control/governance/committed_mutation.py
+  test_evidence:
+  - tests/control/governance/test_mutation.py
+  - tests/control/governance/test_committed_mutation.py
+  evidence_status: verified
+  evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-000-023
   release_class: root-of-trust
   release_rationale: Version mutation checks prevent silent changes to approved authority.
@@ -541,14 +542,14 @@ controls:
   source_gdc: GDC-000
   source_file: GDC-000-governance-policy.md
   source_clause: Documentation Governance Policy (The Constitution) > 2. Policy Framework > 2.6 Artifact Lifecycle & Versioning
-  source_fingerprint: f870f7c3faaa
+  source_fingerprint: 0b343091904b
   modality: MUST
   statement: 'The Baseline Stability Mandate: A versioned artifact whose status asserts it is, or has been, an official baseline
     (approved, deprecated) MUST carry a stable Semantic Version of 1.0.0 or higher. Semantic Versioning reserves major version
     zero for initial development, where anything MAY change at any time; an artifact cannot simultaneously be the blueprint
     other teams build against and a document whose contract may move underneath them. Pre-baseline statuses (chartered, draft,
     proposed) are the correct home for 0.y.z and remain unconstrained — promotion to a baseline status and promotion to 1.0.0
-    are one act, not two. Enforced by the approvedversionnotstable fitness function.'
+    are one act, not two. Enforced by the approved_version_not_stable fitness function.'
   scope: governance-constitution
   severity: ERROR
   enforcement_mode: automated
@@ -951,11 +952,11 @@ controls:
   source_file: GDC-001-fitness-functions.md
   source_clause: 'Architecture Fitness Functions & Compliance Engine > 1. Context & Scope > 1.1 The Core Mandate: The Master
     Fitness Function'
-  source_fingerprint: 0bc2ba695114
+  source_fingerprint: f7b9817002cd
   modality: MUST
   statement: Rather than relying on manual, bottleneck-prone reviews, we enforce these goals through the philosophy of Separation
     of Concerns (SoC) Artifact Domains. We mandate that every mechanically decidable architectural perimeter must be automated.
-    To achieve this, we centralize critical boundaries, taxonomies, and lineages into the document's YAML Frontmatter (docmeta)
+    To achieve this, we centralize critical boundaries, taxonomies, and lineages into the document's YAML Frontmatter (doc_meta)
     and structural Abstract Syntax Tree (AST).
   scope: fitness-function
   severity: ERROR
@@ -1047,12 +1048,12 @@ controls:
   source_file: GDC-001-fitness-functions.md
   source_clause: Architecture Fitness Functions & Compliance Engine > 2. Policy Framework > 2.3 The Schema Architecture (JSON
     Federation)
-  source_fingerprint: ef7893ec6bee
+  source_fingerprint: e295f5058b0f
   modality: MUST
   statement: 'Naming Convention Rule: To achieve dynamic Deep-Merging of the Fractal Triad, the engine automatically identifies
-    the necessary document-specific schema by extracting the Document Type prefix from the artifact''s docmeta.id (e.g., ADR-IAM-000
+    the necessary document-specific schema by extracting the Document Type prefix from the artifact''s doc_meta.id (e.g., ADR-IAM-000
     -> ADR). It then resolves the specific JSON schema file through the executable schema bindings contract (governance/framework/contracts/schema-bindings.yaml),
-    which binds each Document Type to the strict naming convention: schemas/[doctype].schema.json (where [doctype] is the
+    which binds each Document Type to the strict naming convention: schemas/[doc_type].schema.json (where [doc_type] is the
     exact acronym in lowercase, e.g., schemas/adr.schema.json). If a specific schema is required but missing, the engine MUST
     trigger a Hard Block.'
   scope: fitness-function
@@ -1073,13 +1074,13 @@ controls:
   source_file: GDC-001-fitness-functions.md
   source_clause: Architecture Fitness Functions & Compliance Engine > 2. Policy Framework > 2.4 Validator Federation (Polymorphic
     Engine)
-  source_fingerprint: a5fff9ed6d6a
+  source_fingerprint: d641a798009f
   modality: MUST
   statement: 'Naming Convention Rule: To enforce the Fractal Triad, the engine/control/validators/registry.py automatically
-    maps the artifact to its validator by extracting the Document Type prefix from the artifact''s docmeta.id (e.g., ADR-IAM-000
+    maps the artifact to its validator by extracting the Document Type prefix from the artifact''s doc_meta.id (e.g., ADR-IAM-000
     -> ADR). It then loads the validator class bound by the executable validator bindings contract (governance/framework/contracts/validator-bindings.yaml),
     which follows the strict naming convention: [DocType]Validator (e.g., ADRValidator), which must reside in the python file
-    engine/control/validators/domains/[doctype]validator.py (lowercase, e.g., engine/control/validators/domains/adrvalidator.py).
+    engine/control/validators/domains/[doc_type]_validator.py (lowercase, e.g., engine/control/validators/domains/adr_validator.py).
     If the registry fails to find a validator for an expected Document Type, the engine MUST trigger a Hard Block.'
   scope: fitness-function
   severity: CRITICAL
@@ -1101,13 +1102,13 @@ controls:
   source_file: GDC-001-fitness-functions.md
   source_clause: Architecture Fitness Functions & Compliance Engine > 2. Policy Framework > 2.4 Validator Federation (Polymorphic
     Engine)
-  source_fingerprint: 7de3efb31025
+  source_fingerprint: 386dd1b1eaa8
   modality: MUST
-  statement: 'Execution Isolation (validatetypespecific): To guarantee clean Separation of Concerns (SoC), global rules (e.g.,
+  statement: 'Execution Isolation (validate_type_specific): To guarantee clean Separation of Concerns (SoC), global rules (e.g.,
     checking mandatory sections, banned vocabulary) are handled entirely by the parent BaseValidator. The specialized child
-    classes (like ADRValidator or SADValidator) are strictly prohibited from implementing global logic. They MUST isolate
-    their custom domain-logic entirely within the overridden validatetypespecific() function. This function serves as the
-    exclusive sandbox for executing document-specific rules.'
+    classes (like ADRValidator or SADValidator) are strictly prohibited from implementing global logic. They MUST isolate their
+    custom domain-logic entirely within the overridden validate_type_specific() function. This function serves as the exclusive
+    sandbox for executing document-specific rules.'
   scope: fitness-function
   severity: ERROR
   enforcement_mode: automated
@@ -1127,12 +1128,12 @@ controls:
   source_file: GDC-001-fitness-functions.md
   source_clause: Architecture Fitness Functions & Compliance Engine > 2. Policy Framework > 2.6 NFR Taxonomy Enforcement (AWS
     WAF)
-  source_fingerprint: 76a428e8a1c4
+  source_fingerprint: 39415c41e0fd
   modality: MUST
   statement: 'To ensure non-functional requirements are structured uniformly across all systems, the engine enforces strict
     mapping to the AWS Well-Architected Framework. Any NFRs declared in architecture documents must be categorized under one
-    of the 6 pillars (e.g., ### Security, ### Reliability). The engine/control/validators/globalrules.py module evaluates
-    the headers under the "Non-Functional Requirements" section to guarantee alignment with awswafpillars defined in the global
+    of the 6 pillars (e.g., ### Security, ### Reliability). The engine/control/validators/global_rules.py module evaluates the
+    headers under the "Non-Functional Requirements" section to guarantee alignment with aws_waf_pillars defined in the global
     schema.'
   scope: fitness-function
   severity: CRITICAL
@@ -1342,11 +1343,11 @@ controls:
   source_file: GDC-001-fitness-functions.md
   source_clause: Architecture Fitness Functions & Compliance Engine > 6. Compliance & Enforcement > 6.1 Execution Boundary
     & Path Sterilization (Fail-Closed Security)
-  source_fingerprint: b8533577a6b4
+  source_fingerprint: f760764d6a8f
   modality: MUST
-  statement: 'Path Boundary Enforcement: Any target path explicitly provided to the linter (e.g., via CLI arguments) MUST
-    resolve within the TARGETREPOROOT. Attempts to traverse outside the repository (e.g., using .. or targeting a different
-    drive volume) will trigger an immediate Hard Crash (sys.exit(1)).'
+  statement: 'Path Boundary Enforcement: Any target path explicitly provided to the linter (e.g., via CLI arguments) MUST resolve
+    within the TARGET_REPO_ROOT. Attempts to traverse outside the repository (e.g., using .. or targeting a different drive
+    volume) will trigger an immediate Hard Crash (sys.exit(1)).'
   scope: fitness-function
   severity: CRITICAL
   enforcement_mode: automated
@@ -1386,11 +1387,11 @@ controls:
   source_file: GDC-001-fitness-functions.md
   source_clause: Architecture Fitness Functions & Compliance Engine > 6. Compliance & Enforcement > 6.2 Downstream Integration
     (Remote Execution)
-  source_fingerprint: 166d85e50362
+  source_fingerprint: 375071985bc5
   modality: MUST
   statement: '> [!TIP] Testing Linter Upgrades in Downstream Repositories By default, the workflow executes the linter script
     from the main branch. If you are developing a new linter rule in a branch (e.g., feature/strict-nfr) inside the governance
-    repository and need to test it against your downstream application code, you must override the governanceref input:'
+    repository and need to test it against your downstream application code, you must override the governance_ref input:'
   scope: fitness-function
   severity: ERROR
   enforcement_mode: repository-control
@@ -1784,9 +1785,9 @@ controls:
   source_gdc: GDC-003
   source_file: GDC-003-review-process.md
   source_clause: Architecture Review Process > 4. Temporal Governance & Document Lifecycle > 4.1.1 Temporal Integrity Contract
-  source_fingerprint: 1dba5cb5af51
+  source_fingerprint: ee126de7ebfd
   modality: MUST NOT
-  statement: createddate, lastupdated, and lastreviewed MUST NOT be later than the governance evaluation date
+  statement: created_date, last_updated, and last_reviewed MUST NOT be later than the governance evaluation date
   scope: review-process
   severity: CRITICAL
   enforcement_mode: automated
@@ -1804,9 +1805,9 @@ controls:
   source_gdc: GDC-003
   source_file: GDC-003-review-process.md
   source_clause: Architecture Review Process > 4. Temporal Governance & Document Lifecycle > 4.1.1 Temporal Integrity Contract
-  source_fingerprint: 68a0353a3ee9
+  source_fingerprint: 6d0af438941a
   modality: MUST NOT
-  statement: createddate MUST NOT be later than lastupdated when both are present
+  statement: created_date MUST NOT be later than last_updated when both are present
   scope: review-process
   severity: CRITICAL
   enforcement_mode: automated
@@ -1824,9 +1825,9 @@ controls:
   source_gdc: GDC-003
   source_file: GDC-003-review-process.md
   source_clause: Architecture Review Process > 4. Temporal Governance & Document Lifecycle > 4.1.1 Temporal Integrity Contract
-  source_fingerprint: eae9a10263e5
+  source_fingerprint: 3f43401f252b
   modality: MUST NOT
-  statement: createddate MUST NOT be later than lastreviewed when both are present
+  statement: created_date MUST NOT be later than last_reviewed when both are present
   scope: review-process
   severity: CRITICAL
   enforcement_mode: automated
@@ -1844,9 +1845,9 @@ controls:
   source_gdc: GDC-003
   source_file: GDC-003-review-process.md
   source_clause: Architecture Review Process > 4. Temporal Governance & Document Lifecycle > 4.1.1 Temporal Integrity Contract
-  source_fingerprint: 1b659f689fff
+  source_fingerprint: 70a4f5459194
   modality: MUST
-  statement: reviewcycledays MUST be between 1 and 3650 days
+  statement: review_cycle_days MUST be between 1 and 3650 days
   scope: review-process
   severity: ERROR
   enforcement_mode: automated
@@ -2356,9 +2357,9 @@ controls:
   source_gdc: GDC-005
   source_file: GDC-005-gdc-guideline.md
   source_clause: Governance Document Contract (GDC) Guideline > 2. Policy Framework > 2.5 The Downstream Guideline Interface
-  source_fingerprint: 62149e0fb380
+  source_fingerprint: 7acc7ab29948
   modality: MUST
-  statement: 'Metadata Schema Properties: Must define the precise YAML frontmatter (docmeta) schema required for the downstream
+  statement: 'Metadata Schema Properties: Must define the precise YAML frontmatter (doc_meta) schema required for the downstream
     artifact.'
   scope: governance-guideline
   severity: ERROR
@@ -2720,7 +2721,8 @@ controls:
   target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-007-007
   release_class: consumer-artifact
-  release_rationale: GDC-007 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
+  release_rationale: GDC-007 obligation governs consumer architecture content or admission, rather than changes to canonical
+    governance authority.
   source_gdc: GDC-007
   source_file: GDC-007-std-guideline.md
   source_clause: Enterprise Standards (STD) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit > 2.4.1 Standard Maturity
@@ -2731,18 +2733,18 @@ controls:
     phase in its status field.
   scope: std
   severity: ERROR
-  enforcement_mode: human-review
+  enforcement_mode: automated
   implementation:
-  - governance/GDC-002-quality-rubric.md
-  - governance/GDC-003-review-process.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: review record / approval evidence
-  control_owner: Architecture Review Authority
-  target_phase: Phase 14 Architecture Re-Admission
+  - schemas/std.schema.json
+  - governance/framework/contracts/lifecycle.yaml
+  test_evidence:
+  - tests/control/validators/domains/test_std_validator.py
+  evidence_status: verified
+  evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-007-008
   release_class: consumer-artifact
-  release_rationale: GDC-007 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
+  release_rationale: GDC-007 obligation governs consumer architecture content or admission, rather than changes to canonical
+    governance authority.
   source_gdc: GDC-007
   source_file: GDC-007-std-guideline.md
   source_clause: Enterprise Standards (STD) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit > 2.4.1 Standard Maturity
@@ -2755,11 +2757,11 @@ controls:
   enforcement_mode: automated
   implementation:
   - schemas/std.schema.json
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: 'a rule that accepts only the four GDC-004 phases as STD status, with tests; std.schema.json also accepts approved, draft, proposed and deprecated, so the schema enum alone does not enforce it'
-  control_owner: RepositoryModel / Topology Authority
-  target_phase: Phase 14 Architecture Re-Admission
+  - governance/framework/contracts/lifecycle.yaml
+  test_evidence:
+  - tests/control/validators/domains/test_std_validator.py
+  evidence_status: verified
+  evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-007-009
   release_class: consumer-artifact
   release_rationale: GDC-007 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -2874,9 +2876,9 @@ controls:
   source_file: GDC-008-pad-guideline.md
   source_clause: Product Architecture Document (PAD) Guideline > 2. Policy Framework > 2.3 Semantic Definitions > 2.3.1 Naming
     Conventions
-  source_fingerprint: 9b8701b75572
+  source_fingerprint: 7e4d8476f620
   modality: MUST
-  statement: 'The filename must strictly adhere to the regex: ^[A-Za-z0-9-]+\.pad\.md$.'
+  statement: 'The filename must strictly adhere to the regex: ^[a-z0-9-]+\.pad\.md$.'
   scope: pad
   severity: ERROR
   enforcement_mode: automated
@@ -2958,10 +2960,10 @@ controls:
   source_gdc: GDC-008
   source_file: GDC-008-pad-guideline.md
   source_clause: Product Architecture Document (PAD) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit
-  source_fingerprint: 6028a5fc33d8
+  source_fingerprint: 53b0c75d385e
   modality: MUST
   statement: As the Single Source of Truth (SSOT) for Product Architecture Documents (PAD), the PAD represents highly stable
-    domain capabilities. They must undergo a periodic review every reviewcycledays (default 180 days) to ensure structural
+    domain capabilities. They must undergo a periodic review every review_cycle_days (default 180 days) to ensure structural
     integrity and relevance against the enterprise capability map.
   scope: pad
   severity: ERROR
@@ -3239,9 +3241,9 @@ controls:
   source_gdc: GDC-009
   source_file: GDC-009-sad-guideline.md
   source_clause: System Architecture Document (SAD) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit
-  source_fingerprint: 63df4d4c6b72
+  source_fingerprint: b8ad75c772b8
   modality: MUST
-  statement: All SAD artifacts must undergo a periodic review every reviewcycledays (default 180 days) to ensure structural
+  statement: All SAD artifacts must undergo a periodic review every review_cycle_days (default 180 days) to ensure structural
     integrity and relevance against the enterprise capability map.
   scope: sad
   severity: ERROR
@@ -3303,9 +3305,9 @@ controls:
   source_gdc: GDC-010
   source_file: GDC-010-adr-guideline.md
   source_clause: Architecture Decision Record (ADR) Guideline > 2. Policy Framework > 2.1 ADR Taxonomy & Types
-  source_fingerprint: 25167f9f7ea3
+  source_fingerprint: b432bb5e9113
   modality: MUST
-  statement: 'Every ADR must declare its adrtype to clarify the intent of the decision. The allowed types are:'
+  statement: 'Every ADR must declare its adr_type to clarify the intent of the decision. The allowed types are:'
   scope: adr
   severity: ERROR
   enforcement_mode: human-review
@@ -3323,14 +3325,14 @@ controls:
   source_gdc: GDC-010
   source_file: GDC-010-adr-guideline.md
   source_clause: Architecture Decision Record (ADR) Guideline > 2. Policy Framework > 2.2 The Schema Architecture
-  source_fingerprint: c6b91435c631
+  source_fingerprint: e072d3790edd
   modality: MUST
   statement: 'Automated Waiver Expiration (Hard Block): The CI pipeline performs temporal validation on Exception ADRs. If an
-    active (accepted) waiver ADR passes its expirydate (the waiver is valid through that date), the linter triggers a Hard CI
-    Block (Exit 1) with an exceptionexpired error. To clear this block, the team must either resolve the technical debt or secure
-    a waiver renewal. In either case, the expired ADR''s status MUST be transitioned from accepted to either deprecated (if
-    the debt is resolved and the waiver is no longer needed) or superseded (if a new Exception ADR is approved to extend the
-    timeline). It cannot revert to proposed or be arbitrarily deleted.'
+    active (accepted) waiver ADR passes its expiry_date (the waiver is valid through that date), the linter triggers a Hard
+    CI Block (Exit 1) with an exception_expired error. To clear this block, the team must either resolve the technical debt
+    or secure a waiver renewal. In either case, the expired ADR''s status MUST be transitioned from accepted to either deprecated
+    (if the debt is resolved and the waiver is no longer needed) or superseded (if a new Exception ADR is approved to extend
+    the timeline). It cannot revert to proposed or be arbitrarily deleted.'
   scope: adr
   severity: CRITICAL
   enforcement_mode: automated
@@ -3366,7 +3368,8 @@ controls:
   evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-010-005
   release_class: consumer-artifact
-  release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
+  release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical
+    governance authority.
   source_gdc: GDC-010
   source_file: GDC-010-adr-guideline.md
   source_clause: Architecture Decision Record (ADR) Guideline > 2. Policy Framework > 2.3 Semantic Definitions > 2.3.4 Metadata
@@ -3379,11 +3382,11 @@ controls:
   severity: ERROR
   enforcement_mode: automated
   implementation:
-  - schemas/*.schema.json
-  - engine/control/validators/base.py
+  - engine/control/governance/mutation.py
+  - engine/control/governance/committed_mutation.py
   test_evidence:
-  - tests/control/validators/test_base.py
-  - tests/control/validators/test_gdc_schema_lifecycle.py
+  - tests/control/governance/test_mutation.py
+  - tests/control/governance/test_committed_mutation.py
   evidence_status: verified
   evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-010-006
@@ -3432,7 +3435,8 @@ controls:
   target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-010-008
   release_class: consumer-artifact
-  release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
+  release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical
+    governance authority.
   source_gdc: GDC-010
   source_file: GDC-010-adr-guideline.md
   source_clause: Architecture Decision Record (ADR) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit > 2.4.2 The Immutability
@@ -3443,15 +3447,15 @@ controls:
     content (Context, Decision Drivers, Decision, Consequences) MUST NEVER BE MODIFIED.
   scope: adr
   severity: ERROR
-  enforcement_mode: human-review
+  enforcement_mode: automated
   implementation:
-  - governance/GDC-002-quality-rubric.md
-  - governance/GDC-003-review-process.md
-  test_evidence: []
-  evidence_status: pending
-  evidence_expectation: review record / approval evidence
-  control_owner: Architecture Review Authority
-  target_phase: Phase 14 Architecture Re-Admission
+  - engine/control/governance/mutation.py
+  - engine/control/governance/committed_mutation.py
+  test_evidence:
+  - tests/control/governance/test_mutation.py
+  - tests/control/governance/test_committed_mutation.py
+  evidence_status: verified
+  evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-010-009
   release_class: consumer-artifact
   release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -3476,7 +3480,8 @@ controls:
   target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-010-010
   release_class: consumer-artifact
-  release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
+  release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical
+    governance authority.
   source_gdc: GDC-010
   source_file: GDC-010-adr-guideline.md
   source_clause: Architecture Decision Record (ADR) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit > 2.4.2 The Immutability
@@ -3494,7 +3499,8 @@ controls:
   - governance/GDC-003-review-process.md
   test_evidence: []
   evidence_status: pending
-  evidence_expectation: review record / approval evidence
+  evidence_expectation: review record that a changed decision is authored as a new ADR that explicitly supersedes the old
+    one; the immutability of accepted or rejected ADR content is automated by CTRL-GDC-010-008
   control_owner: Architecture Review Authority
   target_phase: Phase 14 Architecture Re-Admission
 - control_id: CTRL-GDC-010-011
@@ -3504,9 +3510,9 @@ controls:
   source_file: GDC-010-adr-guideline.md
   source_clause: Architecture Decision Record (ADR) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit > 2.4.3 Resolving
     Expired Waivers (Exception ADRs)
-  source_fingerprint: 512cea97906b
+  source_fingerprint: 24997764ad6e
   modality: MUST
-  statement: 'When an accepted Exception ADR passes its expirydate, the CI pipeline will block the repository. To clear the
+  statement: 'When an accepted Exception ADR passes its expiry_date, the CI pipeline will block the repository. To clear the
     block, the team must execute one of the following three scenarios:'
   scope: adr
   severity: ERROR
@@ -3560,6 +3566,30 @@ controls:
   evidence_expectation: auditable process record or approval artifact
   control_owner: Governance Process Authority
   target_phase: Phase 14 Architecture Re-Admission
+- control_id: CTRL-GDC-010-014
+  release_class: consumer-artifact
+  release_rationale: GDC-010 obligation governs consumer architecture content or admission, rather than changes to canonical
+    governance authority.
+  source_gdc: GDC-010
+  source_file: GDC-010-adr-guideline.md
+  source_clause: Architecture Decision Record (ADR) Guideline > 2. Policy Framework > 2.4 Lifecycle & Audit > 2.4.2 The Immutability
+    Principle
+  source_fingerprint: eff4f670012c
+  modality: MUST
+  statement: 'Other permissible edits to an existing Accepted ADR include: updating the Status table to reflect a lifecycle
+    transition, or fixing minor typographical errors that do not alter the technical context. A typo fix in a core section
+    must be declared with an ADR-Editorial: <ADR id> line in a commit message (§2.2).'
+  scope: adr
+  severity: ERROR
+  enforcement_mode: automated
+  implementation:
+  - engine/control/governance/mutation.py
+  - engine/control/governance/committed_mutation.py
+  test_evidence:
+  - tests/control/governance/test_mutation.py
+  - tests/control/governance/test_committed_mutation.py
+  evidence_status: verified
+  evidence_expectation: executable rule and control-specific test evidence
 - control_id: CTRL-GDC-011-001
   release_class: consumer-artifact
   release_rationale: GDC-011 obligation governs consumer architecture content or admission, rather than changes to canonical governance authority.
@@ -3608,9 +3638,9 @@ controls:
   source_file: GDC-011-tdd-guideline.md
   source_clause: Technical Design Document (TDD) Guideline > 2. Policy Framework > 2.3 Semantic Definitions > 2.3.1 Naming
     Conventions
-  source_fingerprint: 74aef4a98dab
+  source_fingerprint: 5fa9b01c6ce6
   modality: MUST
-  statement: 'The filename must strictly adhere to the regex: ^TDD-[a-z0-9-]+-[a-z0-9-]+-\d{3}[A-Z]-[a-z0-9-]+\.md$.'
+  statement: 'The filename must strictly adhere to the regex: ^TDD-[a-z0-9-]+-[a-z0-9-]+-\d{3}[A-Z]*-[a-z0-9-]+\.md$.'
   scope: tdd
   severity: ERROR
   enforcement_mode: automated

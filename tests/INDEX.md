@@ -84,18 +84,19 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/auditors/test_graph_auditor.py`
 
-| Function                                                           | Description               |
-| :----------------------------------------------------------------- | :------------------------ |
-| **test_audit_hierarchy_tiers**                                     | _(No docstring provided)_ |
-| **test_audit_orphans**                                             | _(No docstring provided)_ |
-| **test_audit_hierarchy_tiers_accepts_multiple_sad_parents**        | _(No docstring provided)_ |
-| **test_audit_traceability_graph_cycle_detected**                   | _(No docstring provided)_ |
-| **test_audit_traceability_graph_self_reference**                   | _(No docstring provided)_ |
-| **test_audit_traceability_graph_acyclic_clean**                    | _(No docstring provided)_ |
-| **test_audit_hierarchy_and_orphans_non_dict**                      | _(No docstring provided)_ |
-| **test_downward_inverse_relation_does_not_create_false_dag_cycle** | _(No docstring provided)_ |
-| **test_audit_hierarchy_enforces_parent_authority_from_registry**   | _(No docstring provided)_ |
-| **test_build_upward_graph_handles_non_dict_registry_metadata**     | _(No docstring provided)_ |
+| Function                                                                   | Description               |
+| :------------------------------------------------------------------------- | :------------------------ |
+| **test_audit_hierarchy_tiers**                                             | _(No docstring provided)_ |
+| **test_audit_orphans**                                                     | _(No docstring provided)_ |
+| **test_audit_hierarchy_tiers_accepts_multiple_sad_parents**                | _(No docstring provided)_ |
+| **test_audit_traceability_graph_cycle_detected**                           | _(No docstring provided)_ |
+| **test_audit_traceability_graph_self_reference**                           | _(No docstring provided)_ |
+| **test_audit_traceability_graph_acyclic_clean**                            | _(No docstring provided)_ |
+| **test_audit_hierarchy_and_orphans_non_dict**                              | _(No docstring provided)_ |
+| **test_downward_inverse_relation_does_not_create_false_dag_cycle**         | _(No docstring provided)_ |
+| **test_audit_hierarchy_enforces_parent_authority_from_registry**           | _(No docstring provided)_ |
+| **test_audit_hierarchy_requires_an_approved_parent_sad_for_an_active_tdd** | _(No docstring provided)_ |
+| **test_build_upward_graph_handles_non_dict_registry_metadata**             | _(No docstring provided)_ |
 
 ### `tests/control/auditors/test_registry_integrity_auditor.py`
 
@@ -358,6 +359,13 @@ This index documents the test suite utilities and fixtures.
 | **test_rule_change_with_a_guideline_lacking_semantic_definitions_is_refused**  | _(No docstring provided)_ |
 | **test_rule_change_must_synchronize_both_qualitative_artifacts**               | _(No docstring provided)_ |
 | **test_qualitative_artifacts_alone_and_unguided_schemas_are_not_rule_changes** | _(No docstring provided)_ |
+| **adr**                                                                        | _(No docstring provided)_ |
+| **adr_repo**                                                                   | _(No docstring provided)_ |
+| **test_accepted_adr_core_content_cannot_change**                               | _(No docstring provided)_ |
+| **test_rejected_adr_core_content_cannot_change_but_a_declared_typo_fix_can**   | _(No docstring provided)_ |
+| **test_accepted_adr_status_and_compliance_impact_stay_editable**               | _(No docstring provided)_ |
+| **test_proposed_adr_may_change_and_needs_no_version**                          | _(No docstring provided)_ |
+| **test_adr_identity_and_deletion_stay_protected**                              | _(No docstring provided)_ |
 
 ### `tests/control/governance/test_controls.py`
 
@@ -367,6 +375,7 @@ This index documents the test suite utilities and fixtures.
 | **test_current_registry_has_one_record_per_normative_must_shall**         | _(No docstring provided)_ |
 | **test_current_registry_structure_is_valid**                              | _(No docstring provided)_ |
 | **test_extract_normative_statements_ignores_tables_code_and_should**      | _(No docstring provided)_ |
+| **test_extract_normative_statements_keeps_code_span_content**             | _(No docstring provided)_ |
 | **test_load_registry_rejects_non_mapping**                                | _(No docstring provided)_ |
 | **test_load_registry_requires_controls_list**                             | _(No docstring provided)_ |
 | **test_load_registry_rejects_non_mapping_control**                        | _(No docstring provided)_ |
@@ -509,6 +518,14 @@ This index documents the test suite utilities and fixtures.
 | **test_assert_version_mutation_integrity_returns_report_on_success**              | _(No docstring provided)_ |
 | **test_default_git_runner_is_exercised_with_real_unborn_repo**                    | _(No docstring provided)_ |
 | **test_default_git_runner_reads_utf8_head_document_post_genesis**                 | _(No docstring provided)_ |
+| **\_adr**                                                                         | _(No docstring provided)_ |
+| **\_parsed_adr**                                                                  | _(No docstring provided)_ |
+| **test_adr_is_parsed_without_a_version**                                          | _(No docstring provided)_ |
+| **test_adr_core_change_is_refused_once_accepted_or_rejected**                     | _(No docstring provided)_ |
+| **test_adr_core_change_is_allowed_before_acceptance_or_when_declared**            | _(No docstring provided)_ |
+| **test_adr_identity_change_is_refused_without_a_version_check**                   | _(No docstring provided)_ |
+| **test_adr_editorial_ids_read_only_exact_trailers**                               | _(No docstring provided)_ |
+| **test_working_tree_audit_refuses_accepted_adr_core_change**                      | _(No docstring provided)_ |
 
 ### `tests/control/governance/test_readiness.py`
 
@@ -591,8 +608,10 @@ This index documents the test suite utilities and fixtures.
 | **test_registry_declares_required_semantics_for_every_relation**              | _(No docstring provided)_ |
 | **test_governed_by_is_source_specific_not_one_broad_union**                   | _(No docstring provided)_ |
 | **test_pad_fulfilled_by_declares_inverse_but_not_dag_participation**          | _(No docstring provided)_ |
+| **test_pad_with_empty_fulfilled_by_is_missing_a_required_target**             | _(No docstring provided)_ |
 | **test_sad_parent_pad_declares_lifecycle_authority_requirement**              | _(No docstring provided)_ |
 | **test_tdd_parent_sad_preserves_multiple_parent_support**                     | _(No docstring provided)_ |
+| **test_active_tdd_needs_every_parent_sad_approved**                           | _(No docstring provided)_ |
 | **test_artifact_type_from_id**                                                | _(No docstring provided)_ |
 | **test_normalize_relation_values**                                            | _(No docstring provided)_ |
 | **test_relationship_fields_unknown_source_fails_safe_for_reference_scanning** | _(No docstring provided)_ |
@@ -981,13 +1000,14 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/validators/domains/test_pad_validator.py`
 
-| Function                                        | Description               |
-| :---------------------------------------------- | :------------------------ |
-| **\_global_rules**                              | _(No docstring provided)_ |
-| **test_pad_invalid_fulfilled_by**               | _(No docstring provided)_ |
-| **test_pad_bidirectional_traceability_fail**    | _(No docstring provided)_ |
-| **test_pad_bidirectional_traceability_pass**    | _(No docstring provided)_ |
-| **test_pad_empty_fulfilled_by_and_missing_ead** | _(No docstring provided)_ |
+| Function                                                     | Description               |
+| :----------------------------------------------------------- | :------------------------ |
+| **\_global_rules**                                           | _(No docstring provided)_ |
+| **test_pad_invalid_fulfilled_by**                            | _(No docstring provided)_ |
+| **test_pad_bidirectional_traceability_fail**                 | _(No docstring provided)_ |
+| **test_pad_bidirectional_traceability_pass**                 | _(No docstring provided)_ |
+| **test_pad_empty_fulfilled_by_and_missing_ead**              | _(No docstring provided)_ |
+| **test_pad_single_fulfilled_by_value_is_checked_as_one_sad** | _(No docstring provided)_ |
 
 ### `tests/control/validators/domains/test_sad_validator.py`
 
@@ -1005,10 +1025,17 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/validators/domains/test_std_validator.py`
 
-| Function                 | Description               |
-| :----------------------- | :------------------------ |
-| **\_global_rules**       | _(No docstring provided)_ |
-| **test_std_hold_status** | _(No docstring provided)_ |
+| Function                                                 | Description               |
+| :------------------------------------------------------- | :------------------------ |
+| **\_global_rules**                                       | _(No docstring provided)_ |
+| **test_std_hold_status**                                 | _(No docstring provided)_ |
+| **\_std_schema_validator**                               | _(No docstring provided)_ |
+| **\_std**                                                | _(No docstring provided)_ |
+| **test_std_status_enum_is_exactly_the_four_phases**      | _(No docstring provided)_ |
+| **test_std_schema_refuses_a_status_that_is_not_a_phase** | _(No docstring provided)_ |
+| **test_every_std_phase_has_a_lifecycle_class**           | _(No docstring provided)_ |
+| **test_adopted_std_needs_a_stable_version**              | _(No docstring provided)_ |
+| **test_std_hold_is_a_warning_not_a_blocking_error**      | _(No docstring provided)_ |
 
 ### `tests/control/validators/domains/test_tdd_validator.py`
 

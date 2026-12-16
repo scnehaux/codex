@@ -23,11 +23,11 @@ profile:
   version: 2
 compatibility:
   framework:
-    minimum: 0.2.0
+    minimum: 0.3.0
     maximum_exclusive: 1.0.0
   ontology:
-    minimum: 1.0.0
-    maximum_exclusive: 2.0.0
+    minimum: 2.0.0
+    maximum_exclusive: 3.0.0
 operations: []
 ```
 

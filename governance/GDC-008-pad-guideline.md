@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-008
   title: Product Architecture Document (PAD) Guideline
   owner: Architecture Authority
-  version: 1.0.0
+  version: 2.0.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 180
   created_date: 2026-01-01
-  last_reviewed: 2026-11-11
+  last_reviewed: 2026-12-16
 ---
 
 # Product Architecture Document (PAD) Guideline
@@ -72,24 +72,24 @@ In addition to the global structural enforcement defined in **[GDC-001](GDC-001-
 
 <!-- AUTO-GENERATED-SCHEMA:END -->
 
-| Linter Component  | File                                                 | Enforcement Logic                                                                                                                                                                                                                                                                                                                           |
-| :---------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **JSON Schema**   | `schemas/pad.schema.json`                            | Requires the `doc_meta` fields of §2.3.4, the seven required sections of §2.3.5 with their required subsection terms, and the filename pattern of §2.3.1.                                                                                                                                                                                   |
-| **Python Engine** | `engine/control/validators/domains/pad_validator.py` | **Upward**: `realizes_capability` must list at least one EAD id that exists, otherwise `traceability_violation` (ERROR).<br>**Downward**: every SAD in `fulfilled_by` must exist and must name this PAD in its `parent_pad`, otherwise `traceability_violation` (ERROR). An empty `fulfilled_by` reports `cross_reference_missing` (ERROR). |
+| Linter Component  | File                                                 | Enforcement Logic                                                                                                                                                                                                                                                        |
+| :---------------- | :--------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **JSON Schema**   | `schemas/pad.schema.json`                            | Requires the `doc_meta` fields of §2.3.4, the seven required sections of §2.3.5 with their required subsection terms, and the filename pattern of §2.3.1.                                                                                                                |
+| **Python Engine** | `engine/control/validators/domains/pad_validator.py` | **Upward**: `realizes_capability` must list at least one EAD id that exists, otherwise `traceability_violation` (ERROR).<br>**Downward**: every SAD in `fulfilled_by` must exist and must name this PAD in its `parent_pad`, otherwise `traceability_violation` (ERROR). |
 
 **Engine Execution Mechanics**:
 
 1. **Logical Boundary Isolation**: no linter rule reads PAD content for physical detail such as server names, deployment ports, database index structures or library versions, and the `technologies` whitelist applies only to SADs and TDDs. The ARB checks the Agnosticity Policy (§2.1) in review.
-2. **Placeholder SADs**: `fulfilled_by` is required and an empty list is a blocking error, so a `chartered` or `approved` PAD lists at least one SAD. Before a system exists, list a `chartered` SAD placeholder (§2.3.6).
+2. **Placeholder SADs**: the `pad-fulfilled-by` relationship in `governance/framework/contracts/relationships.yaml` requires at least one target, so every PAD, `draft` included, lists at least one SAD; a missing or empty `fulfilled_by` reports `orphan_document` (ERROR). Before a system exists, list a `chartered` SAD placeholder (§2.3.6).
 3. **Draft PADs**: a `draft` PAD gets relaxed validation, which skips the schema and the checks above (§2.4).
 
 ### 2.3 Semantic Definitions
 
 #### 2.3.1 Naming Conventions
 
-The filename must strictly adhere to the regex: `^[A-Za-z0-9-]+\.pad\.md$`.
+The filename must strictly adhere to the regex: `^[a-z0-9-]+\.pad\.md$`.
 
-Use the lowercase domain name, as in `ui-platform.pad.md`.
+The filename is the lowercase domain name, as in `ui-platform.pad.md`; `UI-Platform.pad.md` fails the schema.
 
 #### 2.3.2 Taxonomy
 
@@ -129,20 +129,20 @@ doc_meta:
   fulfilled_by: [SAD-001] # SAD ids; each SAD names this PAD in parent_pad
 ```
 
-| Metadata Field        | Type            | Description / Purpose                                                                    |
-| --------------------- | --------------- | ---------------------------------------------------------------------------------------- |
-| `id`                  | String          | Unique identifier (e.g., `PAD-001`).                                                     |
-| `title`               | String          | Descriptive title of the artifact.                                                       |
-| `owner`               | String or array | Lead Owner (e.g., Domain Architect).                                                     |
-| `version`             | String          | Must comply with Semantic Versioning (e.g., 1.0.0).                                      |
-| `status`              | Enum            | The current lifecycle state (must match Allowed Statuses below).                         |
-| `classification`      | Enum            | The data sensitivity (must match Allowed Classifications below).                         |
-| `review_cycle_days`   | Integer         | The frequency in days for required review.                                               |
-| `last_reviewed`       | Date            | The date of the last formal review (YYYY-MM-DD).                                         |
-| `created_date`        | Date            | The date the artifact was created (YYYY-MM-DD).                                          |
-| `governed_by`         | Array           | At least one ADR, EAD or GDC id (`relationships.yaml`).                                  |
-| `realizes_capability` | Array           | At least one EAD id that exists.                                                         |
-| `fulfilled_by`        | Array           | SAD ids matching `^SAD-\d{3}(?:-[A-Z0-9-]+)?$`; each SAD names this PAD in `parent_pad`. |
+| Metadata Field        | Type            | Description / Purpose                                                                                |
+| --------------------- | --------------- | ---------------------------------------------------------------------------------------------------- |
+| `id`                  | String          | Unique identifier (e.g., `PAD-001`).                                                                 |
+| `title`               | String          | Descriptive title of the artifact.                                                                   |
+| `owner`               | String or array | Lead Owner (e.g., Domain Architect).                                                                 |
+| `version`             | String          | Must comply with Semantic Versioning (e.g., 1.0.0).                                                  |
+| `status`              | Enum            | The current lifecycle state (must match Allowed Statuses below).                                     |
+| `classification`      | Enum            | The data sensitivity (must match Allowed Classifications below).                                     |
+| `review_cycle_days`   | Integer         | The frequency in days for required review.                                                           |
+| `last_reviewed`       | Date            | The date of the last formal review (YYYY-MM-DD).                                                     |
+| `created_date`        | Date            | The date the artifact was created (YYYY-MM-DD).                                                      |
+| `governed_by`         | Array           | At least one ADR, EAD or GDC id (`relationships.yaml`).                                              |
+| `realizes_capability` | Array           | At least one EAD id that exists.                                                                     |
+| `fulfilled_by`        | Array           | At least one SAD id matching `^SAD-\d{3}(?:-[A-Z0-9-]+)?$`; each SAD names this PAD in `parent_pad`. |
 
 ##### Allowed Lifecycle Statuses
 

@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-001
   title: Architecture Fitness Functions & Compliance Engine
   owner: Architecture Authority
-  version: 1.0.0
+  version: 2.0.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 365
   created_date: 2026-01-01
-  last_reviewed: 2026-10-31
+  last_reviewed: 2026-12-16
 ---
 
 # Architecture Fitness Functions & Compliance Engine
@@ -438,7 +438,7 @@ The global baseline applies universally to all architecture documents across the
 | **Severity Levels** | Missing Section Keyword             | `ERROR`                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Severity Levels** | Missing Validator                   | `CRITICAL`                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Severity Levels** | Nfr Taxonomy Violation              | `ERROR`                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Severity Levels** | Operational Stability Violation     | `ERROR`                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Severity Levels** | Operational Stability Violation     | `WARNING`                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Severity Levels** | Orphan Document                     | `ERROR`                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Severity Levels** | Prohibited Words                    | `ERROR`                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Severity Levels** | Relaxed Validation Applied          | `INFO`                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -485,7 +485,7 @@ The global baseline applies universally to all architecture documents across the
 | `missing_section_keyword`             | **ERROR**            |
 | `missing_validator`                   | **CRITICAL**         |
 | `nfr_taxonomy_violation`              | **ERROR**            |
-| `operational_stability_violation`     | **ERROR**            |
+| `operational_stability_violation`     | **WARNING**          |
 | `orphan_document`                     | **ERROR**            |
 | `prohibited_words`                    | **ERROR**            |
 | `relaxed_validation_applied`          | **INFO**             |
@@ -518,7 +518,7 @@ To maintain the "Docs-as-Code" philosophy, all JSON Schema constraints are autom
 
 The generator is capable of mapping complex JSON Schema constructs:
 
-1. **Dynamic Conditionals (`allOf` + `if`/`then`)**: Automatically detects conditional schema branches and dynamically annotates the required sections (e.g., extracting `const: EAD-EXAMPLE-001` to display conditional requirements explicitly in the tables).
+1. **Dynamic Conditionals (`allOf` + `if`/`then`)**: Detects conditional schema branches and adds a row titled from the `then` branch's required fields. For example, the `adr_type` `const: exception` branch of `schemas/adr.schema.json` renders as the `exception_info Required Fields` row of [GDC-010 §2.2](GDC-010-adr-guideline.md#22-the-schema-architecture). The `if` condition itself is not shown, so the guideline states it in prose.
 2. **Title Overrides (`x-titles`)**: Uses the `x-titles` metadata to override raw JSON property keys with highly descriptive, human-readable column parameters.
 3. **Regex Extraction (`pattern`)**: Strips down complex regex string enforcements into clean, readable keywords.
 4. **Soft vs Hard Enforcement (`recommended` vs `required`)**: Explicitly partitions and tags keywords that are strictly required (`required`) versus those that are best-practice (`recommended`).
@@ -573,7 +573,7 @@ The `engine/control/` directory contains critical utility modules that power the
 | **Config Loader**      | `engine/control/config/loader.py`          | **Type-Safety Enforcement**: Utilizes `jsonschema` to strictly cast and validate the `doc_meta` block against the deep-merged `.schema.json` configurations. Features include enforcing strict Semantic Versioning (`X.Y.Z`) on the `version` field and guaranteeing schema constraints for nested objects.                                                                                                                |
 | **AST Parser**         | `engine/control/parsing/markdown_ast.py`   | **AST Processing**: Uses `markdown_it` to tokenize the markdown into an Abstract Syntax Tree (AST). Provides modular functions to accurately extract section content, strip styling for character counts, harvest `href` links, strip code fences/inline code for safe directive parsing, harvest inline ID citations, and normalize YAML `datetime` values.                                                               |
 | **Graph Auditor**      | `engine/control/auditors/graph_auditor.py` | **Graph Audit**: Builds the upward-reference graph from the DAG relationships of the executable Relationship Registry (`governance/framework/contracts/relationships.yaml`: `governed_by`, `realizes_capability`, `parent_pad`, `parent_sad`) across the full registry once per run. It detects circular dependencies; source/target types and cardinalities (e.g., TDD attaches to SAD) come from that registry.          |
-| **Mutation Integrity** | `engine/control/governance/mutation.py`    | **Immutability Lock**: Compares each governed document with its Git baseline. Identity is immutable, the version cannot regress, and any content change requires a strictly higher `version`. `scripts/mutation_integrity.py` checks the working tree and `scripts/committed_mutation_integrity.py` checks a committed range.                                                                                              |
+| **Mutation Integrity** | `engine/control/governance/mutation.py`    | **Immutability Lock**: Compares each governed document with its Git baseline. Identity is immutable, the version cannot regress, and any content change requires a strictly higher `version`; an `accepted` or `rejected` ADR keeps its core sections instead (§2.7). `scripts/mutation_integrity.py` checks the working tree and `scripts/committed_mutation_integrity.py` checks a committed range.                      |
 
 ### 2.5 Inline Policy Exemptions (`lint_disable`)
 
@@ -597,7 +597,7 @@ To ensure non-functional requirements are structured uniformly across all system
 
 ### 2.7 Artifact Lifecycle & Immutability Lock
 
-Every governed document is versioned, whatever its status. `engine/control/governance/mutation.py` compares each changed document with its Git baseline and blocks the change with `document-id-mutation`, `version-regression`, or `version-bump-required` unless its identity is unchanged and its `version` is strictly higher. `scripts/mutation_integrity.py` applies the check to the working tree and `scripts/committed_mutation_integrity.py` to a committed range, establishing a verifiable chain of custody for all historical decisions. `engine/control/auditors/git_auditor.py` keeps `audit_version_bump` only as a repository-audit seam that reports no findings.
+Every governed document except an ADR is versioned, whatever its status. `engine/control/governance/mutation.py` compares each changed document with its Git baseline and blocks the change with `document-id-mutation`, `version-regression`, or `version-bump-required` unless its identity is unchanged and its `version` is strictly higher. An ADR carries no `version` ([GDC-010 §2.4.2](GDC-010-adr-guideline.md#242-the-immutability-principle)): its identity is immutable, and once its baseline status is `accepted` or `rejected`, a change to its Context, Decision Drivers, Decision or Consequences section is blocked with `adr-immutable-content-mutation`. A typo-only fix is declared with an `ADR-Editorial: <ADR id>` line in a commit message, which the committed-range check accepts and review verifies. `scripts/mutation_integrity.py` applies the check to the working tree and `scripts/committed_mutation_integrity.py` to a committed range, establishing a verifiable chain of custody for all historical decisions. `engine/control/auditors/git_auditor.py` keeps `audit_version_bump` only as a repository-audit seam that reports no findings.
 
 > [!IMPORTANT]
 >

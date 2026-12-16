@@ -5,7 +5,9 @@ import pytest
 
 from engine.control.governance.genesis import GitResult
 from engine.control.governance.mutation import (
+    ADR_CORE_SECTIONS,
     VersionedDocument,
+    adr_editorial_ids,
     assert_version_mutation_integrity,
     audit_version_mutation_integrity,
     is_governed_document_path,
@@ -715,3 +717,108 @@ def test_default_git_runner_reads_utf8_head_document_post_genesis(
     report = audit_version_mutation_integrity(tmp_path)
     assert report.mode == "post-genesis"
     assert report.ok
+
+
+def _adr(status="accepted", decision="Use PostgreSQL."):
+    return (
+        "---\n"
+        "doc_meta:\n"
+        "  id: ADR-GLB-001\n"
+        f"  status: {status}\n"
+        "---\n"
+        "# ADR-GLB-001\n\n"
+        "## 1. Context\n\nWe need storage.\n\n"
+        "## Decision Drivers\n\nCost.\n\n"
+        f"## Decision\n\n{decision}\n\n"
+        "## Compliance Impact\n\nNone.\n"
+    )
+
+
+def _parsed_adr(status="accepted", decision="Use PostgreSQL."):
+    document, findings = parse_versioned_document(
+        "decisions/_global/ADR-GLB-001-db.md", _adr(status, decision)
+    )
+    assert findings == ()
+    assert document is not None
+    return document
+
+
+def test_adr_is_parsed_without_a_version():
+    document = _parsed_adr()
+    assert document.is_adr
+    assert document.version is None
+    assert document.status == "accepted"
+    assert dict(document.core_sections) == {
+        "Context": "We need storage.",
+        "Decision Drivers": "Cost.",
+        "Decision": "Use PostgreSQL.",
+        "Consequences": None,
+    }
+    assert tuple(name for name, _ in document.core_sections) == ADR_CORE_SECTIONS
+
+
+def test_adr_core_change_is_refused_once_accepted_or_rejected():
+    for status in ("accepted", "rejected"):
+        before = _parsed_adr(status)
+        after = _parsed_adr(status, decision="Use   MySQL.")
+        (finding,) = validate_document_mutation(before, after)
+        assert finding.code == "adr-immutable-content-mutation"
+        assert "ADR-Editorial: ADR-GLB-001" in finding.message
+
+    whitespace_only = _parsed_adr(decision="Use\n   PostgreSQL.")
+    assert validate_document_mutation(_parsed_adr(), whitespace_only) == ()
+
+
+def test_adr_core_change_is_allowed_before_acceptance_or_when_declared():
+    changed = _parsed_adr(decision="Use MySQL.")
+    assert validate_document_mutation(_parsed_adr("proposed"), changed) == ()
+    assert (
+        validate_document_mutation(
+            _parsed_adr(), changed, editorial_ids=frozenset({"ADR-GLB-001"})
+        )
+        == ()
+    )
+
+
+def test_adr_identity_change_is_refused_without_a_version_check():
+    before = _parsed_adr()
+    gdc = VersionedDocument(
+        before.path, "GDC-001", SemanticVersion.parse("1.0.0"), "approved"
+    )
+    assert {f.code for f in validate_document_mutation(before, gdc)} == {
+        "document-id-mutation"
+    }
+
+
+def test_adr_editorial_ids_read_only_exact_trailers():
+    messages = (
+        "fix\n\nADR-Editorial: ADR-GLB-001\n"
+        "  ADR-Editorial:   ADR-UIP-002  \n"
+        "ADR-Editorial: GDC-001\n"
+        "see ADR-Editorial: ADR-GLB-003\n"
+    )
+    assert adr_editorial_ids(messages) == frozenset({"ADR-GLB-001", "ADR-UIP-002"})
+
+
+def test_working_tree_audit_refuses_accepted_adr_core_change(tmp_path):
+    import subprocess
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True
+        )
+
+    git("init", "-b", "main")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "Test")
+    decisions = tmp_path / "decisions"
+    decisions.mkdir()
+    path = decisions / "ADR-GLB-001-db.md"
+    path.write_text(_adr(), encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-m", "base")
+
+    path.write_text(_adr(decision="Use MySQL."), encoding="utf-8")
+    report = audit_version_mutation_integrity(tmp_path)
+    assert [f.code for f in report.findings] == ["adr-immutable-content-mutation"]
+    assert report.checked_documents == 1

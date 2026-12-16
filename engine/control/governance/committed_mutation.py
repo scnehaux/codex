@@ -10,6 +10,7 @@ from typing import Callable, Sequence
 from engine.control.governance.genesis import GitResult
 from engine.control.governance.mutation import (
     MutationFinding,
+    adr_editorial_ids,
     is_governed_document_path,
     parse_versioned_document,
     validate_document_mutation,
@@ -272,6 +273,8 @@ def audit_committed_mutation_integrity(
     findings: list[MutationFinding] = []
     checked = 0
     changed: set[str] = set()
+    log = git(["log", "--format=%B", f"{merge_base}..{head_ref}"])
+    editorial = adr_editorial_ids(log.stdout) if log.returncode == 0 else frozenset()
 
     for raw in diff.stdout.splitlines():
         if not raw.strip():
@@ -349,7 +352,9 @@ def audit_committed_mutation_integrity(
             continue
 
         assert after is not None
-        findings.extend(validate_document_mutation(before, after))
+        findings.extend(
+            validate_document_mutation(before, after, editorial_ids=editorial)
+        )
 
     findings.extend(_rule_flow_findings(git, merge_base, head_ref, changed))
 

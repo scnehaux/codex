@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-010
   title: Architecture Decision Record (ADR) Guideline
   owner: Architecture Authority
-  version: 1.0.1
+  version: 2.0.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 180
   created_date: 2026-01-01
-  last_reviewed: 2026-12-11
+  last_reviewed: 2026-12-16
 ---
 
 # Architecture Decision Record (ADR) Guideline
@@ -65,7 +65,7 @@ In addition to the global structural enforcement defined in **[GDC-001](GDC-001-
 
 1. **Conditional Schema Validation**: The CI linter dynamically shifts its validation rules based on the `adr_type`. If `exception` is selected, the pipeline automatically enforces the presence and validity of the `exception_info` block.
 2. **Automated Waiver Expiration (Hard Block)**: The CI pipeline performs temporal validation on Exception ADRs. If an active (`accepted`) waiver ADR passes its `expiry_date` (the waiver is valid through that date), the linter triggers a **Hard CI Block (Exit 1)** with an `exception_expired` error. To clear this block, the team must either resolve the technical debt or secure a waiver renewal. In either case, the expired ADR's `status` MUST be transitioned from `accepted` to either `deprecated` (if the debt is resolved and the waiver is no longer needed) or `superseded` (if a new Exception ADR is approved to extend the timeline). It cannot revert to `proposed` or be arbitrarily deleted.
-3. **No Immutability Check**: no engine rule compares an `accepted` or `rejected` ADR with its earlier content, and the version-bump audit reports no findings. The Immutability Principle (§2.4.2) is a review obligation.
+3. **Immutability Check** (`engine/control/governance/mutation.py`): an ADR carries no `version`; the mutation audit compares it with its Git baseline instead. When the baseline status is `accepted` or `rejected`, a change to its Context, Decision Drivers, Decision or Consequences section reports `adr-immutable-content-mutation` and blocks the change, in `make mutation-check` and in the committed-range check that Governance Qualification runs on every pull request. Status changes (front matter and Status table) and the other sections stay editable. A typo-only fix (§2.4.2) is declared with an `ADR-Editorial: <ADR id>` line in a commit message of the pull request; the committed-range check accepts it and the reviewer checks that the fix does not alter the technical context. A change to the ADR `id` reports `document-id-mutation`.
 
 _Current automation_: `expiry_date` may be quoted (`expiry_date: '2027-06-30'`) or unquoted (`expiry_date: 2027-06-30`). The validator and the waiver audit read both forms as the same date through the canonical governance date parser and compare it with the governance evaluation date (`SCNEHAUX_EVALUATION_DATE` when set, otherwise the current date). Every ADR status gets full validation (`governance/framework/contracts/lifecycle.yaml`); a `proposed` ADR has no age limit.
 
@@ -175,7 +175,7 @@ An ADR is a strict historical record. Once an ADR reaches the **Accepted** or **
 
 - If a decision needs to be reversed or fundamentally changed, you must create a **new ADR** (using the `replacement` type) and update the old ADR's status to `Superseded`.
 - **Administrative Exemption (Decoupled Execution)**: Strategic decisions (ADRs) are decoupled from tactical execution (STDs). An ADR may be approved before its corresponding Standard document is finalized. Appending hyperlinks to newly drafted Standards (STDs) or cross-referencing newer ADRs in the `Compliance Impact` section is classified as a metadata update and is explicitly permitted.
-- Other permissible edits to an existing Accepted ADR include: updating the Status table to reflect a lifecycle transition, or fixing minor typographical errors that do not alter the technical context.
+- Other permissible edits to an existing Accepted ADR include: updating the Status table to reflect a lifecycle transition, or fixing minor typographical errors that do not alter the technical context. A typo fix in a core section must be declared with an `ADR-Editorial: <ADR id>` line in a commit message (§2.2).
 
 > [!IMPORTANT]
 >

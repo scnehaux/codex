@@ -3,7 +3,7 @@ kind: scnehaux-relationship-ontology
 owns:
 - relationship-ontology
 data:
-  ontology_version: 1.0.0
+  ontology_version: 2.0.0
   relationships:
   - name: gdc-governed-by
     metadata_field: governed_by
@@ -130,7 +130,7 @@ data:
     max_targets: 1
     direction: up
     dag_participation: true
-    authority_requirement: approved-parent-for-active-sad
+    authority_requirement: approved-parent-for-active-source
     inverse_relation: fulfilled_by
     allow_self_reference: false
     source_statuses_requiring_authority:
@@ -148,18 +148,21 @@ data:
     max_targets: null
     direction: up
     dag_participation: true
-    authority_requirement: target-exists
+    authority_requirement: approved-parent-for-active-source
     inverse_relation: null
     allow_self_reference: false
-    source_statuses_requiring_authority: []
-    allowed_target_statuses: []
+    source_statuses_requiring_authority:
+    - approved
+    - draft
+    allowed_target_statuses:
+    - approved
   - name: pad-fulfilled-by
     metadata_field: fulfilled_by
     source_types:
     - PAD
     target_types:
     - SAD
-    min_targets: 0
+    min_targets: 1
     max_targets: null
     direction: down
     dag_participation: false

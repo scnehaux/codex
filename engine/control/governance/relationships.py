@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from engine.control.framework.artifacts import artifact_type_from_id
 from engine.control.framework.relationships import (
-    APPROVED_PARENT_FOR_ACTIVE_SAD,
+    APPROVED_PARENT_FOR_ACTIVE_SOURCE,
     RelationshipSpec,
 )
 from engine.control.framework.executable import (
@@ -190,13 +190,20 @@ def relationship_contract_findings(
             if not isinstance(target_meta, dict):
                 continue
 
-            if spec.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SAD:
+            if spec.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SOURCE:
                 source_status = str(source_meta.get("status", "")).strip().lower()
                 target_status = str(target_meta.get("status", "")).strip().lower()
                 if (
                     source_status in spec.source_statuses_requiring_authority
                     and target_status not in spec.allowed_target_statuses
                 ):
+                    active = " or ".join(
+                        f"'{status}'"
+                        for status in sorted(spec.source_statuses_requiring_authority)
+                    )
+                    allowed = " or ".join(
+                        f"'{status}'" for status in sorted(spec.allowed_target_statuses)
+                    )
                     findings.append(
                         RelationshipFinding(
                             code="authority_violation",
@@ -205,7 +212,8 @@ def relationship_contract_findings(
                                 f"{source_type} '{source_id}' has status "
                                 f"'{source_status}' but parent '{target_id}' has "
                                 f"status '{target_status or 'unknown'}'. "
-                                "Active SAD design requires an approved parent PAD."
+                                f"A {source_type} with status {active} requires "
+                                f"a parent {target_type} with status {allowed}."
                             ),
                         )
                     )

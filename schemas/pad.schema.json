@@ -9,7 +9,7 @@
   "properties": {
     "filename": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9-]+\\.pad\\.md$"
+      "pattern": "^[a-z0-9-]+\\.pad\\.md$"
     }
   },
   "allOf": [

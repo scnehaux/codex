@@ -601,6 +601,9 @@ def test_reconciliation_004_controls_are_bound_to_the_registry():
 
 EVIDENCE_005 = "governance/github/evidence/registry-reconciliation-005.json"
 RELEASE_TAG_OBJECT = "7ec7b6ee101d466427a95efa74b77e1b84e83177"
+# Slice 14.4 narrowed the STD status enum to the four GDC-004 phases, which is the
+# gap Reconciliation 005 recorded for CTRL-GDC-007-008.
+RESOLVED_AFTER_005 = {"CTRL-GDC-007-008"}
 CORRECTED_005 = {
     "CTRL-GDC-007-008",
     "CTRL-GDC-008-002",
@@ -732,7 +735,14 @@ def test_reconciliation_005_controls_are_bound_to_the_registry():
         record = registry[control_id]
         assert record.release_class == "consumer-artifact"
         assert entry["before"]["evidence_status"] == "verified"
-        assert record.evidence_status == entry["after"]["evidence_status"] == "pending"
+        assert entry["after"]["evidence_status"] == "pending"
+        if control_id in RESOLVED_AFTER_005:
+            # A later slice removed the gap named in the basis; the record is
+            # verified again against new evidence, not the evidence 005 refused.
+            assert record.evidence_status == "verified"
+            assert record.test_evidence
+            continue
+        assert record.evidence_status == "pending"
         assert record.enforcement_mode == entry["after"]["enforcement_mode"]
         assert record.test_evidence == ()
         assert entry["basis"]

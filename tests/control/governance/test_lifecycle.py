@@ -20,7 +20,10 @@ from engine.control.governance.lifecycle import (
     [
         ("GDC", "draft", PRE_BASELINE, FULL),
         ("EAD", "draft", PRE_BASELINE, RELAXED),
-        ("STD", "draft", PRE_BASELINE, RELAXED),
+        ("STD", "assessed", PRE_BASELINE, FULL),
+        ("STD", "trial", PRE_BASELINE, FULL),
+        ("STD", "adopted", BASELINE_BEARING, FULL),
+        ("STD", "hold", RETIRED, FULL),
         ("PAD", "chartered", PRE_BASELINE, FULL),
         ("PAD", "draft", PRE_BASELINE, RELAXED),
         ("SAD", "draft", PRE_BASELINE, RELAXED),
@@ -68,7 +71,7 @@ def test_baseline_bearing_is_semantic_not_literal(doc_type, status, expected):
     assert is_baseline_bearing(doc_type, status) is expected
 
 
-@pytest.mark.parametrize("doc_type", ["EAD", "STD", "PAD", "SAD", "TDD"])
+@pytest.mark.parametrize("doc_type", ["EAD", "PAD", "SAD", "TDD"])
 def test_ordinary_architecture_draft_has_wip_age_policy(doc_type):
     policy = lifecycle_age_policy(doc_type, "draft")
     assert policy is not None

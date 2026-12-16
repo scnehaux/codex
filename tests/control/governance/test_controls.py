@@ -57,6 +57,23 @@ def test_extract_normative_statements_ignores_tables_code_and_should(tmp_path):
     assert statements[0].modality == "MUST"
 
 
+def test_extract_normative_statements_keeps_code_span_content(tmp_path):
+    path = tmp_path / "GDC-999-test.md"
+    path.write_text(
+        "# Test\n"
+        "## `lint_disable` _Scope_\n"
+        "The name MUST match `^TDD-\\d{3}[A-Z]*-[a-z_]+~$` and **`expiry_date`**.\n"
+        "A [linked `doc_meta`](./x.md) MUST be _read_.\n",
+        encoding="utf-8",
+    )
+    first, second = extract_normative_statements(path)
+    assert first.source_clause == "Test > lint_disable Scope"
+    assert first.statement == (
+        "The name MUST match ^TDD-\\d{3}[A-Z]*-[a-z_]+~$ and expiry_date."
+    )
+    assert second.statement == "A linked doc_meta MUST be read."
+
+
 def test_load_registry_rejects_non_mapping(tmp_path):
     path = tmp_path / "registry.yaml"
     path.write_text("- bad\n", encoding="utf-8")

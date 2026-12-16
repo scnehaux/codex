@@ -285,23 +285,28 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/governance/mutation.py`
 
-| Function                              | Description               |
-| :------------------------------------ | :------------------------ |
-| **MutationReport.ok**                 | _(No docstring provided)_ |
-| **\_default_git_runner**              | _(No docstring provided)_ |
-| **\_normalize**                       | _(No docstring provided)_ |
-| **is_governed_document_path**         | _(No docstring provided)_ |
-| **\_looks_versioned**                 | _(No docstring provided)_ |
-| **parse_versioned_document**          | _(No docstring provided)_ |
-| **validate_document_mutation**        | _(No docstring provided)_ |
-| **\_candidate_paths**                 | _(No docstring provided)_ |
-| **\_read_current**                    | _(No docstring provided)_ |
-| **\_scan_current_documents**          | _(No docstring provided)_ |
-| **\_diff_entries**                    | _(No docstring provided)_ |
-| **\_show_head**                       | _(No docstring provided)_ |
-| **\_audit_post_genesis_mutations**    | _(No docstring provided)_ |
-| **audit_version_mutation_integrity**  | _(No docstring provided)_ |
-| **assert_version_mutation_integrity** | _(No docstring provided)_ |
+| Function                              | Description                                                            |
+| :------------------------------------ | :--------------------------------------------------------------------- |
+| **VersionedDocument.is_adr**          | _(No docstring provided)_                                              |
+| **is_adr_id**                         | _(No docstring provided)_                                              |
+| **adr_core_sections**                 | _(No docstring provided)_                                              |
+| **adr_editorial_ids**                 | ADR ids declared as typo-only edits by `ADR-Editorial: <id>` trailers. |
+| **MutationReport.ok**                 | _(No docstring provided)_                                              |
+| **\_default_git_runner**              | _(No docstring provided)_                                              |
+| **\_normalize**                       | _(No docstring provided)_                                              |
+| **is_governed_document_path**         | _(No docstring provided)_                                              |
+| **\_looks_versioned**                 | _(No docstring provided)_                                              |
+| **parse_versioned_document**          | _(No docstring provided)_                                              |
+| **\_adr_mutation_findings**           | _(No docstring provided)_                                              |
+| **validate_document_mutation**        | _(No docstring provided)_                                              |
+| **\_candidate_paths**                 | _(No docstring provided)_                                              |
+| **\_read_current**                    | _(No docstring provided)_                                              |
+| **\_scan_current_documents**          | _(No docstring provided)_                                              |
+| **\_diff_entries**                    | _(No docstring provided)_                                              |
+| **\_show_head**                       | _(No docstring provided)_                                              |
+| **\_audit_post_genesis_mutations**    | _(No docstring provided)_                                              |
+| **audit_version_mutation_integrity**  | _(No docstring provided)_                                              |
+| **assert_version_mutation_integrity** | _(No docstring provided)_                                              |
 
 ### `engine/control/governance/readiness.py`
 
@@ -557,9 +562,9 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/validators/domains/pad_validator.py`
 
-| Function                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| :-------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **PADValidator.validate_type_specific** | Execute rules specific to Platform Architecture Documents (PAD).<br><br>Enforces bidirectional traceability and capability realization:<br>- Downward traceability: Validates the `fulfilled_by` field. If populated, it must reference valid SAD IDs.<br>&nbsp;&nbsp;Additionally checks that those SADs declare this PAD as their `parent_pad` (bidirectional link).<br>- Upward traceability: Validates the `realizes_capability` field. It is strictly mandatory and must point<br>&nbsp;&nbsp;to a valid EAD ID in the registry, ensuring the platform architecture maps back to business capabilities.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;None<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;None<br></pre> |
+| Function                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PADValidator.validate_type_specific** | Execute rules specific to Platform Architecture Documents (PAD).<br><br>Enforces bidirectional traceability and capability realization:<br>- Downward traceability: each SAD in `fulfilled_by` must exist and declare this PAD as its<br>&nbsp;&nbsp;`parent_pad` (bidirectional link). The cardinality (at least one SAD) is owned by the<br>&nbsp;&nbsp;`pad-fulfilled-by` relationship in `governance/framework/contracts/relationships.yaml`.<br>- Upward traceability: Validates the `realizes_capability` field. It is strictly mandatory and must point<br>&nbsp;&nbsp;to a valid EAD ID in the registry, ensuring the platform architecture maps back to business capabilities.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;None<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;None<br></pre> |
 
 ### `engine/control/validators/domains/sad_validator.py`
 
@@ -807,9 +812,7 @@ graph LR
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#e6e6fa', 'primaryTextColor': '#333', 'primaryBorderColor': '#7a67ee', 'lineColor': '#888', 'edgeLabelBackground': '#f4f4f4'}}}%%
 graph LR
     StartPAD((Start PAD Validation)) --> CheckFulfilled["Check 'fulfilled_by' metadata"]
-    CheckFulfilled --> IsFulfilledEmpty{"Is list empty?"}
-    IsFulfilledEmpty -->|Yes| WarnFulfilled["Warn: Consider linking SAD"]
-    IsFulfilledEmpty -->|No| LoopFulfilled{"For each SAD ID"}
+    CheckFulfilled --> LoopFulfilled{"For each SAD ID"}
     LoopFulfilled --> CheckSADExist{"SAD exists?"}
     CheckSADExist -->|No| ErrSADMissing["Error: SAD does not exist"]
     CheckSADExist -->|Yes| CheckSADBidirectional{"SAD points to this PAD?"}

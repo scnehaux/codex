@@ -9,8 +9,9 @@ class PADValidator(BaseValidator):
         Execute rules specific to Platform Architecture Documents (PAD).
 
         Enforces bidirectional traceability and capability realization:
-        - Downward traceability: Validates the `fulfilled_by` field. If populated, it must reference valid SAD IDs.
-          Additionally checks that those SADs declare this PAD as their `parent_pad` (bidirectional link).
+        - Downward traceability: each SAD in `fulfilled_by` must exist and declare this PAD as its
+          `parent_pad` (bidirectional link). The cardinality (at least one SAD) is owned by the
+          `pad-fulfilled-by` relationship in `governance/framework/contracts/relationships.yaml`.
         - Upward traceability: Validates the `realizes_capability` field. It is strictly mandatory and must point
           to a valid EAD ID in the registry, ensuring the platform architecture maps back to business capabilities.
 
@@ -25,45 +26,41 @@ class PADValidator(BaseValidator):
         if not self.doc_meta:
             return
 
-        # fulfilled_by is expected to list SADs, but can be empty/missing if SADs are not yet built
+        # An empty or missing fulfilled_by is reported by the relationship contract
+        # (pad-fulfilled-by, min_targets 1), not here.
         fulfilled_by = self.doc_meta.get("fulfilled_by")
-        if fulfilled_by is not None:
-            # @flow-domain: CheckFulfilled --> IsFulfilledEmpty{"Is list empty?"}
-            if not isinstance(fulfilled_by, list) or len(fulfilled_by) == 0:
-                # @flow-domain: IsFulfilledEmpty -->|Yes| WarnFulfilled["Warn: Consider linking SAD"]
-                # Warning if fulfilled_by is empty, not a hard block
+        sad_ids = (
+            fulfilled_by
+            if isinstance(fulfilled_by, list)
+            else ([fulfilled_by] if fulfilled_by else [])
+        )
+        self_id = self.doc_meta.get("id")
+        # @flow-domain: CheckFulfilled --> LoopFulfilled{"For each SAD ID"}
+        for sad_id in sad_ids:
+            # @flow-domain: LoopFulfilled --> CheckSADExist{"SAD exists?"}
+            if sad_id not in self.all_doc_ids:
+                # @flow-domain: CheckSADExist -->|No| ErrSADMissing["Error: SAD does not exist"]
                 self.add_error(
-                    "cross_reference_missing",
-                    "PAD 'fulfilled_by' is empty. Consider linking a SAD once implementation begins.",
+                    "traceability_violation",
+                    f"PAD 'fulfilled_by' in metadata references SAD '{sad_id}' which does not exist in the repository.",
                 )
-            else:
-                # @flow-domain: IsFulfilledEmpty -->|No| LoopFulfilled{"For each SAD ID"}
-                self_id = self.doc_meta.get("id")
-                for sad_id in fulfilled_by:
-                    # @flow-domain: LoopFulfilled --> CheckSADExist{"SAD exists?"}
-                    if sad_id not in self.all_doc_ids:
-                        # @flow-domain: CheckSADExist -->|No| ErrSADMissing["Error: SAD does not exist"]
-                        self.add_error(
-                            "traceability_violation",
-                            f"PAD 'fulfilled_by' in metadata references SAD '{sad_id}' which does not exist in the repository.",
-                        )
-                    else:
-                        # @flow-domain: CheckSADExist -->|Yes| CheckSADBidirectional{"SAD points to this PAD?"}
-                        # Bidirectional check: ensure SAD points back to this PAD
-                        sad_meta = self.all_doc_metadata.get(sad_id)
-                        if sad_meta:
-                            parent_pad = sad_meta.get("parent_pad")
-                            parent_list = (
-                                parent_pad
-                                if isinstance(parent_pad, list)
-                                else ([parent_pad] if parent_pad else [])
-                            )
-                            if self_id not in parent_list:
-                                # @flow-domain: CheckSADBidirectional -->|No| ErrBidirBroken["Error: Bidirectional traceability broken"]
-                                self.add_error(
-                                    "traceability_violation",
-                                    f"PAD '{self_id}' lists SAD '{sad_id}' in 'fulfilled_by', but SAD '{sad_id}' does not reference this PAD as its 'parent_pad'. Bidirectional traceability is broken.",
-                                )
+                continue
+            # @flow-domain: CheckSADExist -->|Yes| CheckSADBidirectional{"SAD points to this PAD?"}
+            sad_meta = self.all_doc_metadata.get(sad_id)
+            if not sad_meta:
+                continue
+            parent_pad = sad_meta.get("parent_pad")
+            parent_list = (
+                parent_pad
+                if isinstance(parent_pad, list)
+                else ([parent_pad] if parent_pad else [])
+            )
+            if self_id not in parent_list:
+                # @flow-domain: CheckSADBidirectional -->|No| ErrBidirBroken["Error: Bidirectional traceability broken"]
+                self.add_error(
+                    "traceability_violation",
+                    f"PAD '{self_id}' lists SAD '{sad_id}' in 'fulfilled_by', but SAD '{sad_id}' does not reference this PAD as its 'parent_pad'. Bidirectional traceability is broken.",
+                )
 
         # @flow-domain: CheckFulfilled --> CheckRealizes["Check 'realizes_capability' metadata"]
         realizes_capability = self.doc_meta.get("realizes_capability")

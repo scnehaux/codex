@@ -1,3 +1,4 @@
+import pytest
 from engine.control.auditors.graph_auditor import (
     build_upward_graph,
     audit_hierarchy_tiers,
@@ -45,8 +46,12 @@ def test_audit_orphans():
     sev = {"orphan_document": "ERROR"}
     findings = audit_orphans(meta, sev)
 
-    assert len(findings) == 5
+    assert len(findings) == 6
     assert any("parent_sad" in msg for _, msg, _ in findings)
+    assert any(
+        "PAD-002" in msg and "fulfilled_by" in msg and "1..*" in msg
+        for _, msg, _ in findings
+    )
     assert any("parent_pad" in msg for _, msg, _ in findings)
     assert any("SAD-002" in msg and "governed_by" in msg for _, msg, _ in findings)
     assert any("PAD-002" in msg and "governed_by" in msg for _, msg, _ in findings)
@@ -129,7 +134,41 @@ def test_audit_hierarchy_enforces_parent_authority_from_registry():
     }
     sev = {"structural_integrity_violation": "CRITICAL"}
     findings = audit_hierarchy_tiers(meta, sev)
-    assert any("requires an approved parent PAD" in msg for _, msg, _ in findings)
+    assert any(
+        "A SAD with status 'approved' or 'draft' requires a parent PAD with "
+        "status 'approved'" in msg
+        for _, msg, _ in findings
+    )
+
+
+@pytest.mark.parametrize(
+    ("tdd_status", "sad_status", "refused"),
+    [
+        ("draft", "draft", True),
+        ("approved", "chartered", True),
+        ("approved", "approved", False),
+        ("deprecated", "draft", False),
+    ],
+)
+def test_audit_hierarchy_requires_an_approved_parent_sad_for_an_active_tdd(
+    tdd_status, sad_status, refused
+):
+    meta = {
+        "TDD-core-api-001": {
+            "status": tdd_status,
+            "parent_sad": ["SAD-001"],
+            "_filepath": "designs/TDD-core-api-001.md",
+        },
+        "SAD-001": {"status": sad_status},
+    }
+    findings = audit_hierarchy_tiers(
+        meta, {"structural_integrity_violation": "CRITICAL"}
+    )
+    expected = (
+        "A TDD with status 'approved' or 'draft' requires a parent SAD with "
+        "status 'approved'"
+    )
+    assert any(expected in msg for _, msg, _ in findings) is refused
 
 
 def test_build_upward_graph_handles_non_dict_registry_metadata():

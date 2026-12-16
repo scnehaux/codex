@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-011
   title: Technical Design Document (TDD) Guideline
   owner: Architecture Authority
-  version: 1.0.0
+  version: 2.0.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 180
   created_date: 2026-01-01
-  last_reviewed: 2026-11-12
+  last_reviewed: 2026-12-16
 ---
 
 # Technical Design Document (TDD) Guideline
@@ -63,15 +63,15 @@ In addition to the global structural enforcement defined in **[GDC-001](GDC-001-
 | Linter Component          | File                                                 | Enforcement Logic                                                                                                                                                                                                                                                                                                                               |
 | :------------------------ | :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **JSON Schema**           | `schemas/tdd.schema.json`                            | Requires `doc_meta` with `id`, `title`, `status`, `created_date`, `owner`, `version`, `classification`, `review_cycle_days`, `last_reviewed` and `parent_sad` (one SAD id or a list); limits `status` to `draft`, `approved` and `deprecated`; requires the ten sections of §2.3.5 and the filename pattern of §2.3.1. It has no content rules. |
-| **Python Engine**         | `engine/control/validators/domains/tdd_validator.py` | Reports `traceability_violation` (ERROR) when `parent_sad` is missing or empty, or names a document that does not exist. It does not check the parent SAD's status or the content of any section.                                                                                                                                               |
+| **Python Engine**         | `engine/control/validators/domains/tdd_validator.py` | Reports `traceability_violation` (ERROR) when `parent_sad` is missing or empty, or names a document that does not exist. It does not check the content of any section; the parent SAD's status is checked by the relationship contract.                                                                                                         |
 | **Placement**             | `engine/control/validators/global_rules.py`          | The path has to contain a `designs/` directory (`compliance_macro_directory`, ERROR) and the filename has to start with the document `id` (`compliance_filename_match`, ERROR).                                                                                                                                                                 |
 | **Technology Radar**      | `engine/control/validators/metadata_rules.py`        | Each `technologies` entry (`name` and `base`) has to be in the Tech Radar: a `hold` entry reports `technology_hold_violation` (CRITICAL); an unknown entry reports `unapproved_technology` (ERROR).                                                                                                                                             |
-| **Relationship Contract** | `governance/framework/contracts/relationships.yaml`  | `tdd-parent-sad`: at least one target, each a SAD. A missing `parent_sad` reports `orphan_document` (ERROR); a target of another type, a duplicate or a self-reference reports `structural_integrity_violation` (CRITICAL). The parent SAD's status is not checked.                                                                             |
+| **Relationship Contract** | `governance/framework/contracts/relationships.yaml`  | `tdd-parent-sad`: at least one target, each a SAD; a `draft` or `approved` TDD needs every parent SAD `approved`. A missing `parent_sad` reports `orphan_document` (ERROR); a target of another type, a duplicate, a self-reference or a parent SAD that is not `approved` reports `structural_integrity_violation` (CRITICAL).                 |
 
 **Engine Execution Mechanics**:
 
 1. **Hold Technology Enforcement**: a technology in the TDD's `technologies` metadata that the Tech Radar marks `hold` reports `technology_hold_violation` (CRITICAL, blocking). The linter reads only the `technologies` metadata, not technologies named in the text ([GDC-004 §3.1](GDC-004-tech-lifecycle.md)).
-2. **Traceability**: `parent_sad` names at least one SAD, and each named SAD has to exist in the repository. Unlike the parent PAD of a SAD, the parent SAD's status is not checked.
+2. **Traceability**: `parent_sad` names at least one SAD, and each named SAD has to exist in the repository. A `draft` or `approved` TDD needs every parent SAD to be `approved`, in the same way as a SAD needs an `approved` parent PAD ([GDC-009](GDC-009-sad-guideline.md)); a `deprecated` TDD is not checked.
 3. **Remote Execution (Security Constraint)**: Downstream project repositories must not maintain local copies of the linter. Local CI/CD pipelines must invoke the central linter remotely. See **[GDC-001: Architecture Fitness Functions](GDC-001-fitness-functions.md)** for detailed setup instructions.
 4. **Draft TDDs**: a `draft` TDD gets relaxed validation, which skips the schema, the placement and Tech Radar checks and the TDD validator. It fails with `lifecycle_age_violation` (ERROR) 30 days after `created_date`. The relationship contract audits (`orphan_document`, `structural_integrity_violation`) still apply.
 
@@ -114,19 +114,19 @@ doc_meta:
       type: database
 ```
 
-| Metadata Field      | Type           | Description / Purpose                                                                                       |
-| ------------------- | -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `id`                | String         | Unique identifier; the filename starts with it (e.g., `TDD-notif-runtime-001`).                             |
-| `title`             | String         | Descriptive title of the document.                                                                          |
-| `owner`             | String         | Lead Owner (e.g., Software Engineer).                                                                       |
-| `version`           | String         | Must comply with Semantic Versioning (e.g., 1.0.0).                                                         |
-| `status`            | Enum           | The current lifecycle state (must match Allowed Statuses below).                                            |
-| `classification`    | Enum           | The data sensitivity (must match Allowed Classifications below).                                            |
-| `parent_sad`        | String or List | The parent SAD id or ids this design implements (the SAD `id` values). At least one; each SAD has to exist. |
-| `review_cycle_days` | Integer        | The frequency in days for required review.                                                                  |
-| `last_reviewed`     | Date           | The date of the last formal review (YYYY-MM-DD).                                                            |
-| `created_date`      | Date           | Creation date (YYYY-MM-DD). Starts the 30-day limit for a `draft` TDD.                                      |
-| `technologies`      | List           | Optional. Technologies the design uses, checked against the Tech Radar (§2.2).                              |
+| Metadata Field      | Type           | Description / Purpose                                                                                                                                           |
+| ------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | String         | Unique identifier; the filename starts with it (e.g., `TDD-notif-runtime-001`).                                                                                 |
+| `title`             | String         | Descriptive title of the document.                                                                                                                              |
+| `owner`             | String         | Lead Owner (e.g., Software Engineer).                                                                                                                           |
+| `version`           | String         | Must comply with Semantic Versioning (e.g., 1.0.0).                                                                                                             |
+| `status`            | Enum           | The current lifecycle state (must match Allowed Statuses below).                                                                                                |
+| `classification`    | Enum           | The data sensitivity (must match Allowed Classifications below).                                                                                                |
+| `parent_sad`        | String or List | The parent SAD id or ids this design implements (the SAD `id` values). At least one; each SAD has to exist and, for a `draft` or `approved` TDD, be `approved`. |
+| `review_cycle_days` | Integer        | The frequency in days for required review.                                                                                                                      |
+| `last_reviewed`     | Date           | The date of the last formal review (YYYY-MM-DD).                                                                                                                |
+| `created_date`      | Date           | Creation date (YYYY-MM-DD). Starts the 30-day limit for a `draft` TDD.                                                                                          |
+| `technologies`      | List           | Optional. Technologies the design uses, checked against the Tech Radar (§2.2).                                                                                  |
 
 ##### Allowed Lifecycle Statuses
 

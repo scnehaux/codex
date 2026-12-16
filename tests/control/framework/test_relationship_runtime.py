@@ -9,7 +9,7 @@ from engine.control.framework.contracts import (
     load_framework_contract_set,
 )
 from engine.control.framework.relationships import (
-    APPROVED_PARENT_FOR_ACTIVE_SAD,
+    APPROVED_PARENT_FOR_ACTIVE_SOURCE,
     compile_relationship_runtime,
 )
 from engine.control.framework.executable import executable_framework
@@ -17,7 +17,7 @@ from tests.support.repository import REPOSITORY_ROOT
 
 
 ROOT = REPOSITORY_ROOT
-EXPECTED_DIGEST = "7c3f07111160473cbb07f756c656e34846752d09b1ec07161c9dff8b92fe059f"
+EXPECTED_DIGEST = "57ed5aff334557e7908f1374f04f084ade8591d9591c0e43e91dff5d934edc91"
 
 
 def _plain(value):
@@ -61,6 +61,7 @@ def _relation(data, name):
 
 def test_current_relationship_runtime_preserves_pre_cutover_semantics():
     runtime = executable_framework().relationships
+    assert runtime.ontology_version == "2.0.0"
     assert len(runtime.relationships) == 10
     assert runtime.ontology_sha256 == EXPECTED_DIGEST
     assert runtime.all_fields == frozenset(
@@ -75,9 +76,18 @@ def test_current_relationship_runtime_preserves_pre_cutover_semantics():
     sad_parent = next(
         spec for spec in runtime.relationships if spec.name == "sad-parent-pad"
     )
-    assert sad_parent.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SAD
+    assert sad_parent.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SOURCE
     assert sad_parent.cardinality == "1..1"
     assert sad_parent.inverse_relation == "fulfilled_by"
+
+    # Ontology 2.0.0 (Slice 14.4): an active TDD needs an approved parent SAD, and a
+    # PAD lists at least one SAD.
+    by_name = {spec.name: spec for spec in runtime.relationships}
+    tdd_parent = by_name["tdd-parent-sad"]
+    assert tdd_parent.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SOURCE
+    assert tdd_parent.source_statuses_requiring_authority == {"draft", "approved"}
+    assert tdd_parent.allowed_target_statuses == {"approved"}
+    assert by_name["pad-fulfilled-by"].cardinality == "1..*"
 
 
 def test_python_governance_facade_no_longer_authors_relationship_specs():

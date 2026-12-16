@@ -388,7 +388,9 @@ Slice 14.1 Waiver Date Integrity (DONE, #65): the waiver audit and the ADR valid
 
 Slice 14.2 GDC Version Classification (DONE, #66): GDC-005 classes each GDC version bump by conformance, aligned with Semantic Versioning 2.0.0. Major when something that conformed can fail or an obligation is removed or lowered, Minor when new or reinterpreted content is met by everything that conformed, Patch when meaning is unchanged. GDC-005 is `1.1.0` (owner ARB record Authority #197).
 
-Slice 14.3 Release Tag Immutability and Registry Evidence Correction (candidate, unmerged): GDC-003 `1.1.0` forbids deleting or moving a `governance-v*` release tag; the SCM policy, a tag ruleset projection and the live observer cover production ruleset `29195837`, and an owner-run refusal test with controls verifies `CTRL-GDC-003-020`. Eight consumer-artifact records that claimed more than their rules check return to `pending`. GDC-003 needs the owner's exact-head ARB record before its permit.
+Slice 14.3 Release Tag Immutability and Registry Evidence Correction (DONE, #67): GDC-003 `1.1.0` forbids deleting or moving a `governance-v*` release tag; the SCM policy, a tag ruleset projection and the live observer cover production ruleset `29195837`, and an owner-run refusal test with controls verifies `CTRL-GDC-003-020`. Eight consumer-artifact records that claimed more than their rules check returned to `pending` (owner ARB record Authority #202).
+
+Slice 14.4 Slice 13.5 Review Design Decisions (candidate, unmerged): GDC-000, GDC-001, GDC-003, GDC-007, GDC-008, GDC-010 and GDC-011 move to `2.0.0`. An STD declares one of four phases and `hold` is a WARNING; PAD filenames are lowercase and a PAD lists at least one SAD; an active TDD needs approved parent SADs; accepted and rejected ADRs are immutable except for a declared typo fix; the statement extractor keeps inline code. Relationship ontology `2.0.0` and framework `0.3.0` carry a breaking migration rule. Each GDC needs the owner's exact-head ARB record before its permit; the Governance `2.0.0` release follows the merge.
 
 No legacy bulk migration
 
@@ -439,7 +441,9 @@ Phase 10 Stabilization + scoped reference-provider acceptance  DONE
 → Phase 14 Architecture Re-Admission                          NEXT
 -> Slice 14.1 Waiver Date Integrity                           DONE (#65)
 -> Slice 14.2 GDC Version Classification                      DONE (#66)
--> Slice 14.3 Release Tag Immutability and Registry Evidence  CANDIDATE
+-> Slice 14.3 Release Tag Immutability and Registry Evidence  DONE (#67)
+-> Slice 14.4 Slice 13.5 Review Design Decisions             CANDIDATE
+-> Governance 2.0.0 Release                                   NEXT
 ```
 
 This critical path is the authoritative sequencing until new observed evidence changes it
