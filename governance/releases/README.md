@@ -8,9 +8,11 @@ declared no release or GDC approval.
 | Version | Tag                 | Source commit                              | Manifest SHA-256                                                   | Authority manifest revision                       |
 | ------- | ------------------- | ------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------- |
 | 1.0.0   | `governance-v1.0.0` | `bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3` | `455df6ebf3fee967b097f027cf041c5b85fdc5310997885cb91da7c6ce983c70` | `07442d234173efc7abdb64a459bd66e4683847d4` (#189) |
+| 2.0.0   | `governance-v2.0.0` | `1a9bd4297bd8cefd526880f99e30f2ebd51418a7` | `1702cbef78494b2c86d62477c17db52137f7c4d92fef68845ffdcaf0ec4f4519` | `40eb2b7dcf8e5cd47a402745a6f145c54feda4b8` (#217) |
 
-Governance 1.0.0 was declared by release-candidate run `48552468726` and the tag; its release
-notes, with the accepted residual risks, are retained next to the manifest in Authority.
+Governance 1.0.0 was declared by release-candidate run `48552468726` and the tag, and
+Governance 2.0.0 by run `49751183818` and the tag. Each release's notes, with the accepted
+residual risks, are retained next to its manifest in Authority.
 
 The canonical JSON manifest lives in the independent `scnehaux/codex-authority`
 repository at `governance/releases/governance-MAJOR.MINOR.PATCH.json`. A Codex
@@ -96,7 +98,10 @@ Candidate CI grants only `contents: read`, `checks: read`, and `pull-requests: r
 matching the [check readback](https://docs.github.com/en/rest/checks/runs#get-a-check-run)
 and [PR readback](https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request) endpoints.
 For final release verification, append `--tag governance-v1.0.0`; a different
-tag name or commit fails. Canonical full qualification on the source remains a
+tag name or commit fails. The verifier rebuilds the manifest from `HEAD`, so run it,
+like `build`, from a clean checkout of the exact release source: run from a later
+`main`, it looks for a publication record for that commit and fails with
+`missing Git blob`. Canonical full qualification on the source remains a
 separate mandatory gate.
 
 ## Declaring a release candidate in CI
