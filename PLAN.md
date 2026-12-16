@@ -99,9 +99,11 @@ make verify-generated
 make check-waivers
 make genesis-check
 make mutation-check
-SCNEHAUX_MUTATION_BASE_REF=35ba5f427b8fcda41e8bb3a989cdf21cdf8e31cc make mutation-ci-check
+SCNEHAUX_MUTATION_BASE_REF=main make mutation-ci-check
 make governance-qualify
 ```
+
+`SCNEHAUX_MUTATION_BASE_REF` is the pull request's base, as in the `Governance Qualification` workflow. The earlier fixed base `35ba5f4` predates the removal of the `00-governance/` tree and now reports those removals as raw deletions.
 
 `make governance-qualify` is necessary but not sufficient for merge readiness because committed-delta validation and effective external SCM enforcement are separate controls. `make github-policy-check` remains the GitHub reference-provider projection gate alongside the implemented provider-neutral SCM contract.
 
