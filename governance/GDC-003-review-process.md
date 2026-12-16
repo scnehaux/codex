@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-003
   title: Architecture Review Process
   owner: Architecture Authority
-  version: 1.1.0
+  version: 2.0.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 90
   created_date: 2026-01-01
-  last_reviewed: 2026-12-15
+  last_reviewed: 2026-12-16
 ---
 
 # Architecture Review Process
@@ -199,7 +199,8 @@ A lifecycle value MUST NOT grant a validation bypass by itself. The validation p
 Current validation policy:
 
 - GDC `draft` uses full validation
-- EAD, STD, PAD, SAD, and TDD `draft` use relaxed validation while they remain eligible pre-baseline work
+- EAD, PAD, SAD, and TDD `draft` use relaxed validation while they remain eligible pre-baseline work
+- STD has no `draft` state; its four phases `assessed`, `trial`, `adopted` and `hold` ([GDC-007 §2.3.4](./GDC-007-std-guideline.md#234-metadata-schema-properties)) use full validation
 - PAD and SAD `chartered` remain full-validation states until a separate metamodel policy explicitly changes that contract
 - ADR `proposed` remains full validation
 - `approved`, ADR `accepted`, ADR `rejected`, `deprecated`, and ADR `superseded` remain full validation
@@ -209,7 +210,7 @@ Lifecycle age is declared per artifact lifecycle state, not globally by status s
 
 Current lifecycle-age policy:
 
-- EAD, STD, PAD, SAD, and TDD `draft` are ordinary architecture work-in-progress and have a 30-day age limit from `created_date`
+- EAD, PAD, SAD, and TDD `draft` are ordinary architecture work-in-progress and have a 30-day age limit from `created_date`
 - GDC `draft` has no generic 30-day TTL because governance-baseline construction is not ordinary architecture work-in-progress
 - ADR `proposed` has no generic TTL in the current control-plane baseline
 - `deprecated` and ADR `superseded` preserve auditable baseline history and have no generic deletion TTL

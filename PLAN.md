@@ -99,9 +99,11 @@ make verify-generated
 make check-waivers
 make genesis-check
 make mutation-check
-SCNEHAUX_MUTATION_BASE_REF=35ba5f427b8fcda41e8bb3a989cdf21cdf8e31cc make mutation-ci-check
+SCNEHAUX_MUTATION_BASE_REF=main make mutation-ci-check
 make governance-qualify
 ```
+
+`SCNEHAUX_MUTATION_BASE_REF` is the pull request's base, as in the `Governance Qualification` workflow. The earlier fixed base `35ba5f4` predates the removal of the `00-governance/` tree and now reports those removals as raw deletions.
 
 `make governance-qualify` is necessary but not sufficient for merge readiness because committed-delta validation and effective external SCM enforcement are separate controls. `make github-policy-check` remains the GitHub reference-provider projection gate alongside the implemented provider-neutral SCM contract.
 
@@ -1360,7 +1362,7 @@ The next GDC change, release-tag immutability in GDC-003, is classified under th
 
 Invariant: a governance release tag stays bound to its released commit, and no registry record claims more evidence than its rule provides.
 
-Status: CANDIDATE (unmerged). Two Phase 14 backlog items close in one pull request:
+Status: DONE (#67, merged at `202687b`; ARB record Authority #202, attestation #203, activation #204, disarm #205; Authority #201). Two Phase 14 backlog items closed in one pull request:
 
 - **Release tags.** The owner created GitHub tag ruleset `29195837` for the Governance 1.0.0 release, but no normative clause, policy, projection or observer covered it, so removing or weakening it would go unnoticed. The candidate:
   - adds the GDC-003 §3.1 clause "Immutable Release Tags" (`MUST NOT` delete or move a `governance-vMAJOR.MINOR.PATCH` tag) as `1.1.0`; under the Slice 14.2 table this is Minor, because production already meets the new obligation; this is a GDC change, so the owner's exact-head ARB record (REC-13-003) must be merged in Authority before its permit
@@ -1371,11 +1373,34 @@ Status: CANDIDATE (unmerged). Two Phase 14 backlog items close in one pull reque
 
 A separate Authority change makes the provider acceptance planner refuse a production snapshot whose `Governance Qualification` check has lost its GitHub Actions binding (Authority #201).
 
+The setup-from-zero guide for both repositories, with the owner operation scripts versioned in Authority `ops/`, merged as Authority #206.
+
+### Slice 14.4 — Slice 13.5 Review Design Decisions
+
+Invariant: every rule a GDC states about a consumer artifact is the rule the engine runs, and every registry statement is the text its GDC renders.
+
+Status: CANDIDATE (unmerged). The eight remaining Slice 13.5 review items close in one pull request. Seven GDCs change; each change can fail something that conformed or lowers an obligation, so each is Major (GDC-005 §2.3.4) and needs the owner's exact-head ARB record (REC-13-003) before its permit:
+
+| GDC     | Version | Change                                                                                                                                                   |
+| ------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GDC-000 | `2.0.0` | relationship table: an active TDD needs an approved parent SAD; a PAD lists at least one SAD                                                             |
+| GDC-001 | `2.0.0` | §2.3.2 cites the exception ADR rule instead of `EAD-EXAMPLE-001`; ADRs are not versioned and their core sections are immutable once accepted or rejected |
+| GDC-003 | `2.0.0` | STD has no `draft`; its four phases use full validation                                                                                                  |
+| GDC-007 | `2.0.0` | an STD in `hold` is a WARNING (lowered from ERROR); the status enum is exactly `assessed`, `trial`, `adopted`, `hold`, with a lifecycle class each       |
+| GDC-008 | `2.0.0` | PAD filenames are lowercase; an empty `fulfilled_by` is refused by the relationship contract (1..*), not by the PAD validator                            |
+| GDC-010 | `2.0.0` | the immutability of accepted and rejected ADRs is enforced; a typo fix in a core section needs an `ADR-Editorial: <ADR id>` commit trailer               |
+| GDC-011 | `2.0.0` | a `draft` or `approved` TDD needs every parent SAD `approved` (`structural_integrity_violation`, CRITICAL)                                               |
+
+- **Ontology and framework.** Relationship ontology `2.0.0` (`tdd-parent-sad` gains the authority requirement, now named `approved-parent-for-active-source`; `pad-fulfilled-by` becomes `1..*`), so the framework moves to `0.3.0` with a `breaking` migration rule that requires an explicit transform. Company packs must declare ontology `2.0.0` or later.
+- **ADR immutability.** `mutation.py` compares the Context, Decision Drivers, Decision and Consequences sections of an ADR whose baseline status is `accepted` or `rejected`, after whitespace normalisation; the status table and Compliance Impact stay editable. `committed_mutation.py` reads `ADR-Editorial` trailers from the candidate commits.
+- **Statement extractor.** `_strip_inline_markdown` keeps inline-code content verbatim, so `CTRL-GDC-011-003` now stores `\d{3}[A-Z]*-` (#60). Twenty statements change their rendered text and are re-keyed with unchanged clauses; `CTRL-GDC-008-004` is re-keyed for the new lowercase filename rule.
+- **Registry.** New control `CTRL-GDC-010-014` (the `ADR-Editorial` obligation). `CTRL-GDC-007-007`, `CTRL-GDC-007-008`, `CTRL-GDC-010-005`, `CTRL-GDC-010-008` and `CTRL-GDC-000-022` move to automated, verified evidence; `CTRL-GDC-007-008` closes the gap Reconciliation 005 recorded. `CTRL-GDC-010-010` (supersession by a new ADR) stays an ARB review item. All are consumer-artifact records, so the release criterion is unaffected.
+
 Phase 14 backlog after this slice:
 
-- a setup-from-zero guide for both repositories, with the owner operation scripts versioned and the guide tested by a rebuild drill in a sandbox repository
-- design decisions from the Slice 13.5 reviews that are not overstatements: an STD in `hold` is a blocking ERROR (#56); `lifecycle.yaml` has no class for the four STD phases (#56); GDC-001 §2.3.2 still cites `EAD-EXAMPLE-001` (#56); an empty `fulfilled_by` is an ERROR although `pad-fulfilled-by` allows 0 targets (#57); `pad.schema.json` accepts uppercase filenames (#58); nothing enforces ADR immutability (#59); `tdd-parent-sad` does not require an approved parent (#60)
-- the statement extractor drops `*` inside inline code, so `CTRL-GDC-011-003` stores `\d{3}[A-Z]-` instead of `\d{3}[A-Z]*-` (#60)
+- the Governance `2.0.0` release (tag, release-candidate run, manifest in Authority) after this slice merges
+- a rebuild drill of the setup guide in a sandbox repository from a second workstation (deferred by the owner: no second device)
+- one identity configuration file per repository, done at the next re-genesis (deferred by the owner)
 
 ---
 
@@ -1409,7 +1434,9 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Phase 14 Architecture Re-Admission: next; fix the waiver date-type defect before admission opens
 -> Slice 14.1 Waiver Date Integrity: DONE (#65; GDC-010 1.0.1; ARB record Authority #193)
 -> Slice 14.2 GDC Version Classification: DONE (#66; GDC-005 1.1.0; ARB record Authority #197)
--> Slice 14.3 Release Tag Immutability and Registry Evidence Correction: candidate (GDC-003 1.1.0); owner ARB record required before its permit
+-> Slice 14.3 Release Tag Immutability and Registry Evidence Correction: DONE (#67; GDC-003 1.1.0; ARB record Authority #202)
+-> Slice 14.4 Slice 13.5 Review Design Decisions: candidate (GDC-000, 001, 003, 007, 008, 010, 011 at 2.0.0); owner ARB records required before its permit
+-> Governance 2.0.0 release: after Slice 14.4 merges
 ```
 
 Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is complete and Governance 1.0.0 is released; architecture admission remains closed until its first Phase 14 act.

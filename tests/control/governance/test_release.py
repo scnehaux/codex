@@ -244,7 +244,7 @@ def test_real_recomputation_is_deterministic_and_binds_every_inventory(estate):
     assert len(first["baseline"]) == 12
     assert len(first["schemas"]) >= 9
     assert first["engine_version"] == "1.0.0"
-    assert first["framework"]["version"] == "0.2.0"
+    assert first["framework"]["version"] == "0.3.0"
     assert (
         first["reproducibility"]["toolchain"]["qualification_runtime"]["python"]
         == "3.13.15"

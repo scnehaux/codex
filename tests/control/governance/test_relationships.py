@@ -2,7 +2,7 @@ import pytest
 
 from engine.control.governance.relationships import (
     ALL_RELATION_FIELDS,
-    APPROVED_PARENT_FOR_ACTIVE_SAD,
+    APPROVED_PARENT_FOR_ACTIVE_SOURCE,
     RELATIONSHIP_REGISTRY,
     artifact_type_from_id,
     dag_relation_specs_for_source,
@@ -56,13 +56,29 @@ def test_pad_fulfilled_by_declares_inverse_but_not_dag_participation():
     assert spec is not None
     assert spec.inverse_relation == "parent_pad"
     assert spec.dag_participation is False
-    assert spec.cardinality == "0..*"
+    assert spec.cardinality == "1..*"
+
+
+def test_pad_with_empty_fulfilled_by_is_missing_a_required_target():
+    findings = relationship_contract_findings(
+        "PAD-PLT-005",
+        {
+            "status": "chartered",
+            "governed_by": ["GDC-008"],
+            "realizes_capability": ["EAD-001"],
+            "fulfilled_by": [],
+        },
+        {"GDC-008": {"status": "approved"}, "EAD-001": {"status": "approved"}},
+    )
+    assert [(f.code, f.field) for f in findings] == [
+        ("missing_required", "fulfilled_by")
+    ]
 
 
 def test_sad_parent_pad_declares_lifecycle_authority_requirement():
     spec = relationship_spec_for("SAD", "parent_pad")
     assert spec is not None
-    assert spec.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SAD
+    assert spec.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SOURCE
     assert spec.cardinality == "1..1"
     assert spec.inverse_relation == "fulfilled_by"
 
@@ -71,6 +87,26 @@ def test_tdd_parent_sad_preserves_multiple_parent_support():
     spec = relationship_spec_for("TDD", "parent_sad")
     assert spec is not None
     assert spec.cardinality == "1..*"
+    assert spec.authority_requirement == APPROVED_PARENT_FOR_ACTIVE_SOURCE
+
+
+@pytest.mark.parametrize(
+    ("tdd_status", "parents", "codes"),
+    [
+        ("draft", {"SAD-001": "approved", "SAD-002": "draft"}, ["authority_violation"]),
+        ("approved", {"SAD-001": "approved", "SAD-002": "approved"}, []),
+        ("deprecated", {"SAD-001": "chartered", "SAD-002": "draft"}, []),
+    ],
+)
+def test_active_tdd_needs_every_parent_sad_approved(tdd_status, parents, codes):
+    findings = relationship_contract_findings(
+        "TDD-core-api-001",
+        {"status": tdd_status, "parent_sad": list(parents)},
+        {sad: {"status": status} for sad, status in parents.items()},
+    )
+    assert [f.code for f in findings] == codes
+    if codes:
+        assert "parent 'SAD-002' has status 'draft'" in findings[0].message
 
 
 @pytest.mark.parametrize(
@@ -115,11 +151,12 @@ def test_pad_may_be_governed_by_adr():
             "status": "approved",
             "governed_by": ["ADR-GLB-017"],
             "realizes_capability": ["EAD-001"],
-            "fulfilled_by": [],
+            "fulfilled_by": ["SAD-PLT-001"],
         },
         {
             "ADR-GLB-017": {"status": "accepted"},
             "EAD-001": {"status": "approved"},
+            "SAD-PLT-001": {"status": "chartered"},
         },
     )
     assert findings == []

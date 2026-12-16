@@ -70,7 +70,6 @@ rules:
   evidence_status: verified
   enforcement_kind: runtime-rule
   implementation:
-  - engine/control/validators/domains/pad_validator.py
   - engine/control/validators/metadata_rules.py
   - engine/control/validators/structure_rules.py
   test_evidence:

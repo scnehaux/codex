@@ -17,9 +17,9 @@ from engine.control.framework.contracts import (
 UP = "up"
 DOWN = "down"
 TARGET_EXISTS = "target-exists"
-APPROVED_PARENT_FOR_ACTIVE_SAD = "approved-parent-for-active-sad"
+APPROVED_PARENT_FOR_ACTIVE_SOURCE = "approved-parent-for-active-source"
 DIRECTIONS = frozenset({UP, DOWN})
-AUTHORITY_REQUIREMENTS = frozenset({TARGET_EXISTS, APPROVED_PARENT_FOR_ACTIVE_SAD})
+AUTHORITY_REQUIREMENTS = frozenset({TARGET_EXISTS, APPROVED_PARENT_FOR_ACTIVE_SOURCE})
 ROOT = Path(__file__).resolve().parents[3]
 
 

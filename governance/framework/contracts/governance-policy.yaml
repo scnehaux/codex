@@ -78,7 +78,7 @@ data:
     missing_section_keyword: ERROR
     missing_validator: CRITICAL
     nfr_taxonomy_violation: ERROR
-    operational_stability_violation: ERROR
+    operational_stability_violation: WARNING
     orphan_document: ERROR
     prohibited_words: ERROR
     relaxed_validation_applied: INFO

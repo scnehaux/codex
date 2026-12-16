@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-007
   title: Enterprise Standards (STD) Guideline
   owner: Architecture Authority
-  version: 1.0.0
+  version: 2.0.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 180
   created_date: 2026-01-01
-  last_reviewed: 2026-11-11
+  last_reviewed: 2026-12-16
 ---
 
 # Enterprise Standards (STD) Guideline
@@ -52,12 +52,12 @@ In addition to the global structural enforcement defined in **[GDC-001](GDC-001-
 
 <!-- AUTO-GENERATED-SCHEMA:END -->
 
-| Linter Component  | File                                                 | Enforcement Logic                                                                                                                                                                  |
-| :---------------- | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Domain Schema** | `schemas/std.schema.json`                            | Requires the five sections of §2.3.5 and the filename pattern of §2.3.1; reports `prohibited_words` (ERROR) for `waiver`, `ADR`, `ARB` or `Approval Requirements` in `Exceptions`. |
-| **Python Engine** | `engine/control/validators/domains/std_validator.py` | **Hold check**: reports `operational_stability_violation` (ERROR) when the STD's own `status` is `hold`. Allowed statuses and classifications come from the schema.                |
+| Linter Component  | File                                                 | Enforcement Logic                                                                                                                                                                   |
+| :---------------- | :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Domain Schema** | `schemas/std.schema.json`                            | Requires the five sections of §2.3.5 and the filename pattern of §2.3.1; reports `prohibited_words` (ERROR) for `waiver`, `ADR`, `ARB` or `Approval Requirements` in `Exceptions`.  |
+| **Python Engine** | `engine/control/validators/domains/std_validator.py` | **Hold check**: reports `operational_stability_violation` (WARNING, not blocking) when the STD's own `status` is `hold`. Allowed statuses and classifications come from the schema. |
 
-**Engine Execution Mechanics**: the linter does not read which technologies an STD mandates. Technology `hold` blocks apply to the `technologies` metadata of SADs and TDDs ([GDC-004 §3.1](GDC-004-tech-lifecycle.md)). For an STD, only its own `hold` status is checked, and `ERROR` is a blocking severity.
+**Engine Execution Mechanics**: the linter does not read which technologies an STD mandates. Technology `hold` blocks apply to the `technologies` metadata of SADs and TDDs ([GDC-004 §3.1](GDC-004-tech-lifecycle.md)). For an STD, only its own `hold` status is checked. It is a `WARNING`, so a standard in retirement stays valid while existing implementations migrate ([GDC-004 §2.2](GDC-004-tech-lifecycle.md) Stage 2).
 
 ### 2.3 Semantic Definitions
 
@@ -150,12 +150,14 @@ doc_meta:
 
 ##### Allowed Lifecycle Statuses
 
-| Status     | Meaning / Lifecycle Stage                                                            |
-| ---------- | ------------------------------------------------------------------------------------ |
-| `adopted`  | Formally accepted and enforced.                                                      |
-| `trial`    | In evaluation or POC phase.                                                          |
-| `assessed` | Evaluated but not necessarily adopted.                                               |
-| `hold`     | Retirement. The STD fails validation with `operational_stability_violation` (ERROR). |
+| Status     | Meaning / Lifecycle Stage                                                                                       | Lifecycle class (`lifecycle.yaml`) |
+| ---------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `assessed` | Evaluated but not necessarily adopted.                                                                          | pre-baseline                       |
+| `trial`    | In evaluation or POC phase.                                                                                     | pre-baseline                       |
+| `adopted`  | Formally accepted and enforced. The `version` must be `1.0.0` or higher (`approved_version_not_stable`, ERROR). | baseline-bearing                   |
+| `hold`     | Retirement. The STD reports `operational_stability_violation` (WARNING, not blocking).                          | retired                            |
+
+`schemas/std.schema.json` accepts only these four statuses; any other status, such as `draft` or `approved`, fails the schema. Every status gets full validation.
 
 ##### Allowed Classifications
 
@@ -196,7 +198,7 @@ To prevent rigid compliance grids from stifling innovation, every enterprise sta
 
 All STD artifacts must declare one of the four phases defined in GDC-004 in their `status` metadata field.
 
-_Current automation_: `schemas/std.schema.json` accepts the four phases and also `draft`, `proposed`, `approved` and `deprecated`, so the linter does not reject a status that is not a phase. `governance/framework/contracts/lifecycle.yaml` gives STDs lifecycle classes only for `draft` (relaxed validation; fails with `lifecycle_age_violation` 30 days after `created_date`), `approved` and `deprecated`. A phase status gets full validation, and an STD in `hold` fails validation (§2.2). The ARB checks the phase in review.
+_Current automation_: `schemas/std.schema.json` accepts only the four phases, and `governance/framework/contracts/lifecycle.yaml` gives each phase a lifecycle class (§2.3.4). An STD has no `draft` status: a standard under evaluation is `assessed`. The ARB decides the transitions between phases ([GDC-004 §3.2](GDC-004-tech-lifecycle.md)).
 
 #### 2.4.2 The Living Specification Principle (Mutability & Versioning)
 

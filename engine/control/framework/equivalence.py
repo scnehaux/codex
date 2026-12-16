@@ -153,7 +153,13 @@ def framework_contract_findings(repo_root: str | Path) -> tuple[str, ...]:
                     "to": {"framework": "0.2.0", "ontology": "1.0.0"},
                     "classification": "backward-compatible",
                     "action": "no-transform",
-                }
+                },
+                {
+                    "from": {"framework": "0.2.0", "ontology": "1.0.0"},
+                    "to": {"framework": "0.3.0", "ontology": "2.0.0"},
+                    "classification": "breaking",
+                    "action": "explicit-transform-required",
+                },
             ],
             "deprecation": {
                 "mode": "explicit",

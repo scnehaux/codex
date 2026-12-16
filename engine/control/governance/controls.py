@@ -54,11 +54,22 @@ class ControlRecord:
     target_phase: str = ""
 
 
+CODE_SPAN_RE = re.compile(r"`([^`]*)`")
+LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+
+
 def _strip_inline_markdown(text: str) -> str:
-    text = re.sub(r"`([^`]*)`", r"\1", text)
-    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    text = re.sub(r"[*_~]", "", text)
-    return re.sub(r"\s+", " ", text).strip()
+    # Emphasis markers are removed from prose only; a code span keeps its
+    # content verbatim, so `\d{3}[A-Z]*` or `expiry_date` survive extraction.
+    text = LINK_RE.sub(r"\1", text)
+    parts: list[str] = []
+    position = 0
+    for span in CODE_SPAN_RE.finditer(text):
+        parts.append(re.sub(r"[*_~]", "", text[position : span.start()]))
+        parts.append(span.group(1))
+        position = span.end()
+    parts.append(re.sub(r"[*_~]", "", text[position:]))
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
 
 
 def extract_normative_statements(path: Path) -> tuple[NormativeStatement, ...]:

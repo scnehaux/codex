@@ -73,7 +73,27 @@ def test_pad_empty_fulfilled_by_and_missing_ead():
         filename="PAD-001.md",
     )
     v.validate_type_specific()
-    assert any("PAD 'fulfilled_by' is empty" in msg for sev, msg in v.errors)
+    # An empty fulfilled_by is left to the pad-fulfilled-by relationship (1..*).
+    assert not any("fulfilled_by" in msg for sev, msg in v.errors)
     assert any(
         "references EAD 'EAD-999' which does not exist" in msg for sev, msg in v.errors
     )
+
+
+def test_pad_single_fulfilled_by_value_is_checked_as_one_sad():
+    rules = {"rules": {"metadata": {}}, "severity_levels": {}}
+    v = make_validator(
+        cls=PADValidator,
+        doc_meta={
+            "id": "PAD-001",
+            "fulfilled_by": "SAD-404",
+            "realizes_capability": ["EAD-001"],
+        },
+        rules=rules,
+        all_doc_ids={"EAD-001"},
+        filename="PAD-001.md",
+    )
+    v.validate_type_specific()
+    assert [msg for sev, msg in v.errors] == [
+        "PAD 'fulfilled_by' in metadata references SAD 'SAD-404' which does not exist in the repository."
+    ]

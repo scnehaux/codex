@@ -3,13 +3,13 @@ doc_meta:
   id: GDC-000
   title: Documentation Governance Policy
   owner: Architecture Authority
-  version: 1.0.0
+  version: 2.0.0
   status: approved
   classification: public
   governed_by: [GDC-000]
   review_cycle_days: 365
   created_date: 2026-01-01
-  last_reviewed: 2026-10-29
+  last_reviewed: 2026-12-16
 ---
 
 # Documentation Governance Policy (The Constitution)
@@ -537,8 +537,8 @@ The initial canonical relations are:
 | `governed_by`         | ADR    | GDC / EAD / PAD / SAD | 1..*        | up        | yes | target exists                           | —              |
 | `realizes_capability` | PAD    | EAD                   | 1..*        | up        | yes | target exists                           | —              |
 | `parent_pad`          | SAD    | PAD                   | 1..1        | up        | yes | approved PAD when SAD is draft/approved | `fulfilled_by` |
-| `parent_sad`          | TDD    | SAD                   | 1..*        | up        | yes | target exists                           | —              |
-| `fulfilled_by`        | PAD    | SAD                   | 0..*        | down      | no  | target exists                           | `parent_pad`   |
+| `parent_sad`          | TDD    | SAD                   | 1..*        | up        | yes | approved SAD when TDD is draft/approved | —              |
+| `fulfilled_by`        | PAD    | SAD                   | 1..*        | down      | no  | target exists                           | `parent_pad`   |
 
 Downward inverse edges do not participate in cycle detection because doing so would manufacture a two-node cycle from a valid bidirectional traceability pair.
 
