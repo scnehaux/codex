@@ -20,9 +20,9 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/auditors/git_auditor.py`
 
-| Function               | Description                                                                                                                                                                                                                                                                                                                                      |
-| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **audit_version_bump** | Live repository-level version-mutation audit seam.<br><br>During the pre-baseline Governance Control Plane phase, GDCs remain draft/0.x.x,<br>so no stable-baseline mutation policy has been admitted yet. The CLI invokes this<br>seam on every repository audit and it intentionally returns no findings until that<br>contract is introduced. |
+| Function               | Description                                                                                                                                                                                                                                                                                                                                                                              |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **audit_version_bump** | Repository-audit seam for version mutations; it reports no findings.<br><br>Version increases, identity and ADR immutability need a Git baseline, which a<br>repository audit does not have. `engine/control/governance/mutation.py` enforces<br>them for the working tree and for committed ranges (GDC-001 section 2.7). The CLI<br>still invokes this seam on every repository audit. |
 
 ### `engine/control/auditors/governance_auditor.py`
 

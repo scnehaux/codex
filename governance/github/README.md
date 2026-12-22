@@ -149,7 +149,7 @@ GitHub App: scnehaux-codex-authority
     v
 Codex Governance Authority
     |
-    | may later be required by
+    | is required by
     v
 GitHub ruleset / branch protection
 ```
@@ -758,7 +758,8 @@ Do not enable required enforcement until:
 - an administrator installs the live ruleset; and
 - post-install observation reports expected effective state.
 
-Phase 10 negative enforcement evidence must ultimately prove GitHub rejects prohibited operations such as:
+Negative enforcement evidence must prove GitHub rejects prohibited operations. Phase 10 accepted this evidence
+for the reference provider (PLAN Slice 10.10); a new installation needs its own. The operations are:
 
 - direct push to the default branch;
 - force push;
