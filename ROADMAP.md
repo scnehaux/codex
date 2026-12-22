@@ -311,7 +311,7 @@ Goal:
 
 ### Phase 12.3 — Governed Dependency Update Procedure
 
-**Status: ACTIVE.**
+**Status: DONE.**
 
 - Python dependency/lock mutations are an atomic four-file bundle: `pyproject.toml`, `constraints.txt`, `requirements-lock.txt`, and `governance/reproducibility-policy.json`
 - npm dependency/lock mutations are an atomic three-file bundle: `package.json`, `package-lock.json`, and `governance/reproducibility-policy.json`

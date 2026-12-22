@@ -522,7 +522,7 @@ next planned slice, not implemented by closing this phase.
 
 # 4. PHASE 11 — EXECUTABLE FRAMEWORK & DECLARATIVE SEMANTIC AUTHORITY
 
-**Status: ACTIVE - Slices 11.1-11.6 complete; Slice 11.7 ValidatedRepositorySnapshot active.**
+**Status: DONE — Slices 11.1-11.9 complete; see Phase 11 Exit below.**
 
 Phase 11 separates authored framework semantics from Python implementation and establishes the first canonical repository trust boundary.
 
@@ -818,7 +818,7 @@ Generic source contracts remain provider-independent so future observed sources 
 
 ### Slice 11.6 local implementation evidence
 
-Status: **LOCALLY QUALIFIED — governed merge pending.**
+Status: **DONE** — Codex PR #32 merged at `f13baed132b3acedefd953bb2128a0becb409352` after Authority check `107970800821` succeeded on exact head `fa733509974b048c587e9066690cfa7267313b77`. The local evidence below was recorded before that merge.
 
 `engine/control/repository/git_ingestion.py` introduces immutable
 `GitRepositoryContext`, `GitSourceProvenance`, `GitIngestedCandidate` and
