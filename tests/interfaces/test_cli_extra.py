@@ -1,11 +1,16 @@
-import pytest
+import os
+import subprocess
 import sys
+
+import pytest
 
 from engine.interfaces.cli import (
     _merge_reference_registry,
     _validate_execution_root,
     main,
+    scodex,
 )
+from tests.support.repository import REPOSITORY_ROOT
 
 
 def test_merge_reference_registry_resolves_cross_repo_ids_and_duplicates():
@@ -316,3 +321,86 @@ def test_main_tolerates_streams_without_reconfigure(tmp_path, monkeypatch):
         linter.main()
 
     assert exc.value.code == 0
+
+
+def test_scodex_lint_passes_every_argument_to_the_linter(monkeypatch):
+    received = []
+    monkeypatch.setattr(
+        "engine.interfaces.cli.main", lambda: received.append(list(sys.argv))
+    )
+    monkeypatch.setattr(sys, "argv", ["scodex", "lint", "--format", "json", "--help"])
+    scodex()
+    assert received == [["scodex lint", "--format", "json", "--help"]]
+
+
+@pytest.mark.parametrize("arguments", [[], ["unknown"], ["--format", "json"]])
+def test_scodex_needs_a_known_command(monkeypatch, capsys, arguments):
+    monkeypatch.setattr("engine.interfaces.cli.main", lambda: pytest.fail("ran lint"))
+    monkeypatch.setattr(sys, "argv", ["scodex", *arguments])
+    with pytest.raises(SystemExit) as exc:
+        scodex()
+    assert exc.value.code == 2
+    assert "lint" in capsys.readouterr().err
+
+
+def test_installed_package_lints_another_repository(tmp_path):
+    """Build the wheel, install it away from this checkout and lint an unrelated repository."""
+    pytest.importorskip(
+        "setuptools", reason="building the package needs the locked setuptools"
+    )
+    site, repository = tmp_path / "site", tmp_path / "consumer"
+    (repository / ".git").mkdir(parents=True)
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+
+    def python(*arguments, cwd=tmp_path):
+        return subprocess.run(
+            [sys.executable, *arguments],
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=300,
+        )
+
+    source = tmp_path / "source"
+    source.mkdir()
+    exported = subprocess.run(
+        ["git", "-C", str(REPOSITORY_ROOT), "ls-files", "-coz", "--exclude-standard"],
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    ).stdout
+    for name in filter(None, exported.split("\0")):
+        if name.startswith(("engine/", "governance/", "schemas/")) or "/" not in name:
+            target = source / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((REPOSITORY_ROOT / name).read_bytes())
+
+    pip = ("-m", "pip", "--disable-pip-version-check", "--no-input")
+    offline = ("--no-deps", "--no-index", "--no-build-isolation")
+    built = python(*pip, "install", *offline, "--target", str(site), str(source))
+    assert built.returncode == 0, built.stdout + built.stderr
+    assert (site / "engine" / "_framework" / "schemas" / "base.schema.json").is_file()
+    assert not (site / "tests").exists()
+
+    env["PYTHONPATH"] = str(site)
+    located = python("-c", "import engine; print(engine.__path__[0])", cwd=repository)
+    assert located.stdout.strip() == str(site / "engine"), located.stderr
+
+    command = "from engine.interfaces.cli import scodex; scodex()"
+    clean = python("-c", command, "lint", cwd=repository)
+    assert clean.returncode == 0, clean.stdout + clean.stderr
+
+    (repository / "enterprise").mkdir()
+    (repository / "enterprise" / "EAD-DEMO-001-demo.md").write_text(
+        "---\ndoc_meta:\n  id: EAD-DEMO-001\n  status: approved\n"
+        "  governed_by: [GDC-006, GDC-999]\n---\n# Demo\n",
+        encoding="utf-8",
+    )
+    broken = python("-c", command, "lint", cwd=repository)
+    assert broken.returncode == 1, broken.stdout + broken.stderr
+    assert "EAD-DEMO-001-demo.md" in broken.stdout
+    # The guideline inside the package resolves; an identifier that exists nowhere does not.
+    assert "'GDC-999' not found" in broken.stdout
+    assert "'GDC-006' not found" not in broken.stdout
+    assert "Traceback" not in broken.stdout + broken.stderr

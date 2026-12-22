@@ -46,8 +46,25 @@ def _root(tmp_path: Path) -> Path:
     return root
 
 
-def _git(changed: list[str]):
+PYPROJECT = """
+[build-system]
+requires = ["setuptools==84.0.0"]
+
+[project]
+name = "before"
+dependencies = ["PyYAML==6.0.3"]
+
+[project.scripts]
+before = "engine.interfaces.cli:main"
+"""
+
+
+def _git(changed: list[str], head_pyproject: str | None = None):
     def run(root: Path, *args: str) -> str:
+        if args[0] == "show":
+            if args[1] == "HEAD:pyproject.toml" and head_pyproject is not None:
+                return head_pyproject
+            return PYPROJECT
         if args[0] == "merge-base":
             return "base"
         if args[0] == "diff":
@@ -98,7 +115,7 @@ def test_complete_npm_bundle_passes(tmp_path):
 @pytest.mark.parametrize(
     "changed",
     [
-        ["pyproject.toml"],
+        ["pyproject.toml", "constraints.txt"],
         ["requirements-lock.txt"],
         ["package.json"],
         ["package-lock.json"],
@@ -110,6 +127,46 @@ def test_partial_bundle_fails_closed(tmp_path, changed):
             _root(tmp_path),
             base_ref="a",
             git=_git(changed),
+        )
+
+
+def test_package_metadata_change_is_not_a_dependency_update(tmp_path):
+    renamed = PYPROJECT.replace('"before"', '"after"').replace("before = ", "after = ")
+    report = assert_dependency_update_integrity(
+        _root(tmp_path),
+        base_ref="a",
+        git=_git(["pyproject.toml"], renamed),
+    )
+    assert report.checked_bundles == ()
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("PyYAML==6.0.3", "PyYAML==6.0.4"),
+        ("setuptools==84.0.0", "setuptools==85.0.0"),
+        ('name = "before"', 'name = "before"\nrequires-python = ">=3.14"'),
+        ('name = "before"', 'name = "before"\ndynamic = ["readme"]'),
+        ("[project.scripts]", "[tool.anything]\nkey = 1\n\n[project.scripts]"),
+    ],
+)
+def test_any_other_pyproject_change_needs_the_complete_bundle(tmp_path, old, new):
+    assert PYPROJECT.count(old) == 1
+    with pytest.raises(DependencyUpdateError, match="dependency-update-partial"):
+        assert_dependency_update_integrity(
+            _root(tmp_path),
+            base_ref="a",
+            git=_git(["pyproject.toml"], PYPROJECT.replace(old, new)),
+        )
+
+
+@pytest.mark.parametrize("broken", ["not toml", "project = 1"])
+def test_unreadable_pyproject_is_fail_closed(tmp_path, broken):
+    with pytest.raises(DependencyUpdateError, match="pyproject-invalid"):
+        assert_dependency_update_integrity(
+            _root(tmp_path),
+            base_ref="a",
+            git=_git(["pyproject.toml"], broken),
         )
 
 

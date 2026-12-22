@@ -15,7 +15,6 @@ from engine.control.framework.contracts import (
 )
 
 
-ROOT = Path(__file__).resolve().parents[3]
 PRE_BASELINE = "pre-baseline"
 BASELINE_BEARING = "baseline-bearing"
 RETIRED = "retired"

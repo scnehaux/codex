@@ -9,6 +9,7 @@ from types import MappingProxyType
 from typing import Any, Mapping
 import re
 
+from engine.control.config.constants import FRAMEWORK_ROOT
 from engine.control.config.severity import BlockingSeverity, SeverityRule
 from engine.control.framework.artifacts import (
     ArtifactRuntimeView,
@@ -25,9 +26,6 @@ from engine.control.framework.relationships import (
     compile_relationship_runtime,
 )
 from engine.control.framework.versioning import CompatibilityPolicy
-
-
-ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass(frozen=True, slots=True)
@@ -669,4 +667,4 @@ def compile_framework(repo_root: str | Path) -> ExecutableFramework:
 
 @lru_cache(maxsize=1)
 def executable_framework() -> ExecutableFramework:
-    return compile_framework(ROOT)
+    return compile_framework(FRAMEWORK_ROOT)

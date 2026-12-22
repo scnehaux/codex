@@ -388,5 +388,5 @@ def test_commented_out_code_is_a_lint_failure():
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     assert (
         "\nlint-code:\n"
-        "\truff check --extend-select ERA001 engine tests generators scripts conftest.py\n"
+        "\truff check --extend-select ERA001 engine tests generators scripts conftest.py setup.py\n"
     ) in makefile

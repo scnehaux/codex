@@ -67,6 +67,8 @@ def _evidence_path_exists(repo_root: Path, value: str) -> bool:
 def severity_registry_findings(
     repo_root: str | Path,
     severity_levels: dict,
+    *,
+    check_evidence_paths: bool = True,
 ) -> tuple[str, ...]:
     root = Path(repo_root).resolve()
     registry_path = root / "governance" / "severity-enforcement-registry.yaml"
@@ -129,7 +131,7 @@ def severity_registry_findings(
                     f"F09 {record.rule_id}: verified rule missing test evidence"
                 )
             for evidence in (*record.implementation, *record.test_evidence):
-                if not _evidence_path_exists(root, evidence):
+                if check_evidence_paths and not _evidence_path_exists(root, evidence):
                     findings.append(
                         f"F09 {record.rule_id}: evidence path does not exist: "
                         f"{evidence}"

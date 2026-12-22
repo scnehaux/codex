@@ -234,6 +234,7 @@ temporary_tooling:
     Genesis
   repository_root_python_allowlist:
   - conftest.py
+  - setup.py
   temporary_root_patterns:
   - phase*.py
   - slice5_*.py

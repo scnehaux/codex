@@ -5,6 +5,7 @@ from pathlib import Path
 
 import yaml
 
+from engine.control.governance.readiness import PERMANENT_ROOT_PYTHON
 from tests.support.repository import REPOSITORY_ROOT
 
 
@@ -46,7 +47,7 @@ def test_repository_root_has_only_permanent_python_entrypoints():
     policy = _policy()
     allowed = set(policy["repository_root_python_allowlist"])
     actual = {path.name for path in REPOSITORY_ROOT.glob("*.py") if path.is_file()}
-    assert actual == allowed
+    assert actual == allowed == PERMANENT_ROOT_PYTHON
 
 
 def test_temporary_tool_patterns_are_absent_before_genesis():

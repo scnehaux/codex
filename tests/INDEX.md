@@ -100,31 +100,36 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/auditors/test_registry_integrity_auditor.py`
 
-| Function                                                                      | Description               |
-| :---------------------------------------------------------------------------- | :------------------------ |
-| **\_base_schema**                                                             | _(No docstring provided)_ |
-| **\_severity_levels**                                                         | _(No docstring provided)_ |
-| **test_structural_registry_integrity_before_severity_reconciliation**         | _(No docstring provided)_ |
-| **test_assert_registry_integrity_raises_with_preview**                        | _(No docstring provided)_ |
-| **test_schema_files_fail_closed_on_invalid_json**                             | _(No docstring provided)_ |
-| **test_schema_ref_findings_detect_missing_document_and_pointer**              | _(No docstring provided)_ |
-| **test_resolve_pointer_handles_dict_list_and_invalid_fragment**               | _(No docstring provided)_ |
-| **test_duplicate_validator_keys_detected**                                    | _(No docstring provided)_ |
-| **test_artifact_schema_map_finds_canonical_types**                            | _(No docstring provided)_ |
-| **test_validator_findings_detect_missing_schema_surface**                     | _(No docstring provided)_ |
-| **test_target_doc_findings_cover_missing_missing_file_and_wrong_guideline**   | _(No docstring provided)_ |
-| **test_custom_keyword_findings_accept_draft7_and_registered_annotations**     | _(No docstring provided)_ |
-| **test_custom_keyword_findings_detect_unsupported_keyword**                   | _(No docstring provided)_ |
-| **test_custom_keyword_findings_skip_governance_config_payload**               | _(No docstring provided)_ |
-| **test_severity_findings_detect_missing_and_extra_mapping**                   | _(No docstring provided)_ |
-| **test_evidence_path_exists_supports_literal_glob_and_pytest_node**           | _(No docstring provided)_ |
-| **test_control_findings_has_no_false_positive_for_current_evidence_paths**    | _(No docstring provided)_ |
-| **test_control_findings_report_registry_coverage_drift**                      | _(No docstring provided)_ |
-| **test_audit_fail_closed_on_schema_boot_error**                               | _(No docstring provided)_ |
-| **test_validator_findings_detect_orphan_schema_and_doc_type_mismatch**        | _(No docstring provided)_ |
-| **test_custom_keyword_walker_covers_items_list_dependencies_and_annotations** | _(No docstring provided)_ |
-| **test_schema_ref_findings_detect_local_pointer_failure**                     | _(No docstring provided)_ |
-| **test_assert_registry_integrity_truncates_long_failure_preview**             | _(No docstring provided)_ |
+| Function                                                                      | Description                                                             |
+| :---------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
+| **\_base_schema**                                                             | _(No docstring provided)_                                               |
+| **\_severity_levels**                                                         | _(No docstring provided)_                                               |
+| **test_structural_registry_integrity_before_severity_reconciliation**         | _(No docstring provided)_                                               |
+| **test_assert_registry_integrity_raises_with_preview**                        | _(No docstring provided)_                                               |
+| **test_schema_files_fail_closed_on_invalid_json**                             | _(No docstring provided)_                                               |
+| **test_schema_ref_findings_detect_missing_document_and_pointer**              | _(No docstring provided)_                                               |
+| **test_resolve_pointer_handles_dict_list_and_invalid_fragment**               | _(No docstring provided)_                                               |
+| **test_duplicate_validator_keys_detected**                                    | _(No docstring provided)_                                               |
+| **test_artifact_schema_map_finds_canonical_types**                            | _(No docstring provided)_                                               |
+| **test_validator_findings_detect_missing_schema_surface**                     | _(No docstring provided)_                                               |
+| **test_target_doc_findings_cover_missing_missing_file_and_wrong_guideline**   | _(No docstring provided)_                                               |
+| **test_custom_keyword_findings_accept_draft7_and_registered_annotations**     | _(No docstring provided)_                                               |
+| **test_custom_keyword_findings_detect_unsupported_keyword**                   | _(No docstring provided)_                                               |
+| **test_custom_keyword_findings_skip_governance_config_payload**               | _(No docstring provided)_                                               |
+| **test_severity_findings_detect_missing_and_extra_mapping**                   | _(No docstring provided)_                                               |
+| **test_evidence_path_exists_supports_literal_glob_and_pytest_node**           | _(No docstring provided)_                                               |
+| **test_control_findings_has_no_false_positive_for_current_evidence_paths**    | _(No docstring provided)_                                               |
+| **test_control_findings_report_registry_coverage_drift**                      | _(No docstring provided)_                                               |
+| **test_audit_fail_closed_on_schema_boot_error**                               | _(No docstring provided)_                                               |
+| **test_validator_findings_detect_orphan_schema_and_doc_type_mismatch**        | _(No docstring provided)_                                               |
+| **test_custom_keyword_walker_covers_items_list_dependencies_and_annotations** | _(No docstring provided)_                                               |
+| **test_schema_ref_findings_detect_local_pointer_failure**                     | _(No docstring provided)_                                               |
+| **test_assert_registry_integrity_truncates_long_failure_preview**             | _(No docstring provided)_                                               |
+| **packaged_framework**                                                        | The rule files alone: no engine source, no tests, no retained evidence. |
+| **test_packaged_framework_passes_without_repository_evidence**                | _(No docstring provided)_                                               |
+| **test_source_checkout_keeps_the_complete_audit**                             | _(No docstring provided)_                                               |
+| **test_source_checkout_carries_no_packaged_framework**                        | _(No docstring provided)_                                               |
+| **test_packaged_framework_reports_damaged_rule_files**                        | _(No docstring provided)_                                               |
 
 ### `tests/control/auditors/test_waiver_auditor.py`
 
@@ -420,16 +425,19 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/governance/test_dependency_update.py`
 
-| Function                                    | Description               |
-| :------------------------------------------ | :------------------------ |
-| **\_root**                                  | _(No docstring provided)_ |
-| **\_git**                                   | _(No docstring provided)_ |
-| **test_no_dependency_changes_pass**         | _(No docstring provided)_ |
-| **test_complete_python_bundle_passes**      | _(No docstring provided)_ |
-| **test_complete_npm_bundle_passes**         | _(No docstring provided)_ |
-| **test_partial_bundle_fails_closed**        | _(No docstring provided)_ |
-| **test_git_failure_is_fail_closed**         | _(No docstring provided)_ |
-| **test_policy_load_failure_is_fail_closed** | _(No docstring provided)_ |
+| Function                                                      | Description               |
+| :------------------------------------------------------------ | :------------------------ |
+| **\_root**                                                    | _(No docstring provided)_ |
+| **\_git**                                                     | _(No docstring provided)_ |
+| **test_no_dependency_changes_pass**                           | _(No docstring provided)_ |
+| **test_complete_python_bundle_passes**                        | _(No docstring provided)_ |
+| **test_complete_npm_bundle_passes**                           | _(No docstring provided)_ |
+| **test_partial_bundle_fails_closed**                          | _(No docstring provided)_ |
+| **test_package_metadata_change_is_not_a_dependency_update**   | _(No docstring provided)_ |
+| **test_any_other_pyproject_change_needs_the_complete_bundle** | _(No docstring provided)_ |
+| **test_unreadable_pyproject_is_fail_closed**                  | _(No docstring provided)_ |
+| **test_git_failure_is_fail_closed**                           | _(No docstring provided)_ |
+| **test_policy_load_failure_is_fail_closed**                   | _(No docstring provided)_ |
 
 ### `tests/control/governance/test_genesis.py`
 
@@ -1469,20 +1477,23 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/interfaces/test_cli_extra.py`
 
-| Function                                                                 | Description               |
-| :----------------------------------------------------------------------- | :------------------------ |
-| **test_merge_reference_registry_resolves_cross_repo_ids_and_duplicates** | _(No docstring provided)_ |
-| **test_validate_execution_root_fails_without_git**                       | _(No docstring provided)_ |
-| **test_validate_execution_root_passes_with_git**                         | _(No docstring provided)_ |
-| **test_main_framework_policy_failure_is_fatal**                          | _(No docstring provided)_ |
-| **test_main_break_glass**                                                | _(No docstring provided)_ |
-| **test_main_json_and_sarif_format**                                      | _(No docstring provided)_ |
-| **test_main_reference_root_path**                                        | _(No docstring provided)_ |
-| **test_main_validates_present_tech_radar**                               | _(No docstring provided)_ |
-| **test_main_invalid_tech_radar_is_blocking**                             | _(No docstring provided)_ |
-| **test_main_registry_boundary_error_is_fatal**                           | _(No docstring provided)_ |
-| **test_main_without_ignore_config_uses_empty_defaults**                  | _(No docstring provided)_ |
-| **test_main_tolerates_streams_without_reconfigure**                      | _(No docstring provided)_ |
+| Function                                                                 | Description                                                                           |
+| :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
+| **test_merge_reference_registry_resolves_cross_repo_ids_and_duplicates** | _(No docstring provided)_                                                             |
+| **test_validate_execution_root_fails_without_git**                       | _(No docstring provided)_                                                             |
+| **test_validate_execution_root_passes_with_git**                         | _(No docstring provided)_                                                             |
+| **test_main_framework_policy_failure_is_fatal**                          | _(No docstring provided)_                                                             |
+| **test_main_break_glass**                                                | _(No docstring provided)_                                                             |
+| **test_main_json_and_sarif_format**                                      | _(No docstring provided)_                                                             |
+| **test_main_reference_root_path**                                        | _(No docstring provided)_                                                             |
+| **test_main_validates_present_tech_radar**                               | _(No docstring provided)_                                                             |
+| **test_main_invalid_tech_radar_is_blocking**                             | _(No docstring provided)_                                                             |
+| **test_main_registry_boundary_error_is_fatal**                           | _(No docstring provided)_                                                             |
+| **test_main_without_ignore_config_uses_empty_defaults**                  | _(No docstring provided)_                                                             |
+| **test_main_tolerates_streams_without_reconfigure**                      | _(No docstring provided)_                                                             |
+| **test_scodex_lint_passes_every_argument_to_the_linter**                 | _(No docstring provided)_                                                             |
+| **test_scodex_needs_a_known_command**                                    | _(No docstring provided)_                                                             |
+| **test_installed_package_lints_another_repository**                      | Build the wheel, install it away from this checkout and lint an unrelated repository. |
 
 ### `tests/scripts/test_committed_mutation_integrity.py`
 

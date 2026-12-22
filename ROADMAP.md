@@ -380,7 +380,7 @@ The release notes state the accepted residual risks: one person is author and ap
 
 # 7. PHASE 14 — ARCHITECTURE RE-ADMISSION
 
-**Status: ACTIVE — Slices 14.1-14.4 DONE; Governance 2.0.0 RELEASED (`governance-v2.0.0`); admission closed.**
+**Status: ACTIVE — Slices 14.1-14.4 DONE; 14.5 IN PROGRESS; Governance 2.0.0 RELEASED (`governance-v2.0.0`); admission closed.**
 
 Consumer repository: `scnehaux/codex-architecture`
 
@@ -395,6 +395,8 @@ Slice 14.3 Release Tag Immutability and Registry Evidence Correction (DONE, #67)
 Slice 14.4 Slice 13.5 Review Design Decisions (DONE, #68; owner ARB records Authority #207 and #208): GDC-000, GDC-001, GDC-003, GDC-007, GDC-008, GDC-010 and GDC-011 move to `2.0.0`. An STD declares one of four phases and `hold` is a WARNING; PAD filenames are lowercase and a PAD lists at least one SAD; an active TDD needs approved parent SADs; accepted and rejected ADRs are immutable except for a declared typo fix; the statement extractor keeps inline code. Relationship ontology `2.0.0` and framework `0.3.0` carry a breaking migration rule.
 
 Governance 2.0.0 is released. The annotated tag `governance-v2.0.0` points at source commit `1a9bd4297bd8cefd526880f99e30f2ebd51418a7`, the exact head of #68 that received Authority check `153253048998`; #68 squash merged at `5c0bdbaae25b69c271fb520043ada10c69daffdd` with the same tree. Authority PR #217 retains the canonical manifest `governance/releases/governance-2.0.0.json` (SHA-256 `1702cbef78494b2c86d62477c17db52137f7c4d92fef68845ffdcaf0ec4f4519`) and the release notes at revision `40eb2b7dcf8e5cd47a402745a6f145c54feda4b8`. The owner declared the release candidate on 2026-12-16 with Governance Release Candidate run `49751183818` (1374 tests, 98.71% coverage, root-of-trust release criterion satisfied), and `verify --tag governance-v2.0.0` reported `tag_verified: true`. The residual risks recorded for 1.0.0 are unchanged. The GitHub release is <https://github.com/scnehaux/codex/releases/tag/governance-v2.0.0>.
+
+Slice 14.5 Installable Package (IN PROGRESS): Codex becomes an open-source package (`scnehaux-codex`, command `scodex`) that any repository can install. PLAN lists the six steps; step 1 makes the built package carry its own rule files.
 
 No legacy bulk migration
 
@@ -448,6 +450,7 @@ Phase 10 Stabilization + scoped reference-provider acceptance  DONE
 -> Slice 14.3 Release Tag Immutability and Registry Evidence  DONE (#67)
 -> Slice 14.4 Slice 13.5 Review Design Decisions             DONE (#68)
 -> Governance 2.0.0 Release                                   DONE (governance-v2.0.0)
+-> Slice 14.5 Installable Package                            IN PROGRESS
 ```
 
 This critical path is the authoritative sequencing until new observed evidence changes it
@@ -461,6 +464,6 @@ This critical path is the authoritative sequencing until new observed evidence c
 - Phase 11 Executable Framework & Declarative Semantic Authority — DONE, Slices 11.1-11.9 governed and merged
 - Phase 12 Reproducibility and Supply-Chain Closure — DONE
 - Phase 13 Governance 1.0 — DONE; governance-v1.0.0 released
-- Phase 14 Architecture Re-Admission — ACTIVE; Slices 14.1-14.4 done; governance-v2.0.0 released; admission closed
+- Phase 14 Architecture Re-Admission — ACTIVE; Slices 14.1-14.4 done; 14.5 in progress; governance-v2.0.0 released; admission closed
 
 <!-- PHASE-STATUS:END -->
