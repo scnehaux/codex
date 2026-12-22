@@ -3,7 +3,7 @@ requires = ["setuptools==84.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "scnehaux-linter"
+name = "scnehaux-codex"
 version = "1.0.0"
 description = "Scnehaux Architecture Documentation Governance Linter"
 license = "MIT"
@@ -32,10 +32,9 @@ dev = [
 where = ["."]
 include = ["engine*"]
 
-# Canonical entrypoint. `python linter.py` never existed; the Master Fitness
-# Function is engine.interfaces.cli:main, exposed as the `scnehaux-lint` console script.
+# `scodex lint` runs the Master Fitness Function, engine.interfaces.cli:main.
 [project.scripts]
-scnehaux-lint = "engine.interfaces.cli:main"
+scodex = "engine.interfaces.cli:scodex"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

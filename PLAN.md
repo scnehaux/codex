@@ -1400,12 +1400,35 @@ Governance 2.0.0 is released. The annotated tag `governance-v2.0.0` points at so
 
 The 2.0.0 release notes keep the 1.0.0 residual risks unchanged: one person is author and approver under the review bootstrap exception (REC-13-003), no pre-root qualification record exists (`CTRL-GDC-000-026`), the manifest is unsigned (SLSA Build L1, REC-13-002), and effective enforcement is not proven. Registry counts at the release are 168 controls, 117 verified and 51 pending; every pending control is a consumer-artifact record that targets Phase 14.
 
+### Slice 14.5 — Installable Package
+
+Invariant: Codex runs in any repository from an installed package; `scnehaux/codex` holds the general package, and content of one organisation stays in that organisation's repositories.
+
+Status: IN PROGRESS. The owner approved the direction on 2026-12-22: an open-source package (`scnehaux-codex`, command `scodex`), a basic tier first, and Scnehaux as an ordinary consumer in `scnehaux/codex-architecture`. Six steps:
+
+1. **Package.** An installed `scnehaux-linter` stopped with `framework-contract-file`, because the wheel held only Python code. This step:
+   - copies the contracts, schemas, GDCs and registries into the wheel at build time (`setup.py`); the source files do not move
+   - audits the rule files inside an installed package, and keeps the evidence audit, which needs this repository's tests and records, for a source checkout
+   - resolves references to the GDCs in the package, so `governed_by: [GDC-006]` is valid in a repository without its own GDCs
+   - adds the MIT `LICENSE` file that `pyproject.toml` already declared
+   - counts a `pyproject.toml` change as a dependency update unless only named metadata keys, such as the package name, change
+   - allows `setup.py` as the second permanent Python file at the repository root
+   - tests the built package against an unrelated repository in the qualification suite
+2. **Configuration.** One file per repository for its organisation, owner, visibility and trusted accounts. Two known gaps close here: the classification rule reads the declared visibility of `scnehaux/codex` for every repository, so a private consumer cannot hold an `internal` document; and a company pack can be declared only inside the framework, not in the consumer repository.
+3. **`scodex init`** creates the configuration, CI, CODEOWNERS and ruleset without overwriting existing files.
+4. **`scodex doctor`** and `scodex operator`. A repository with no documents passes today with 0 files checked; `doctor` reports it.
+5. **Trial** from zero in an empty GitHub organisation.
+6. **Release** on PyPI as `0.x`; `1.0` follows the trial and the first use in `codex-architecture`.
+
+The Authority publication cycle stays as it is for this repository. Offering it to consumers is a later tier.
+
 Phase 14 backlog:
 
 - a rebuild drill of the setup guide in a sandbox repository from a second workstation (deferred by the owner: no second device)
-- one identity configuration file per repository, done at the next re-genesis (deferred by the owner)
+- one identity configuration file per repository: Slice 14.5 step 2 covers the package; the Authority identities still wait for the next re-genesis (deferred by the owner)
 - the `sunset_date` grace check: the linter does not read the field yet, so a technology in the `hold` ring is blocked from its first day (GDC-004 §2.2 discloses this)
-- linter delivery for consumer repositories: neither the reusable workflow nor the container image is published yet (GDC-001 discloses this)
+- the pinned evaluator runtime does not list `setup.py` among its critical paths, so a pull request that changes only that file is not marked critical; add it at the next runtime promotion
+- linter delivery for consumer repositories: Slice 14.5 prepares a PyPI package; neither the reusable workflow nor the container image is published yet (GDC-001 discloses this)
 
 ---
 
@@ -1442,6 +1465,7 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 14.3 Release Tag Immutability and Registry Evidence Correction: DONE (#67; GDC-003 1.1.0; ARB record Authority #202)
 -> Slice 14.4 Slice 13.5 Review Design Decisions: DONE (#68; GDC-000, 001, 003, 007, 008, 010, 011 at 2.0.0; ARB records Authority #207, #208)
 -> Governance 2.0.0 release: governance-v2.0.0 released (manifest Authority #217; release-candidate run 49751183818)
+-> Slice 14.5 Installable Package: IN PROGRESS; step 1 of 6
 ```
 
 Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, and Phase 12 reproducibility closure are complete. Phase 13 is complete; Governance 1.0.0 and 2.0.0 are released. Architecture admission remains closed until its first Phase 14 act.
@@ -1456,6 +1480,6 @@ Phase 10 reference-provider acceptance, Phase 11 executable-framework closure, a
 - Phase 11 Executable Framework & Declarative Semantic Authority — DONE, Slices 11.1-11.9 governed and merged
 - Phase 12 Reproducibility and Supply-Chain Closure — DONE
 - Phase 13 Governance 1.0 — DONE; governance-v1.0.0 released
-- Phase 14 Architecture Re-Admission — ACTIVE; Slices 14.1-14.4 done; governance-v2.0.0 released; admission closed
+- Phase 14 Architecture Re-Admission — ACTIVE; Slices 14.1-14.4 done; 14.5 in progress; governance-v2.0.0 released; admission closed
 
 <!-- PHASE-STATUS:END -->

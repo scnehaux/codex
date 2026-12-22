@@ -8,6 +8,7 @@ from typing import Iterable
 
 import jsonschema
 
+from engine.control.config.constants import CODE_ROOT, PACKAGED_FRAMEWORK_ROOT
 from engine.control.framework.executable import executable_framework
 from engine.control.governance.controls import (
     coverage_drift,
@@ -423,11 +424,39 @@ def audit_registry_integrity(
     return tuple(findings)
 
 
+def audit_packaged_framework(
+    framework_root: str | Path,
+    severity_levels: dict,
+) -> tuple[str, ...]:
+    """Audit the rule files that an installed package carries.
+
+    Evidence paths and control coverage describe the Codex repository (its tests and
+    retained evidence), which a package does not ship. audit_registry_integrity checks
+    them there before a package is built.
+    """
+    root = Path(framework_root).resolve()
+    try:
+        schemas = _schema_files(root / "schemas")
+    except (OSError, ValueError, jsonschema.SchemaError) as exc:
+        return (f"F01 schema boot validation failed: {exc}",)
+
+    artifact_schemas = _artifact_schema_map(schemas)
+    return (
+        *_schema_ref_findings(schemas),
+        *_validator_findings(Path(CODE_ROOT), artifact_schemas),
+        *_target_doc_findings(root / "governance", artifact_schemas),
+        *_custom_keyword_findings(schemas),
+        *severity_registry_findings(root, severity_levels, check_evidence_paths=False),
+    )
+
+
 def assert_registry_integrity(
     repo_root: str | Path,
     severity_levels: dict,
 ) -> None:
-    findings = audit_registry_integrity(repo_root, severity_levels)
+    packaged = Path(repo_root).resolve() == Path(PACKAGED_FRAMEWORK_ROOT).resolve()
+    audit = audit_packaged_framework if packaged else audit_registry_integrity
+    findings = audit(repo_root, severity_levels)
     if findings:
         preview = "\n".join(f"  - {finding}" for finding in findings[:20])
         suffix = f"\n  ... +{len(findings) - 20} more" if len(findings) > 20 else ""

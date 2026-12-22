@@ -6,8 +6,12 @@ import os
 
 # Framework-owned resources resolve from the Codex checkout/package, while
 # architecture-owned policy instances resolve from the consumer repository CWD.
-FRAMEWORK_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "..")
+# A built package carries its own copy of those resources (see setup.py); a source
+# checkout has no such directory and reads them from the repository root.
+CODE_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+PACKAGED_FRAMEWORK_ROOT = os.path.join(CODE_ROOT, "engine", "_framework")
+FRAMEWORK_ROOT = (
+    PACKAGED_FRAMEWORK_ROOT if os.path.isdir(PACKAGED_FRAMEWORK_ROOT) else CODE_ROOT
 )
 BASE_SCHEMA_PATH = os.path.join(FRAMEWORK_ROOT, "schemas", "base.schema.json")
 TECH_RADAR_SCHEMA_PATH = os.path.join(
@@ -27,7 +31,7 @@ EXCLUDED_DIRS = (
     ".pytest_cache",
     ".ruff_cache",
     "htmlcov",
-    "scnehaux_linter.egg-info",
+    "scnehaux_codex.egg-info",
     "scratch",
 )
 

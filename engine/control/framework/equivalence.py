@@ -6,6 +6,7 @@ from typing import Any
 
 import yaml
 
+from engine.control.config.constants import FRAMEWORK_ROOT
 from engine.control.framework.artifacts import ArtifactRuntimeView
 from engine.control.framework.contracts import (
     FrameworkContractError,
@@ -15,7 +16,6 @@ from engine.control.framework.contracts import (
 from engine.control.framework.executable import compile_framework
 
 
-FRAMEWORK_ROOT = Path(__file__).resolve().parents[3]
 ARTIFACT_ORDER = compile_framework(FRAMEWORK_ROOT).artifact_types
 
 

@@ -43,25 +43,26 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/auditors/registry_integrity_auditor.py`
 
-| Function                       | Description               |
-| :----------------------------- | :------------------------ |
-| **\_schema_files**             | _(No docstring provided)_ |
-| **\_iter_refs**                | _(No docstring provided)_ |
-| **\_resolve_pointer**          | _(No docstring provided)_ |
-| **\_schema_ref_findings**      | _(No docstring provided)_ |
-| **\_artifact_schema_map**      | _(No docstring provided)_ |
-| **\_duplicate_validator_keys** | _(No docstring provided)_ |
-| **\_validator_findings**       | _(No docstring provided)_ |
-| **\_target_doc_findings**      | _(No docstring provided)_ |
-| **\_walk_schema_keywords**     | _(No docstring provided)_ |
-| **\_custom_keyword_findings**  | _(No docstring provided)_ |
-| **\_severity_findings**        | _(No docstring provided)_ |
-| **\_looks_like_repo_path**     | _(No docstring provided)_ |
-| **\_evidence_path_part**       | _(No docstring provided)_ |
-| **\_evidence_path_exists**     | _(No docstring provided)_ |
-| **\_control_findings**         | _(No docstring provided)_ |
-| **audit_registry_integrity**   | _(No docstring provided)_ |
-| **assert_registry_integrity**  | _(No docstring provided)_ |
+| Function                       | Description                                                                                                                                                                                                                                                                    |
+| :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **\_schema_files**             | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_iter_refs**                | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_resolve_pointer**          | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_schema_ref_findings**      | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_artifact_schema_map**      | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_duplicate_validator_keys** | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_validator_findings**       | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_target_doc_findings**      | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_walk_schema_keywords**     | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_custom_keyword_findings**  | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_severity_findings**        | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_looks_like_repo_path**     | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_evidence_path_part**       | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_evidence_path_exists**     | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **\_control_findings**         | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **audit_registry_integrity**   | _(No docstring provided)_                                                                                                                                                                                                                                                      |
+| **audit_packaged_framework**   | Audit the rule files that an installed package carries.<br><br>Evidence paths and control coverage describe the Codex repository (its tests and<br>retained evidence), which a package does not ship. audit_registry_integrity checks<br>them there before a package is built. |
+| **assert_registry_integrity**  | _(No docstring provided)_                                                                                                                                                                                                                                                      |
 
 ### `engine/control/auditors/waiver_auditor.py`
 
@@ -240,6 +241,7 @@ This index documents the internal functions and classes of the Fitness Function 
 | :------------------------------------- | :------------------------ |
 | **\_require**                          | _(No docstring provided)_ |
 | **\_git**                              | _(No docstring provided)_ |
+| **\_dependency_declarations**          | _(No docstring provided)_ |
 | **\_policy**                           | _(No docstring provided)_ |
 | **assert_dependency_update_integrity** | _(No docstring provided)_ |
 

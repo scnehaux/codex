@@ -26,6 +26,8 @@ from engine.control.auditors.graph_auditor import (
 )
 from engine.control.auditors.waiver_auditor import audit_waiver_expirations
 from engine.control.config.constants import (
+    FRAMEWORK_ROOT,
+    PACKAGED_FRAMEWORK_ROOT,
     TECH_RADAR_YAML_PATH,
     TECH_RADAR_SCHEMA_PATH,
 )
@@ -71,6 +73,20 @@ def _validate_execution_root(cwd: str) -> None:
             cwd,
         )
         sys.exit(1)
+
+
+def scodex() -> None:
+    """Run the `scodex` command. Everything after `lint` goes to the linter unchanged."""
+    parser = argparse.ArgumentParser(prog="scodex")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser(
+        "lint",
+        add_help=False,
+        help="check the architecture documents of the current repository",
+    )
+    _, lint_arguments = parser.parse_known_args()
+    sys.argv = ["scodex lint", *lint_arguments]
+    main()
 
 
 def main() -> None:
@@ -150,10 +166,7 @@ def main() -> None:
         global_rules = framework.validation_rules
         severity_levels = framework.governance.severity_levels
         blocking_severities = framework.blocking_severities
-        governance_kernel_root = os.path.abspath(
-            os.path.join(os.path.dirname(__file__), "..", "..")
-        )
-        assert_registry_integrity(governance_kernel_root, severity_levels)
+        assert_registry_integrity(FRAMEWORK_ROOT, severity_levels)
     except (ValueError, RuntimeError) as e:
         logger.error("FATAL: %s", str(e))
         sys.exit(1)
@@ -207,6 +220,20 @@ def main() -> None:
         local_doc_ids, local_doc_metadata, duplicate_ids = local_registry
         all_doc_ids, all_doc_metadata = local_doc_ids, local_doc_metadata
 
+        # An installed package carries the GDCs. They are read-only references there, so
+        # `governed_by: [GDC-006]` resolves in a repository that holds no GDC of its own.
+        if FRAMEWORK_ROOT == PACKAGED_FRAMEWORK_ROOT:
+            framework_registry = build_metadata_registry(
+                FRAMEWORK_ROOT,
+                FRAMEWORK_ROOT,
+                allowed_root_dirs,
+                ignored_files_lower,
+                ignored_patterns,
+            )
+            all_doc_ids, all_doc_metadata, duplicate_ids = _merge_reference_registry(
+                local_registry, framework_registry
+            )
+
         if args.reference_root:
             reference_root = os.path.abspath(args.reference_root)
             _validate_execution_root(reference_root)
@@ -218,7 +245,7 @@ def main() -> None:
                 ignored_patterns,
             )
             all_doc_ids, all_doc_metadata, duplicate_ids = _merge_reference_registry(
-                local_registry, reference_registry
+                (all_doc_ids, all_doc_metadata, duplicate_ids), reference_registry
             )
     except ValueError as e:
         logger.error("FATAL: %s", str(e))

@@ -371,13 +371,21 @@ def test_makefile_closure_is_fail_closed(tmp_path, makefile, code):
 
 def test_nonclean_root_python_is_rejected(tmp_path):
     root = _materialize(tmp_path)
-    (root / "probe.py").write_text("", encoding="utf-8")
 
-    report = audit_governance_readiness(root)
-    assert any(
-        finding.code == "repository-root-python-not-clean"
-        for finding in report.findings
-    )
+    def rejected():
+        findings = audit_governance_readiness(root).findings
+        return "repository-root-python-not-clean" in {item.code for item in findings}
+
+    (root / "setup.py").write_text("", encoding="utf-8")
+    assert not rejected()
+
+    (root / "probe.py").write_text("", encoding="utf-8")
+    assert rejected()
+
+    # conftest.py holds the per-file coverage gate, so it cannot disappear either.
+    (root / "probe.py").unlink()
+    (root / "conftest.py").unlink()
+    assert rejected()
 
 
 def test_yaml_load_and_shape_failures_are_reported(tmp_path):

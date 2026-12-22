@@ -58,7 +58,7 @@ jobs:
         run: make lint-code
       - name: Explain Python formatting drift
         if: failure() && steps.python_quality.conclusion == 'failure'
-        run: ruff format --diff engine tests generators scripts conftest.py
+        run: ruff format --diff engine tests generators scripts conftest.py setup.py
       - name: Validate document formatting
         run: make lint-docs-format
       - name: Audit governed repository documents

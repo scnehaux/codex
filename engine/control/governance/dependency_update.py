@@ -4,7 +4,26 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import subprocess
+import tomllib
 from typing import Callable
+
+
+# pyproject.toml keys that cannot change what gets installed. A change to any other key
+# counts as a dependency change.
+NON_DEPENDENCY_PROJECT_KEYS = frozenset(
+    {
+        "name",
+        "version",
+        "description",
+        "readme",
+        "license",
+        "license-files",
+        "keywords",
+        "classifiers",
+        "urls",
+        "scripts",
+    }
+)
 
 
 class DependencyUpdateError(RuntimeError):
@@ -34,6 +53,21 @@ def _git(root: Path, *args: str) -> str:
     if result.returncode != 0:
         raise DependencyUpdateError("dependency-update-git-failed")
     return result.stdout.strip()
+
+
+def _dependency_declarations(git_fn: Callable[..., str], root: Path, ref: str) -> dict:
+    try:
+        data = tomllib.loads(git_fn(root, "show", f"{ref}:pyproject.toml"))
+    except tomllib.TOMLDecodeError as exc:
+        raise DependencyUpdateError("dependency-update-pyproject-invalid") from exc
+    project = data.get("project")
+    _require(isinstance(project, dict), "dependency-update-pyproject-invalid")
+    data["project"] = {
+        key: value
+        for key, value in project.items()
+        if key not in NON_DEPENDENCY_PROJECT_KEYS
+    }
+    return data
 
 
 def _policy(root: Path) -> dict:
@@ -120,8 +154,12 @@ def assert_dependency_update_integrity(
 
     for name in ("python_bundle", "npm_bundle"):
         bundle = set(policy[name])
-        triggers = bundle - {"governance/reproducibility-policy.json"}
-        if changed_set & triggers:
+        triggers = changed_set & (bundle - {"governance/reproducibility-policy.json"})
+        if triggers == {"pyproject.toml"} and _dependency_declarations(
+            git_fn, root, merge_base
+        ) == _dependency_declarations(git_fn, root, head_ref):
+            continue
+        if triggers:
             missing = sorted(bundle - changed_set)
             _require(
                 not missing,

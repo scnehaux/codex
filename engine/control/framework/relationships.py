@@ -20,7 +20,6 @@ TARGET_EXISTS = "target-exists"
 APPROVED_PARENT_FOR_ACTIVE_SOURCE = "approved-parent-for-active-source"
 DIRECTIONS = frozenset({UP, DOWN})
 AUTHORITY_REQUIREMENTS = frozenset({TARGET_EXISTS, APPROVED_PARENT_FOR_ACTIVE_SOURCE})
-ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass(frozen=True, slots=True)

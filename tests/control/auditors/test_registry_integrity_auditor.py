@@ -1,6 +1,7 @@
 from tests.support.repository import REPOSITORY_ROOT
 import json
 from pathlib import Path
+import shutil
 
 import pytest
 
@@ -17,6 +18,7 @@ from engine.control.auditors.registry_integrity_auditor import (
     _target_doc_findings,
     _validator_findings,
     assert_registry_integrity,
+    audit_packaged_framework,
     audit_registry_integrity,
 )
 
@@ -360,3 +362,55 @@ def test_assert_registry_integrity_truncates_long_failure_preview(monkeypatch):
     assert "finding-19" in message
     assert "finding-20" not in message
     assert "... +1 more" in message
+
+
+@pytest.fixture
+def packaged_framework(tmp_path, monkeypatch):
+    """The rule files alone: no engine source, no tests, no retained evidence."""
+    root = tmp_path / "engine" / "_framework"
+    shutil.copytree(ROOT / "schemas", root / "schemas")
+    (root / "governance").mkdir()
+    for source in (
+        *(ROOT / "governance").glob("GDC-*.md"),
+        ROOT / "governance" / "severity-enforcement-registry.yaml",
+    ):
+        shutil.copyfile(source, root / "governance" / source.name)
+    monkeypatch.setattr(
+        "engine.control.auditors.registry_integrity_auditor.PACKAGED_FRAMEWORK_ROOT",
+        str(root),
+    )
+    return root
+
+
+def test_packaged_framework_passes_without_repository_evidence(packaged_framework):
+    assert_registry_integrity(packaged_framework, _severity_levels())
+
+
+def test_source_checkout_keeps_the_complete_audit(packaged_framework, monkeypatch):
+    monkeypatch.setattr(
+        "engine.control.auditors.registry_integrity_auditor.audit_registry_integrity",
+        lambda root, _: (f"complete audit of {root}",),
+    )
+    assert_registry_integrity(packaged_framework, _severity_levels())
+    with pytest.raises(RuntimeError, match="complete audit"):
+        assert_registry_integrity(ROOT, _severity_levels())
+
+
+def test_source_checkout_carries_no_packaged_framework():
+    from engine.control.config.constants import CODE_ROOT, FRAMEWORK_ROOT
+
+    assert Path(FRAMEWORK_ROOT) == Path(CODE_ROOT) == ROOT
+
+
+def test_packaged_framework_reports_damaged_rule_files(packaged_framework):
+    (packaged_framework / "governance" / "GDC-006-ead-guideline.md").unlink()
+    levels = _severity_levels()
+    levels.pop("duplicate_id")
+    findings = audit_packaged_framework(packaged_framework, levels)
+    assert any(item.startswith("F07 ead.schema.json") for item in findings)
+    assert any(item.startswith("F09 duplicate_id") for item in findings)
+
+    (packaged_framework / "schemas" / "ead.schema.json").write_text("{", "utf-8")
+    findings = audit_packaged_framework(packaged_framework, levels)
+    assert len(findings) == 1
+    assert findings[0].startswith("F01 schema boot validation failed:")

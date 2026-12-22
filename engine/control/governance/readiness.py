@@ -50,8 +50,10 @@ PERMANENT_ROOT_FILES = frozenset(
         "package-lock.json",
         "package.json",
         "requirements-lock.txt",
+        "setup.py",
     }
 )
+PERMANENT_ROOT_PYTHON = frozenset({"conftest.py", "setup.py"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -488,13 +490,16 @@ def audit_governance_readiness(
             )
         )
 
-    root_python = sorted(path.name for path in root.glob("*.py") if path.is_file())
-    if root_python != ["conftest.py"]:
+    root_python = {path.name for path in root.glob("*.py") if path.is_file()}
+    if "conftest.py" not in root_python or root_python - PERMANENT_ROOT_PYTHON:
         findings.append(
             ReadinessFinding(
                 code="repository-root-python-not-clean",
                 path=".",
-                message=f"root Python must be conftest.py only, found {root_python}",
+                message=(
+                    "root Python must be conftest.py and optionally setup.py, "
+                    f"found {sorted(root_python)}"
+                ),
             )
         )
 
