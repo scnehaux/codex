@@ -42,7 +42,7 @@ Governance 1.0 readiness            : NOT READY (later phases remain)
 
 This snapshot is source-bound historical evidence, not an automatically refreshed
 current-state feed. Phase 10 is closed for the accepted reference-provider scope;
-the Phase 11 ledger and Current Next Action below own implementation sequencing.
+Current Next Action (section 8) owns implementation sequencing.
 Phase 11, Phase 12 and Phase 13 are closed. Governance 1.0.0 is released (tag `governance-v1.0.0`, section 6), and Governance 2.0.0 is released (tag `governance-v2.0.0`, Slice 14.4 in section 7); all twelve required GDCs are `approved`. Architecture admission remains closed. This status grants no standing publication.
 
 Git history is the historical ledger
@@ -504,8 +504,8 @@ scope. The new Authority acceptance record owns the system-level scoped assessme
 The status-closure PR must independently pass the current clean-checkout gates,
 promoted runtime, durable permit boundary and dedicated-App source-bound check.
 Its normal merge completes this status transition; the operational completion
-record must retain that merge and subsequent publication disarm. Phase 11.1 is the
-next planned slice, not implemented by closing this phase.
+record must retain that merge and subsequent publication disarm. Phase 11.1 was the
+next planned slice at that point; closing this phase did not implement it.
 
 ### Phase 10 Exit
 
@@ -562,7 +562,7 @@ Required contract families:
 
 ### Slice 11.1 implementation evidence
 
-Status: **DONE on governed merge of this slice.**
+Status: **DONE** — Codex PR #27 merged at `cd1bca0` after Authority check `106239586902` succeeded on exact head `f37a5c7`.
 
 The authored entrypoint is `governance/framework/contract-set.yaml`, with nine
 versioned family contracts under `governance/framework/contracts/`. The strict
@@ -571,15 +571,15 @@ unsupported versions. `scripts/framework_contract_check.py` proves a lossless
 mirror against the current artifact vocabulary, repository layout, lifecycle,
 relationship, schema, validator, governance-reference and extension semantics.
 
-Runtime authority intentionally remains with the legacy Python registries until
-Slices 11.2 and 11.3 migrate those families. The equivalence gate is part of
+Runtime authority intentionally remained with the legacy Python registries until
+Slices 11.2 and 11.3 migrated those families. The equivalence gate is part of
 canonical governance qualification, so the staged declarative mirror and runtime
 cannot drift independently. This avoids both a flag-day cutover and a permanent
 dual-authority model.
 
 Implementation recommendations and trade-offs are recorded in
 `governance/framework/README.md` as REC-11-001 through REC-11-003. Slice 11.4
-remains the compiler/immutable `ExecutableFramework` boundary; Slice 11.1 does
+owned the compiler/immutable `ExecutableFramework` boundary; Slice 11.1 did
 not claim provenance-bound loading or runtime activation.
 
 ## Slice 11.2 — Artifact Type / Layout / Lifecycle Contracts
@@ -608,7 +608,7 @@ The declarative model MUST define:
 
 ### Slice 11.2 implementation evidence
 
-Status: **DONE on governed merge of this slice.**
+Status: **DONE** — Codex PR #28 merged at `3ea9cb4` after Authority check `106448709626` succeeded on exact head `fc75857`.
 
 `engine/control/framework/artifacts.py` compiles the governed artifact vocabulary,
 lossless family identity, canonical roots, lifecycle policies, schema bindings and
@@ -624,8 +624,8 @@ it cannot redefine runtime topology. TDD is explicitly and fail-closed bound to
 contract records a lossless one-type/one-family identity and rejects reclassification
 until a separately governed semantic decision exists.
 
-Relationship rules themselves remain Python-authored only until Slice 11.3; the
-full compiler and immutable `ExecutableFramework` remain Slice 11.4. REC-11-004
+Relationship rules themselves remained Python-authored only until Slice 11.3; the
+full compiler and immutable `ExecutableFramework` followed in Slice 11.4. REC-11-004
 records why this bounded typed subset view is preferable to prematurely creating a
 second full runtime registry.
 
@@ -657,7 +657,7 @@ The ontology MUST define:
 
 ### Slice 11.3 implementation evidence
 
-Status: **DONE on governed merge of this slice.**
+Status: **DONE** — Codex PR #29 merged at `c26a80d` after Authority check `106464580892` succeeded on exact head `da5294a`.
 
 `engine/control/framework/relationships.py` compiles the governed relationship
 ontology into immutable typed specs and rejects ambiguous source/field pairs,
@@ -671,9 +671,9 @@ the file no longer authors `RelationshipSpec(...)` declarations. Graph auditing,
 repository assembly, rendering and metadata validation therefore consume the
 declarative ontology without moving semantic authority into JSON Schema.
 
-The pre-cutover relationship meaning is locked by ontology semantic digest
+At this slice the pre-cutover relationship meaning was locked by ontology semantic digest
 `7fa6c8a1114986f6a3d2095933b0f3cd8536f3012bedeb751438bf4ed4189e07`
-and existing behavioral regression tests. REC-11-005 records why this dedicated
+and existing behavioral regression tests; `test_relationship_runtime.py` pins the current digest. REC-11-005 records why this dedicated
 typed projection was temporary; Slice 11.4 now subsumes it into `ExecutableFramework`.
 
 ## Slice 11.4 — FrameworkCompiler + ExecutableFramework
@@ -709,7 +709,7 @@ ExecutableFramework
 
 ### Slice 11.4 implementation evidence
 
-Status: **DONE on governed merge of this slice.**
+Status: **DONE** — Codex PR #30 merged at `f71a51f` after Authority check `106484885476` succeeded on exact head `a4e8454`.
 
 `engine/control/framework/executable.py` is the composition root for all nine
 framework contract families. `FrameworkCompiler` produces one frozen
@@ -723,9 +723,9 @@ validator and generator consumers resolve migrated semantics through that root.
 Fragment compilers remain internal migration/building blocks and test seams, not
 independent runtime authorities.
 
-The compiled semantic SHA-256 is
-`6f7e79c82aea1342d7f8eed9d2181383bb52b349f30af3cdf7ea3c609cf14980`.
-It normalizes semantically unordered relation/extension declarations, so equivalent
+At this slice the compiled semantic SHA-256 was
+`6f7e79c82aea1342d7f8eed9d2181383bb52b349f30af3cdf7ea3c609cf14980`;
+`test_executable_framework.py` pins the current digest. It normalizes semantically unordered relation/extension declarations, so equivalent
 representations compile to the same identity while semantic changes change the
 digest. REC-11-006 records the compiler composition and digest boundary.
 
@@ -774,7 +774,7 @@ ValidationReport
 
 ### Slice 11.5 implementation evidence
 
-Status: **DONE on governed merge of this slice.**
+Status: **DONE** — Codex PR #31 merged at `bfea97e` after Authority check `107120857771` succeeded on exact head `6adf528`.
 
 `base.schema.json` is structural-only. Repository discovery policy, content rules,
 severity mapping, blocking severities and the previously hard-coded NFR taxonomy are
@@ -789,8 +789,8 @@ validators are reused rather than reimplemented. Malformed or invalid candidates
 remain inspectable with deterministic findings but cannot be promoted; candidate
 sets additionally fail promotion when relationship DAG validation fails.
 
-This slice deliberately does not claim revision-bound provenance or a canonical
-repository snapshot. Those trust boundaries remain Slices 11.6 and 11.7.
+This slice deliberately did not claim revision-bound provenance or a canonical
+repository snapshot. Slices 11.6 and 11.7 closed those trust boundaries.
 REC-11-007 records the schema/config authority and promotion-boundary decision.
 
 ## Slice 11.6 — Provenance-Bound Repository Ingestion
@@ -848,8 +848,8 @@ complete clean-checkout and committed-delta qualification against its actual bas
 followed by exact-candidate Authority evidence and governed merge.
 
 REC-11-008 records the proposed design recommendation; it does not claim owner
-approval. No `ValidatedRepositorySnapshot`, canonical knowledge admission or
-architecture admission is claimed; those boundaries remain later slices.
+approval. This slice claimed no `ValidatedRepositorySnapshot`, canonical knowledge admission or
+architecture admission; Slice 11.7 closed the snapshot boundary, and architecture admission is still closed.
 
 ## Slice 11.7 — ValidatedRepositorySnapshot
 
@@ -951,7 +951,7 @@ Define:
 
 Implementation candidate:
 
-- framework semantic authority advances from `0.1.0` to `0.2.0`; relationship ontology is independently versioned as `1.0.0`.
+- framework semantic authority advanced from `0.1.0` to `0.2.0`, with the relationship ontology independently versioned as `1.0.0`; Slice 14.4 later moved them to `0.3.0` and `2.0.0`.
 - `extensions.yaml`, which already owns `compatibility-metadata`, declares same-major backward compatibility, explicit-only migration, the historical authority origin, migration rules, and deprecation/removal policy.
 - company packs must declare half-open framework and ontology compatibility ranges; incompatible packs fail before extension operations are composed.
 - `ExecutableFramework.semantic_sha256` identifies normalized semantic meaning, while `authority_sha256` additionally binds the exact authored contract hash and all contributing core/profile/company-pack layer SHA-256 identities.
@@ -964,7 +964,7 @@ Governed merge and exact-candidate Authority evidence completed for Slice 11.9. 
 
 ### Phase 11 Exit
 
-**Status: DONE.** All Slice 11.1-11.9 acceptance boundaries have completed governed merge. The closure is scoped to the executable framework and canonical repository trust boundary; Governance 1.0 remains not ready and architecture admission remains CLOSED.
+**Status: DONE.** All Slice 11.1-11.9 acceptance boundaries have completed governed merge. The closure is scoped to the executable framework and canonical repository trust boundary; it did not itself declare Governance 1.0, which Phase 13 later released, and architecture admission remains CLOSED.
 
 Phase 11 exit criteria:
 
@@ -984,7 +984,7 @@ Phase 11 explicitly does NOT include:
 - IntentSpec/capability routing redesign
 - model-provider, MCP, agent, or studio implementation
 
-Those concerns begin only after the canonical repository trust boundary is established. Phase 12 has now completed reproducibility and supply-chain closure; Phase 13 Governance 1.0 is the active next phase.
+Those concerns begin only after the canonical repository trust boundary is established. Phase 12 later completed reproducibility and supply-chain closure, and Phase 13 released Governance 1.0.0.
 
 # 5. PHASE 12 — REPRODUCIBILITY AND SUPPLY-CHAIN CLOSURE
 
@@ -1010,7 +1010,7 @@ Pin the governance qualification environment before adding artifact hash locks:
 - immutable full-SHA GitHub Action references
 - machine-checkable rejection of floating dependency/tool declarations
 
-This slice does not claim package artifact hash locking or npm lockfile closure; those remain Phase 12.2. Dependency update workflow and policy closure remain Phase 12.3.
+This slice did not claim package artifact hash locking or npm lockfile closure, which Phase 12.2 closed, or dependency update workflow and policy closure, which Phase 12.3 closed.
 
 ### Slice 12.2 — Artifact Hash Locks & Locked Document Toolchain
 
@@ -1022,7 +1022,7 @@ Close artifact-integrity gaps for qualification installs:
 - replace network-resolving `npx --yes` execution with the local `npm ci` installed binary
 - fail closed when either lock or local toolchain is missing/drifted
 
-Dependency update workflow/policy closure remains Phase 12.3.
+Phase 12.3 closed the dependency update workflow and policy.
 
 ### Slice 12.3 — Governed Dependency Update Procedure
 
@@ -1093,7 +1093,7 @@ Status: DONE; the target-phase vocabulary and descriptive source-file correction
 - `CTRL-GDC-000-028`: owner-accepted REC-D-018 rows 2-3 and effective production rules support history protection within that historical reference-provider scope; native Git default deletion remains unobserved
 - `CTRL-GDC-003-003`: the immutable root exists, and owner-accepted direct-push refusal plus production PR-only/no-bypass rules support expiry of the Genesis exception
 
-The offline source-bound assessment is `governance/github/evidence/registry-reconciliation-001.json`. Historical Authority records are preserved with revision/blob pins and canonical content digests; scoped acceptance is not a fresh provider observation or standing publication capability. Four controls remain pending in this slice:
+The offline source-bound assessment is `governance/github/evidence/registry-reconciliation-001.json`. Historical Authority records are preserved with revision/blob pins and canonical content digests; scoped acceptance is not a fresh provider observation or standing publication capability. Four controls remained pending at that point; the evidence reconciliation 003 below closed them:
 
 - `CTRL-GDC-000-026`: later qualification cannot reconstruct the missing pre-root full qualification record
 - `CTRL-GDC-003-004`: PR-only controls and feature-branch examples do not establish the complete short-lived-branch obligation
@@ -1108,7 +1108,7 @@ The evidence reconciliation 002 (`governance/github/evidence/registry-reconcilia
 - `CTRL-GDC-000-022` and `CTRL-GDC-003-002` move from root-of-trust to `consumer-artifact`: they can be exercised only on admitted architecture, and GDC changes are already protected by verified controls
 - pending controls no longer target the closed Slices 13.3 and 13.5: five consumer-artifact controls move to Phase 14 and nine root-of-trust controls to this slice
 
-Registry counts become 106 verified / 60 pending; 67 controls are root-of-trust, 14 governance-content and 85 consumer-artifact. Thirteen root-of-trust controls remain pending, all owned by this slice: `CTRL-GDC-000-026`, `CTRL-GDC-001-013`, `-014`, `-015`, `CTRL-GDC-002-003`, `CTRL-GDC-003-004`, `-005`, `-006`, `-010`, `-011`, `CTRL-GDC-005-010`, `-012` and `-013`. They need a fresh Authority provider observation with negative tests, an owner review record, or an owner decision on the pre-root qualification record.
+Registry counts became 106 verified / 60 pending; 67 controls were root-of-trust, 14 governance-content and 85 consumer-artifact. Thirteen root-of-trust controls remained pending, all owned by this slice and closed by the reconciliations 003 and 004 below: `CTRL-GDC-000-026`, `CTRL-GDC-001-013`, `-014`, `-015`, `CTRL-GDC-002-003`, `CTRL-GDC-003-004`, `-005`, `-006`, `-010`, `-011`, `CTRL-GDC-005-010`, `-012` and `-013`. They needed a fresh Authority provider observation with negative tests, an owner review record, or an owner decision on the pre-root qualification record.
 
 Codex PR #61 merged the reconciliation 002 at `af5255f9c6c91c2dd2b6f983513c0853744118e5` after exact-head Authority check `131221594671` on `380928d2c9bedaf0c240f2231a12a927d02194cb`; Authority #179, #180 and #181 attested, activated and disarmed the publication.
 
@@ -1117,7 +1117,7 @@ The evidence reconciliation 003 (`governance/github/evidence/registry-reconcilia
 - six repository-control roots become `verified` by test: `CTRL-GDC-002-003`, `CTRL-GDC-003-004`, `-005`, `-006`, `-010` and `-011`
 - `CTRL-GDC-000-026` becomes `verified` by examine as a compensating control: no pre-root qualification record exists and none is claimed (SLSA continuity); 54 of 56 first-parent `main` commits carry a successful Actions qualification, and the two exceptions (the Genesis root and an accidental direct push reverted 14 seconds later to the exact prior tree) predate the ruleset; the residual risk is accepted by the owner and belongs in the Governance 1.0 release notes
 
-Registry counts become 113 verified / 53 pending. Six root-of-trust controls remain pending, all owned by this slice and all needing an owner review record: `CTRL-GDC-001-013`, `-014`, `-015`, `CTRL-GDC-005-010`, `-012` and `-013`.
+Registry counts became 113 verified / 53 pending. Six root-of-trust controls remained pending, all owned by this slice and closed by the reconciliation 004 below: `CTRL-GDC-001-013`, `-014`, `-015`, `CTRL-GDC-005-010`, `-012` and `-013`.
 
 Codex PR #62 merged the reconciliation 003 at `85554fa90bc75349a640305ad3468fcd08246d9d` after exact-head Authority check `148900488818` on `27ea9c743ee0882ec0dc5d7174b26a10cce74f13`; Authority #183, #184 and #185 attested, activated and disarmed the publication.
 
@@ -1127,7 +1127,7 @@ The evidence reconciliation 004 (`governance/github/evidence/registry-reconcilia
 - GDC-001 2.10 coverage: a test proves coverage measures all of `engine` with no omit, exclusion or pragma; the evidence records the per-file floor, the lowest file and the share of failure paths (`raise` statements) the regression executes, and lists the rest
 - GDC-005 section 3 rule reconciliation: the committed mutation audit (`make mutation-ci-check`, run by Governance Qualification on every pull request) refuses a per-artifact rule change (schema or domain validator) unless the guideline's Semantic Definitions change or the commits declare `Rule-Semantics: unchanged`, and refuses a rule change that updates only one of the quality rubric and the review score sheet. A Semantic Definitions change is a GDC change, so it also needs a version bump and the owner review record (REC-13-003)
 
-`CTRL-GDC-001-013`, `-014`, `CTRL-GDC-005-010`, `-012` and `-013` become `verified` by test and `CTRL-GDC-001-015` by examine, with the owner accepting the failure-path record on merge. Branch reachability, mutation testing, a production rule change and two-party review are not claimed. Registry counts become 119 verified / 47 pending; no root-of-trust control remains pending, and every pending control targets Phase 14.
+`CTRL-GDC-001-013`, `-014`, `CTRL-GDC-005-010`, `-012` and `-013` become `verified` by test and `CTRL-GDC-001-015` by examine, with the owner accepting the failure-path record on merge. Branch reachability, mutation testing, a production rule change and two-party review are not claimed. Registry counts became 119 verified / 47 pending; no root-of-trust control remained pending, and every pending control targeted Phase 14.
 
 Codex PR #63 merged the reconciliation 004 at `f54367bcc80ae630176be1002a027d0b8d1ff2d7` after exact-head Authority check `149156411382` on `bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3`; Authority #186, #187 and #188 attested, activated and disarmed the publication. Slice 13.2 is DONE.
 
@@ -1155,7 +1155,7 @@ Status: DONE; Codex PR #45 merged at `db18d03440afa2097f926314df53749a5d2bd7aa` 
 
 Invariant: a Governance release is identified by one deterministic, verifiable manifest.
 
-Status: DONE; Codex PR #47 merged at `0582d15b4c77dbc3c7eab8314a22c4db6a1c6c49` after dedicated App check `121288035795` succeeded on exact head `f8a145d00a885d8c4d606550d4efa05b19c10846`. The squash tree equals the published candidate tree. Authority PR #118 retained the actual publication outcome and restored disabled state with null activation. Local clean-checkout qualification passed 1266 tests with 98.59% aggregate coverage and the per-file floor intact; all four candidate CI checks passed, including Linux qualification. The implemented manifest/verifier and explicit release-candidate workflow bind exact Git source and independent publication evidence, reject pending roots and unapproved or unstable GDCs, and create no approval, tag or admission. No actual Governance 1.0 manifest or tag is declared. The 29 pending roots and individual owner ARB approvals remain separate obligations.
+Status: DONE; Codex PR #47 merged at `0582d15b4c77dbc3c7eab8314a22c4db6a1c6c49` after dedicated App check `121288035795` succeeded on exact head `f8a145d00a885d8c4d606550d4efa05b19c10846`. The squash tree equals the published candidate tree. Authority PR #118 retained the actual publication outcome and restored disabled state with null activation. Local clean-checkout qualification passed 1266 tests with 98.59% aggregate coverage and the per-file floor intact; all four candidate CI checks passed, including Linux qualification. The implemented manifest/verifier and explicit release-candidate workflow bind exact Git source and independent publication evidence, reject pending roots and unapproved or unstable GDCs, and create no approval, tag or admission. That slice declared no actual Governance 1.0 manifest or tag; the 29 roots then pending and the individual owner ARB approvals were separate obligations, closed by Slices 13.2 and 13.5.
 
 - implement the release manifest selected by REC-13-002
 - a release verifier recomputes every bound identity from the exact source commit and fails closed on drift
@@ -1165,7 +1165,7 @@ Status: DONE; Codex PR #47 merged at `0582d15b4c77dbc3c7eab8314a22c4db6a1c6c49` 
 
 Invariant: every GDC in `required_baseline_ids` is `approved` at `>=1.0.0` through the review evidence selected by REC-13-003.
 
-Status: DONE; all twelve required GDCs are `approved` / `1.0.0`. GDC-000 is `approved` / `1.0.0`. Codex PR #48 merged at `a8ea1e313000883a5186db8d7e0675c6e2ce00f5` after dedicated App check `124511720935` succeeded on exact head `f01908ef03e361b60b5b298c75378d5ee60c53b3`. Authority PR #119 attested the head, #122 activated publication and #123 retained the outcome and restored disabled state with null activation. An earlier activation, #120, was merged with the previous candidate's values unchanged; it was expired and unusable, received no preview or publication, and #121 disarmed it.
+Status: DONE; this slice brought all twelve required GDCs to `approved` / `1.0.0`. The versions below are the versions this slice approved; Phase 14 has since re-versioned eight of them (section 7). GDC-000 is `approved` / `1.0.0`. Codex PR #48 merged at `a8ea1e313000883a5186db8d7e0675c6e2ce00f5` after dedicated App check `124511720935` succeeded on exact head `f01908ef03e361b60b5b298c75378d5ee60c53b3`. Authority PR #119 attested the head, #122 activated publication and #123 retained the outcome and restored disabled state with null activation. An earlier activation, #120, was merged with the previous candidate's values unchanged; it was expired and unusable, received no preview or publication, and #121 disarmed it.
 
 Process deviation: the owner's REC-13-003 ARB approval record for that exact head (GDC-002 score 10/10, review date 2026-10-29, review bootstrap exception active, author and approver the same person) was created after the merge, in Authority PR #124, instead of before publication. A revert was not possible because governed versions cannot regress below `1.0.0`. The record states the deviation. To prevent recurrence, Authority PR #126 makes permit issuance fail closed for any candidate that promotes or re-versions an approved GDC without a valid exact-head record in `governance/arb-approvals/`.
 
@@ -1175,7 +1175,7 @@ GDC-002 is `approved` / `1.0.0`. Codex PR #51 merged at `7ead894fc19fdf72c0160e0
 
 GDC-003 is `approved` / `1.0.0`. Codex PR #52 merged at `6e016957eb4ce5d883940d787952a234ff2189cc` after dedicated App check `126605602188` succeeded on exact head `0c992ccdd9a961082d0ff87e4b5635a1a45ce7a0`. The REC-13-003 order held: Authority PR #143 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-04, review bootstrap exception active, author and approver the same person) before #144 attested the head, #145 activated publication and #146 retained the outcome and restored disabled state with null activation. The candidate aligned GDC-003 with the other GDCs and the implemented controls; all 19 GDC-003 control fingerprints were unchanged.
 
-GDC-004 is `approved` / `1.0.0`. Codex PR #53 merged at `7ab674aff330eefb3f74e835f966440f8da1153a` after dedicated App check `129695436778` succeeded on exact head `3e10ea381becb55b7d581a8da14872a98ec94fb0`. The REC-13-003 order held: Authority PR #147 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-04, review bootstrap exception active, author and approver the same person) before #148 attested the head, #149 activated publication and #150 retained the outcome and restored disabled state with null activation. The candidate aligned GDC-004 with the implemented engine; all 10 GDC-004 control fingerprints were unchanged. The missing `sunset_date` grace check is a documented gap.
+GDC-004 is `approved` / `1.0.0`. Codex PR #53 merged at `7ab674aff330eefb3f74e835f966440f8da1153a` after dedicated App check `129695436778` succeeded on exact head `3e10ea381becb55b7d581a8da14872a98ec94fb0`. The REC-13-003 order held: Authority PR #147 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-04, review bootstrap exception active, author and approver the same person) before #148 attested the head, #149 activated publication and #150 retained the outcome and restored disabled state with null activation. The candidate aligned GDC-004 with the implemented engine; all 10 GDC-004 control fingerprints were unchanged. The missing `sunset_date` grace check is a documented gap, listed in the Phase 14 backlog.
 
 GDC-005 is `approved` / `1.0.0`. Codex PR #54 merged at `fda84648ac11937f72487c8afbd6fcc7789b5b26` after dedicated App check `129759956098` succeeded on exact head `bf684b4783bf07c51bd1beacc589add94bc69883`. The REC-13-003 order held: Authority PR #151 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-10, review bootstrap exception active, author and approver the same person) before #152 attested the head, #153 activated publication and #154 retained the outcome and restored disabled state with null activation. The candidate corrected GDC-005 to the repository and engine; `CTRL-GDC-005-004` and `CTRL-GDC-005-011` kept their ids, mappings, classes and evidence states with rebound statements and fingerprints.
 
@@ -1187,11 +1187,11 @@ GDC-008 is `approved` / `1.0.0`. Codex PR #57 merged at `879dffb7f64c4e088c06a9d
 
 GDC-009 is `approved` / `1.0.0`. Codex PR #58 merged at `75da9af4415ef9b4f930995e1047a241d32fc952` after dedicated App check `131046587442` succeeded on exact head `229289b07077dfa4a60049e17e4da3fc2d4253e2`. The REC-13-003 order held: Authority PR #167 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-12, review bootstrap exception active, author and approver the same person) before #168 attested the head, #169 activated publication and #170 retained the outcome and restored disabled state with null activation. The candidate corrected GDC-009 to the SAD schema, the SAD validator, the technology radar rule and the relationship and lifecycle contracts, and resolved its duplicate `2.3` heading; `CTRL-GDC-009-003`, `-004`, `-005`, `-006` and `-014` kept their ids, mappings, classes and evidence states with rebound clauses or statements and fingerprints.
 
-GDC-010 is `approved` / `1.0.0`. Codex PR #59 merged at `d5e197a5adff35672bea351a6a3b1a15e15f1154` after dedicated App check `131105917904` succeeded on exact head `e11aadd8b1d13d7b40cf0585c316224d56b77b96`. The REC-13-003 order held: Authority PR #171 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-12, review bootstrap exception active, author and approver the same person) before #172 attested the head, #173 activated publication and #174 retained the outcome and restored disabled state with null activation. The candidate corrected GDC-010 to the ADR schema, the ADR validator, the waiver audit and the relationship and lifecycle contracts; `CTRL-GDC-010-003`, `-004` and `-011` kept their ids, mappings, classes and evidence states with rebound statements and fingerprints. The waiver date-type runtime defect it disclosed remains a follow-up before architecture admission.
+GDC-010 is `approved` / `1.0.0`. Codex PR #59 merged at `d5e197a5adff35672bea351a6a3b1a15e15f1154` after dedicated App check `131105917904` succeeded on exact head `e11aadd8b1d13d7b40cf0585c316224d56b77b96`. The REC-13-003 order held: Authority PR #171 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-12, review bootstrap exception active, author and approver the same person) before #172 attested the head, #173 activated publication and #174 retained the outcome and restored disabled state with null activation. The candidate corrected GDC-010 to the ADR schema, the ADR validator, the waiver audit and the relationship and lifecycle contracts; `CTRL-GDC-010-003`, `-004` and `-011` kept their ids, mappings, classes and evidence states with rebound statements and fingerprints. Slice 14.1 (#65) fixed the waiver date-type runtime defect it disclosed.
 
 GDC-011 is `approved` / `1.0.0`. Codex PR #60 merged at `2e84573acd574ab7dfc076bc200a30938ab8b9e5` after dedicated App check `131133297867` succeeded on exact head `06f4ec41e6f533234931882382982f082f2278ac`. The REC-13-003 order held: Authority PR #175 merged the owner's exact-head ARB approval record (GDC-002 score 9/10, review date 2026-11-12, review bootstrap exception active, author and approver the same person) before #176 attested the head, #177 activated publication and #178 retained the outcome and restored disabled state with null activation. The candidate corrected GDC-011 to the TDD schema, the TDD validator, the placement and Tech Radar rules and the relationship and lifecycle contracts; `CTRL-GDC-011-004` kept its id, mapping, class and evidence state with a rebound statement and fingerprint.
 
-All twelve GDCs in `required_baseline_ids` are `approved` / `1.0.0`, each with an owner exact-head ARB record in Authority (#124, #133, #139, #143, #147, #151, #155, #159, #163, #167, #171, #175). Slice 13.5 is DONE. Approval of the baseline does not declare Governance 1.0 and does not open architecture admission.
+All twelve GDCs in `required_baseline_ids` reached `approved` / `1.0.0`, each with an owner exact-head ARB record in Authority (#124, #133, #139, #143, #147, #151, #155, #159, #163, #167, #171, #175). Slice 13.5 is DONE. Approval of the baseline does not declare Governance 1.0 and does not open architecture admission.
 
 - GDC-000 is promoted first, because every other GDC is `governed_by` GDC-000
 - each candidate carries a GDC-002 quality rubric score sheet with at least 9 passes and its normative-control delta
@@ -1205,14 +1205,14 @@ Invariant: Governance 1.0 is declared only from observed evidence.
 
 Status: DONE. Governance 1.0.0 is released. The annotated tag `governance-v1.0.0` points at source commit `bbb8c69340e02ff95bb3aa3418a7d9187ec86ae3`, the exact head of Codex PR #63 that received Authority check `149156411382`; #63 squash merged at `f54367bcc80ae630176be1002a027d0b8d1ff2d7` with the same tree `0f49c4c64103b0475c1dc315ee0172635ac6a943`. Authority PR #188 retained the publication outcome (revision `c20cfe27387068d3a2170919fd6775b9be1d2bf2`), and Authority PR #189 retains the canonical manifest `governance/releases/governance-1.0.0.json` (SHA-256 `455df6ebf3fee967b097f027cf041c5b85fdc5310997885cb91da7c6ce983c70`) and the release notes at revision `07442d234173efc7abdb64a459bd66e4683847d4`. The owner declared the release candidate on 2026-12-10 by dispatching Governance Release Candidate run `48552468726`: it recomputed the manifest, verified the provider readback and passed canonical qualification on the source (1298 tests, 98.67% coverage, per-file floor intact, root-of-trust release criterion satisfied). `scripts/governance_release.py verify --tag governance-v1.0.0` then reported `tag_verified: true`. The GitHub release is <https://github.com/scnehaux/codex/releases/tag/governance-v1.0.0>.
 
-The release notes state the accepted residual risks: one person is author and approver under the review bootstrap exception (REC-13-003), no pre-root qualification record exists (`CTRL-GDC-000-026`), the manifest is unsigned (SLSA Build L1, REC-13-002), effective enforcement is not proven, and the reconciliation 004 evidence limits apply. The owner also created tag ruleset `29195837` (`governance-release-tags`), which refuses deletion, update and force-push of `refs/tags/governance-v*` with no bypass actor; it is an owner-administered provider setting that the SCM enforcement policy does not yet project or observe. Architecture admission remains closed; opening it is the first Phase 14 act, after the waiver date-type runtime defect is fixed.
+The release notes state the accepted residual risks: one person is author and approver under the review bootstrap exception (REC-13-003), no pre-root qualification record exists (`CTRL-GDC-000-026`), the manifest is unsigned (SLSA Build L1, REC-13-002), effective enforcement is not proven, and the reconciliation 004 evidence limits apply. The owner also created tag ruleset `29195837` (`governance-release-tags`), which refuses deletion, update and force-push of `refs/tags/governance-v*` with no bypass actor; it is an owner-administered provider setting, and Slice 14.3 (#67) later added its SCM policy, projection and live observation. Architecture admission remains closed; Slice 14.1 (#65) fixed the waiver date-type runtime defect that had to precede it.
 
 A test fixture in the release source cloned the repository with its tags and then created `governance-v1.0.0` itself, so qualification of `bbb8c69` fails in any checkout that already holds the real tag. Run `48552468726` qualified the source before the tag existed. The pull request that records this release makes the fixture clone without tags; re-qualifying 1.0.0 itself needs a checkout without the tag.
 
 - every root-of-trust control is `verified`
 - canonical qualification and the release verifier pass on the exact release commit
 - the release manifest, Authority publication evidence and release tag bind the same commit
-- PLAN and ROADMAP record the release; opening architecture admission is the first Phase 14 act, not part of this slice
+- PLAN and ROADMAP record the release; opening architecture admission belongs to Phase 14, not to this slice
 
 ## 6.3 Phase 13 Recommendations
 
@@ -1344,7 +1344,7 @@ Status: DONE (Codex #65, merged at `321762d`; owner ARB record Authority #193, a
 
 No Exception ADR exists yet, because architecture admission is closed; the fix lands before the first admission act.
 
-Disclosure: `1.0.1` was proposed as a patch without checking the GDC-005 classification table. The change alters how §2.3.4 is read (an unquoted date becomes valid and expiry is measured against the evaluation date), which the GDC-005 table classes above Patch; under the Slice 14.2 table it is Minor. GDC-010 keeps `1.0.1`, because the owner's ARB record is bound to that version and head; it moves to the next version when its content next changes.
+Disclosure: `1.0.1` was proposed as a patch without checking the GDC-005 classification table. The change alters how §2.3.4 is read (an unquoted date becomes valid and expiry is measured against the evaluation date), which the GDC-005 table classes above Patch; under the Slice 14.2 table it is Minor. GDC-010 keeps `1.0.1`, because the owner's ARB record is bound to that version and head; Slice 14.4 later moved it to `2.0.0`.
 
 ### Slice 14.2 — GDC Version Classification
 
@@ -1356,7 +1356,7 @@ Status: DONE (Codex #66, merged at `944dd6c`; owner ARB record Authority #197, a
 - classes its own change as Minor (`1.1.0`): it removes no obligation and invalidates no existing GDC version; this is a GDC change, so the owner's exact-head ARB record (REC-13-003) must be merged in Authority before its permit
 - leaves the artifact classification tables of GDC-006 to GDC-011 unchanged: they version consumer artifacts, which stay out of scope until admission opens
 
-The next GDC change, release-tag immutability in GDC-003, is classified under this table.
+The next GDC change, release-tag immutability in GDC-003, was classified under this table.
 
 ### Slice 14.3 — Release Tag Immutability and Registry Evidence Correction
 
@@ -1404,6 +1404,8 @@ Phase 14 backlog:
 
 - a rebuild drill of the setup guide in a sandbox repository from a second workstation (deferred by the owner: no second device)
 - one identity configuration file per repository, done at the next re-genesis (deferred by the owner)
+- the `sunset_date` grace check: the linter does not read the field yet, so a technology in the `hold` ring is blocked from its first day (GDC-004 §2.2 discloses this)
+- linter delivery for consumer repositories: neither the reusable workflow nor the container image is published yet (GDC-001 discloses this)
 
 ---
 
@@ -1434,7 +1436,7 @@ Phase 12 Reproducibility and Supply-Chain Closure: DONE
 -> Slice 13.2 Registry Evidence Reconciliation: reconciliation 003 merged (#62); 6 pending roots
 -> Slice 13.2 Registry Evidence Reconciliation: reconciliation 004 merged (#63); 0 pending roots; DONE
 -> Slice 13.6 Governance 1.0 Release: governance-v1.0.0 released (manifest Authority #189)
--> Phase 14 Architecture Re-Admission: next; fix the waiver date-type defect before admission opens
+-> Phase 14 Architecture Re-Admission: ACTIVE; admission closed; the first admission act (EAD) is next, when the owner decides
 -> Slice 14.1 Waiver Date Integrity: DONE (#65; GDC-010 1.0.1; ARB record Authority #193)
 -> Slice 14.2 GDC Version Classification: DONE (#66; GDC-005 1.1.0; ARB record Authority #197)
 -> Slice 14.3 Release Tag Immutability and Registry Evidence Correction: DONE (#67; GDC-003 1.1.0; ARB record Authority #202)

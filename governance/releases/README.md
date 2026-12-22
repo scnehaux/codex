@@ -113,5 +113,5 @@ commits without persisted credentials, verifies the independently stored manifes
 and provider readback, then runs canonical full governance qualification on that
 source with the pinned toolchain. Merely opening an implementation PR does not
 declare a release candidate. This workflow creates no release or tag and leaves
-architecture admission closed. Slice 13.6 owns the final release act after the
+architecture admission closed. The release act belongs to the owner, after the
 individual GDC approvals and all root obligations have actually closed.

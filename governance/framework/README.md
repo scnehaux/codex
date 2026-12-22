@@ -1,6 +1,6 @@
 # Declarative Framework Contract
 
-Slice 11.1 introduces the governed authored contract boundary for Scnehaux Codex.
+Slice 11.1 introduced the governed authored contract boundary for Scnehaux Codex.
 The canonical entrypoint is `governance/framework/contract-set.yaml`; its family
 files live under `governance/framework/contracts/`.
 
@@ -37,10 +37,10 @@ Create a lossless declarative mirror and continuously compare it with the curren
 runtime before removing Python-owned registries. This avoids a flag-day migration,
 keeps rollback straightforward, and makes semantic drift observable.
 
-Trade-off: during the migration window, ordinary semantic changes must update both
-the authored mirror and the legacy runtime representation. That temporary cost is
-intentional. The equivalence gate prevents either copy from drifting unnoticed.
-The mirror is not yet runtime authority and must not be described as such.
+Trade-off: during the migration window, ordinary semantic changes had to update both
+the authored mirror and the legacy runtime representation. That temporary cost was
+intentional. The equivalence gate prevented either copy from drifting unnoticed.
+The mirror was not runtime authority until Slices 11.2 to 11.4 completed the cutover.
 
 Alternatives rejected:
 
@@ -65,8 +65,8 @@ not repaired downstream. Duplicate-key YAML is especially dangerous because comm
 parsers otherwise accept last-write-wins behavior.
 
 The canonical hash identifies normalized contract data; it is not a signature,
-approval, or Git provenance proof. Provenance-bound loading is a later Phase 11
-slice and must not be inferred from this hash.
+approval, or Git provenance proof. Provenance-bound ingestion is Slice 11.6
+(REC-11-008) and must not be inferred from this hash.
 
 ## REC-11-003 - Migrate authority family by family
 
@@ -144,8 +144,8 @@ relationship/extension declaration order do not change that digest; semantic
 changes do. The contract hash remains a separate identity for authored bytes/data.
 
 This avoids multiple runtime authorities while preserving evolutionary migration
-seams and testability. The trade-off is that Slice 11.5 still has to move remaining
-non-structural runtime configuration out of JSON Schema; compiling a checked schema
+seams and testability. The trade-off was that Slice 11.5 still had to move remaining
+non-structural runtime configuration out of JSON Schema, which it did; compiling a checked schema
 projection here does not legitimize JSON Schema as long-term semantic authority.
 
 ## REC-11-007 - Separate structural schema from runtime policy and gate promotion
@@ -203,7 +203,7 @@ independent of Git.
 
 `GitCandidateBatch` is an ingestion result, not `ValidatedRepositorySnapshot` or
 canonical knowledge. Deterministic validation, snapshot construction and governed
-merge remain explicit boundaries. Slice 11.7 still owns the
+merge remain explicit boundaries. Slice 11.7 (REC-11-009) owns the
 first canonical repository trust boundary; architecture admission remains closed.
 
 ## REC-11-009 - Admit canonical repository state only through deterministic validated snapshots
@@ -261,7 +261,7 @@ Raw layer SHA-256 values are provenance evidence rather than semantic meaning, s
 reordering declarations that are already defined as semantically unordered does not
 change the executable semantic digest. Layer identity/version/path and the composed
 runtime semantics do contribute to that digest. Compatibility ranges, migration and
-deprecation policy remain Slice 11.9; Slice 11.8 does not claim those concerns closed.
+deprecation policy are closed by Slice 11.9 (REC-11-011), not by Slice 11.8.
 
 ## REC-11-011 - Version semantic authority separately from exact authored authority
 
@@ -293,7 +293,7 @@ framework authority under which they were validated instead of being reinterpret
 against whatever framework happens to be current later.
 
 This slice does not define dependency locking, build reproducibility, provider
-artifact pinning, or release-toolchain supply-chain policy; those remain Phase 12.
+artifact pinning, or release-toolchain supply-chain policy; Phase 12 closed those.
 
 ## Verification
 
