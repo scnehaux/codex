@@ -396,7 +396,7 @@ Slice 14.4 Slice 13.5 Review Design Decisions (DONE, #68; owner ARB records Auth
 
 Governance 2.0.0 is released. The annotated tag `governance-v2.0.0` points at source commit `1a9bd4297bd8cefd526880f99e30f2ebd51418a7`, the exact head of #68 that received Authority check `153253048998`; #68 squash merged at `5c0bdbaae25b69c271fb520043ada10c69daffdd` with the same tree. Authority PR #217 retains the canonical manifest `governance/releases/governance-2.0.0.json` (SHA-256 `1702cbef78494b2c86d62477c17db52137f7c4d92fef68845ffdcaf0ec4f4519`) and the release notes at revision `40eb2b7dcf8e5cd47a402745a6f145c54feda4b8`. The owner declared the release candidate on 2026-12-16 with Governance Release Candidate run `49751183818` (1374 tests, 98.71% coverage, root-of-trust release criterion satisfied), and `verify --tag governance-v2.0.0` reported `tag_verified: true`. The residual risks recorded for 1.0.0 are unchanged. The GitHub release is <https://github.com/scnehaux/codex/releases/tag/governance-v2.0.0>.
 
-Slice 14.5 Installable Package (IN PROGRESS): Codex becomes an open-source package (`scnehaux-codex`, command `scodex`) that any repository can install. PLAN lists the six steps; step 1 makes the built package carry its own rule files.
+Slice 14.5 Installable Package (IN PROGRESS): Codex becomes an open-source package (`scnehaux-codex`, command `scodex`) that any repository can install. PLAN lists the six steps; step 1 (#72) made the built package carry its own rule files, and step 2 adds `codex.yaml`, the configuration that each repository keeps for itself.
 
 No legacy bulk migration
 

@@ -51,8 +51,8 @@ def _fake(monkeypatch, mutator):
         },
     )()
     artifact = compile_artifact_runtime(ROOT)
-    monkeypatch.setattr(module, "load_framework_contract_set", lambda _root: fake)
-    monkeypatch.setattr(module, "compile_artifact_runtime", lambda _root: artifact)
+    monkeypatch.setattr(module, "load_framework_contract_set", lambda _root, **_: fake)
+    monkeypatch.setattr(module, "compile_artifact_runtime", lambda _root, **_: artifact)
 
 
 def _relation(data, name):

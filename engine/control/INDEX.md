@@ -72,9 +72,11 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/config/loader.py`
 
-| Function                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **load_json_schema_file** | Loads and parses a JSON schema file for the validation engine.<br>Enforces a hard crash (exit code 1) if the mandatory schema file is missing.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;- schema_path (str): File path to the JSON schema.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;dict: Parsed JSON schema.<br><br>Raises:<br>&nbsp;&nbsp;&nbsp;&nbsp;FileNotFoundError: If the schema file is not found.<br></pre> |
+| Function                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **\_check**                | _(No docstring provided)_                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **load_repository_config** | Load `codex.yaml` from a repository root.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;- root (str \| Path): Repository root that may hold the file.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;RepositoryConfig \| None: The declared identity, or None when the file is absent.<br><br>Raises:<br>&nbsp;&nbsp;&nbsp;&nbsp;RuntimeError: If the file is unreadable, incomplete or contradictory.<br></pre>                 |
+| **load_json_schema_file**  | Loads and parses a JSON schema file for the validation engine.<br>Enforces a hard crash (exit code 1) if the mandatory schema file is missing.<br><br><pre>Args:<br>&nbsp;&nbsp;&nbsp;&nbsp;- schema_path (str): File path to the JSON schema.<br><br>Returns:<br>&nbsp;&nbsp;&nbsp;&nbsp;dict: Parsed JSON schema.<br><br>Raises:<br>&nbsp;&nbsp;&nbsp;&nbsp;FileNotFoundError: If the schema file is not found.<br></pre> |
 
 ### `engine/control/framework/artifacts.py`
 
@@ -95,26 +97,26 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/framework/contracts.py`
 
-| Function                          | Description               |
-| :-------------------------------- | :------------------------ |
-| **\_unique_mapping**              | _(No docstring provided)_ |
-| **\_require**                     | _(No docstring provided)_ |
-| **\_exact_fields**                | _(No docstring provided)_ |
-| **\_load_yaml**                   | _(No docstring provided)_ |
-| **\_relative_file**               | _(No docstring provided)_ |
-| **\_relative_contract_file**      | _(No docstring provided)_ |
-| **\_freeze**                      | _(No docstring provided)_ |
-| **\_thaw**                        | _(No docstring provided)_ |
-| **\_canonical**                   | _(No docstring provided)_ |
-| **\_digest**                      | _(No docstring provided)_ |
-| **\_load_profile**                | _(No docstring provided)_ |
-| **\_validate_extension_policy**   | _(No docstring provided)_ |
-| **\_artifact_definition**         | _(No docstring provided)_ |
-| **\_relationship_definition**     | _(No docstring provided)_ |
-| **\_apply_additive_artifact**     | _(No docstring provided)_ |
-| **\_apply_additive_relationship** | _(No docstring provided)_ |
-| **\_load_company_pack**           | _(No docstring provided)_ |
-| **load_framework_contract_set**   | _(No docstring provided)_ |
+| Function                          | Description                                                              |
+| :-------------------------------- | :----------------------------------------------------------------------- |
+| **\_unique_mapping**              | _(No docstring provided)_                                                |
+| **\_require**                     | _(No docstring provided)_                                                |
+| **\_exact_fields**                | _(No docstring provided)_                                                |
+| **load_yaml**                     | Load one bounded UTF-8 YAML mapping; reject duplicate keys and symlinks. |
+| **relative_file**                 | Resolve a file below `prefix`; reject traversal and symlinks.            |
+| **\_relative_contract_file**      | _(No docstring provided)_                                                |
+| **\_freeze**                      | _(No docstring provided)_                                                |
+| **\_thaw**                        | _(No docstring provided)_                                                |
+| **\_canonical**                   | _(No docstring provided)_                                                |
+| **\_digest**                      | _(No docstring provided)_                                                |
+| **\_load_profile**                | _(No docstring provided)_                                                |
+| **\_validate_extension_policy**   | _(No docstring provided)_                                                |
+| **\_artifact_definition**         | _(No docstring provided)_                                                |
+| **\_relationship_definition**     | _(No docstring provided)_                                                |
+| **\_apply_additive_artifact**     | _(No docstring provided)_                                                |
+| **\_apply_additive_relationship** | _(No docstring provided)_                                                |
+| **\_load_company_pack**           | _(No docstring provided)_                                                |
+| **load_framework_contract_set**   | _(No docstring provided)_                                                |
 
 ### `engine/control/framework/equivalence.py`
 
@@ -128,31 +130,32 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/framework/executable.py`
 
-| Function                                      | Description               |
-| :-------------------------------------------- | :------------------------ |
-| **ExecutableFramework.artifact_types**        | _(No docstring provided)_ |
-| **ExecutableFramework.repository_layout**     | _(No docstring provided)_ |
-| **ExecutableFramework.lifecycle**             | _(No docstring provided)_ |
-| **ExecutableFramework.schema_bindings**       | _(No docstring provided)_ |
-| **ExecutableFramework.validator_bindings**    | _(No docstring provided)_ |
-| **ExecutableFramework.relationship_ontology** | _(No docstring provided)_ |
-| **ExecutableFramework.blocking_severities**   | _(No docstring provided)_ |
-| **ExecutableFramework.validation_rules**      | _(No docstring provided)_ |
-| **\_require**                                 | _(No docstring provided)_ |
-| **\_plain_family**                            | _(No docstring provided)_ |
-| **\_relative_regular_file**                   | _(No docstring provided)_ |
-| **\_compile_identity**                        | _(No docstring provided)_ |
-| **\_freeze_mapping**                          | _(No docstring provided)_ |
-| **\_compile_governance**                      | _(No docstring provided)_ |
-| **\_compile_extensions**                      | _(No docstring provided)_ |
-| **\_lifecycle_state**                         | _(No docstring provided)_ |
-| **\_relationship_state**                      | _(No docstring provided)_ |
-| **\_semantic_state**                          | _(No docstring provided)_ |
-| **\_semantic_digest**                         | _(No docstring provided)_ |
-| **\_authority_digest**                        | _(No docstring provided)_ |
-| **FrameworkCompiler.compile**                 | _(No docstring provided)_ |
-| **compile_framework**                         | _(No docstring provided)_ |
-| **executable_framework**                      | _(No docstring provided)_ |
+| Function                                      | Description                                                                        |
+| :-------------------------------------------- | :--------------------------------------------------------------------------------- |
+| **ExecutableFramework.artifact_types**        | _(No docstring provided)_                                                          |
+| **ExecutableFramework.repository_layout**     | _(No docstring provided)_                                                          |
+| **ExecutableFramework.lifecycle**             | _(No docstring provided)_                                                          |
+| **ExecutableFramework.schema_bindings**       | _(No docstring provided)_                                                          |
+| **ExecutableFramework.schema_path**           | Locate a schema in the framework, or in the consumer repository for its own types. |
+| **ExecutableFramework.validator_bindings**    | _(No docstring provided)_                                                          |
+| **ExecutableFramework.relationship_ontology** | _(No docstring provided)_                                                          |
+| **ExecutableFramework.blocking_severities**   | _(No docstring provided)_                                                          |
+| **ExecutableFramework.validation_rules**      | _(No docstring provided)_                                                          |
+| **\_require**                                 | _(No docstring provided)_                                                          |
+| **\_plain_family**                            | _(No docstring provided)_                                                          |
+| **\_relative_regular_file**                   | _(No docstring provided)_                                                          |
+| **\_compile_identity**                        | _(No docstring provided)_                                                          |
+| **\_freeze_mapping**                          | _(No docstring provided)_                                                          |
+| **\_compile_governance**                      | _(No docstring provided)_                                                          |
+| **\_compile_extensions**                      | _(No docstring provided)_                                                          |
+| **\_lifecycle_state**                         | _(No docstring provided)_                                                          |
+| **\_relationship_state**                      | _(No docstring provided)_                                                          |
+| **\_semantic_state**                          | _(No docstring provided)_                                                          |
+| **\_semantic_digest**                         | _(No docstring provided)_                                                          |
+| **\_authority_digest**                        | _(No docstring provided)_                                                          |
+| **FrameworkCompiler.compile**                 | _(No docstring provided)_                                                          |
+| **compile_framework**                         | _(No docstring provided)_                                                          |
+| **executable_framework**                      | _(No docstring provided)_                                                          |
 
 ### `engine/control/framework/relationships.py`
 
@@ -195,11 +198,12 @@ This index documents the internal functions and classes of the Fitness Function 
 
 ### `engine/control/governance/classification.py`
 
-| Function                                | Description                                                             |
-| :-------------------------------------- | :---------------------------------------------------------------------- |
-| **\_load_manifest_repository_contract** | _(No docstring provided)_                                               |
-| **repository_visibility_policy**        | _(No docstring provided)_                                               |
-| **repository_classification_findings**  | Return blocking repository-visibility/classification boundary findings. |
+| Function                                | Description                                                                                                                                                                                                                                                                                                                                       |
+| :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **\_repository_contract**               | Return the name and declared visibility of the repository under review.<br><br>The canonical framework repository declares both in its bootstrap manifest and every<br>other repository in `codex.yaml`. Two declarations would let one weaken the other, so<br>holding both is an error. Without a declaration the strictest visibility applies. |
+| **\_load_manifest_repository_contract** | _(No docstring provided)_                                                                                                                                                                                                                                                                                                                         |
+| **repository_visibility_policy**        | _(No docstring provided)_                                                                                                                                                                                                                                                                                                                         |
+| **repository_classification_findings**  | Return blocking repository-visibility/classification boundary findings.                                                                                                                                                                                                                                                                           |
 
 ### `engine/control/governance/committed_mutation.py`
 

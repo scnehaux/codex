@@ -660,7 +660,7 @@ def test_main_global_auditors_json(tmp_path, monkeypatch):
     monkeypatch.setattr(
         linter,
         "audit_traceability_graph",
-        lambda m: [("structural_integrity_violation", "Traceability error")],
+        lambda m, **k: [("structural_integrity_violation", "Traceability error")],
     )
     monkeypatch.setattr(
         linter,
@@ -673,12 +673,14 @@ def test_main_global_auditors_json(tmp_path, monkeypatch):
         lambda d, s: [("ERROR", "Duplicate error", "file.md")],
     )
     monkeypatch.setattr(
-        linter, "audit_orphans", lambda m, s: [("ERROR", "Orphan error", "file.md")]
+        linter,
+        "audit_orphans",
+        lambda m, s, **k: [("ERROR", "Orphan error", "file.md")],
     )
     monkeypatch.setattr(
         linter,
         "audit_hierarchy_tiers",
-        lambda m, s: [("ERROR", "Hierarchy error", "file.md")],
+        lambda m, s, **k: [("ERROR", "Hierarchy error", "file.md")],
     )
 
     with pytest.raises(SystemExit) as exc:

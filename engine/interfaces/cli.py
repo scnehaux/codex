@@ -31,8 +31,11 @@ from engine.control.config.constants import (
     TECH_RADAR_YAML_PATH,
     TECH_RADAR_SCHEMA_PATH,
 )
-from engine.control.framework.executable import executable_framework
+from engine.control.config.loader import load_repository_config
+from engine.control.framework.contracts import ConsumerPacks
+from engine.control.framework.executable import compile_framework, executable_framework
 from engine.control.config.severity import SeverityRule
+from engine.control.governance.classification import repository_visibility_policy
 from engine.control.fs.crawler import build_metadata_registry, gather_markdown_paths
 from engine.control.reporting.reporter import print_errors, build_sarif
 from engine.control.linting import lint_file
@@ -163,10 +166,20 @@ def main() -> None:
     # ExecutableFramework. JSON Schema is structural-only and is not configuration.
     try:
         framework = executable_framework()
-        global_rules = framework.validation_rules
         severity_levels = framework.governance.severity_levels
-        blocking_severities = framework.blocking_severities
         assert_registry_integrity(FRAMEWORK_ROOT, severity_levels)
+
+        # The repository under review may add its own artifact types and relationships.
+        # The packs join the framework only after the framework itself passed its audit.
+        repository = load_repository_config(os.getcwd())
+        if repository is not None and repository.company_packs:
+            framework = compile_framework(
+                FRAMEWORK_ROOT,
+                consumer=ConsumerPacks(Path(os.getcwd()), repository.company_packs),
+            )
+        repository_visibility_policy()
+        global_rules = framework.validation_rules
+        blocking_severities = framework.blocking_severities
     except (ValueError, RuntimeError) as e:
         logger.error("FATAL: %s", str(e))
         sys.exit(1)
@@ -416,8 +429,12 @@ def main() -> None:
         )
     )
     repo_findings.extend(audit_duplicate_ids(duplicate_ids, severity_levels))
-    repo_findings.extend(audit_hierarchy_tiers(local_doc_metadata, severity_levels))
-    repo_findings.extend(audit_orphans(local_doc_metadata, severity_levels))
+    repo_findings.extend(
+        audit_hierarchy_tiers(local_doc_metadata, severity_levels, framework=framework)
+    )
+    repo_findings.extend(
+        audit_orphans(local_doc_metadata, severity_levels, framework=framework)
+    )
     repo_findings.extend(audit_version_bump(local_doc_metadata, severity_levels))
 
     for fpath, sev, msg in audit_waiver_expirations(
@@ -430,7 +447,9 @@ def main() -> None:
     ):
         repo_findings.append((sev, msg, fpath))
 
-    for category, msg in audit_traceability_graph(local_doc_metadata):
+    for category, msg in audit_traceability_graph(
+        local_doc_metadata, framework=framework
+    ):
         repo_findings.append((severity_levels[category], msg, "TRACEABILITY-GRAPH"))
 
     for sev, msg, pfile in repo_findings:

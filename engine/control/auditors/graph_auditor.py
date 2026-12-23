@@ -115,7 +115,10 @@ def audit_duplicate_ids(
 
 
 def audit_hierarchy_tiers(
-    all_doc_metadata: dict, severity_levels: dict
+    all_doc_metadata: dict,
+    severity_levels: dict,
+    *,
+    framework: ExecutableFramework | None = None,
 ) -> list[tuple[str, str, str]]:
     """Enforce relationship source/target/cardinality/authority semantics from the registry."""
     findings = []
@@ -129,6 +132,7 @@ def audit_hierarchy_tiers(
             doc_id,
             meta,
             all_doc_metadata,
+            framework=framework,
         ):
             if finding.code == "missing_required":
                 continue
@@ -138,7 +142,10 @@ def audit_hierarchy_tiers(
 
 
 def audit_orphans(
-    all_doc_metadata: dict, severity_levels: dict
+    all_doc_metadata: dict,
+    severity_levels: dict,
+    *,
+    framework: ExecutableFramework | None = None,
 ) -> list[tuple[str, str, str]]:
     """Enforce minimum relationship cardinality from the canonical registry."""
     findings = []
@@ -152,6 +159,7 @@ def audit_orphans(
             doc_id,
             meta,
             all_doc_metadata,
+            framework=framework,
         ):
             if finding.code == "missing_required":
                 findings.append((sev, finding.message, filepath))

@@ -7,7 +7,11 @@ from engine.control.governance.classification import (
     repository_visibility_policy,
 )
 from engine.control.validators import global_rules
+from tests.support.repository import REPOSITORY_ROOT
 from tests.support.validators import make_validator
+
+
+MANIFEST = REPOSITORY_ROOT / classification.BOOTSTRAP_MANIFEST
 
 
 @pytest.fixture(autouse=True)
@@ -16,7 +20,7 @@ def clear_visibility_cache(monkeypatch):
     # the module attribute with a plain lambda. Pytest restores monkeypatches
     # after this fixture's teardown, so calling cache_clear() through the module
     # attribute here would target the temporary lambda.
-    real_loader = classification._load_manifest_repository_contract
+    real_loader = classification._repository_contract
     real_loader.cache_clear()
     monkeypatch.delenv(VISIBILITY_ENV, raising=False)
     yield
@@ -26,8 +30,8 @@ def clear_visibility_cache(monkeypatch):
 def _contract(monkeypatch, declared="public"):
     monkeypatch.setattr(
         classification,
-        "_load_manifest_repository_contract",
-        lambda: ("scnehaux/codex", declared),
+        "_repository_contract",
+        lambda root: ("scnehaux/codex", declared),
     )
 
 
@@ -115,7 +119,7 @@ def test_global_rule_wiring_blocks_false_security_metadata(monkeypatch):
 
 
 def test_manifest_loader_reads_real_repository_contract():
-    repository, visibility = classification._load_manifest_repository_contract()
+    repository, visibility = classification._load_manifest_repository_contract(MANIFEST)
     assert repository == "scnehaux/codex"
     assert visibility == "public"
 
@@ -129,12 +133,11 @@ def test_manifest_loader_fails_closed_on_unreadable_manifest(monkeypatch):
         return real_read_text(self, *args, **kwargs)
 
     monkeypatch.setattr(classification.Path, "read_text", fail_read)
-    classification._load_manifest_repository_contract.cache_clear()
 
     with pytest.raises(
         RuntimeError, match="Cannot load repository visibility contract"
     ):
-        classification._load_manifest_repository_contract()
+        classification._load_manifest_repository_contract(MANIFEST)
 
 
 def test_manifest_loader_rejects_non_mapping_yaml(monkeypatch):
@@ -143,10 +146,9 @@ def test_manifest_loader_rejects_non_mapping_yaml(monkeypatch):
         "read_text",
         lambda self, *args, **kwargs: "- list\n- not\n- mapping\n",
     )
-    classification._load_manifest_repository_contract.cache_clear()
 
     with pytest.raises(RuntimeError, match="must contain a YAML mapping"):
-        classification._load_manifest_repository_contract()
+        classification._load_manifest_repository_contract(MANIFEST)
 
 
 def test_manifest_loader_requires_repository_contract(monkeypatch):
@@ -155,10 +157,9 @@ def test_manifest_loader_requires_repository_contract(monkeypatch):
         "read_text",
         lambda self, *args, **kwargs: "target_repository: scnehaux/codex\n",
     )
-    classification._load_manifest_repository_contract.cache_clear()
 
     with pytest.raises(RuntimeError, match="missing repository_contract"):
-        classification._load_manifest_repository_contract()
+        classification._load_manifest_repository_contract(MANIFEST)
 
 
 def test_manifest_loader_requires_repository_name(monkeypatch):
@@ -169,10 +170,9 @@ def test_manifest_loader_requires_repository_name(monkeypatch):
             "repository_contract:\n  repository: ''\n  declared_visibility: public\n"
         ),
     )
-    classification._load_manifest_repository_contract.cache_clear()
 
     with pytest.raises(RuntimeError, match="repository.*must be non-empty"):
-        classification._load_manifest_repository_contract()
+        classification._load_manifest_repository_contract(MANIFEST)
 
 
 def test_manifest_loader_rejects_invalid_declared_visibility(monkeypatch):
@@ -185,7 +185,60 @@ def test_manifest_loader_rejects_invalid_declared_visibility(monkeypatch):
             "  declared_visibility: secret\n"
         ),
     )
-    classification._load_manifest_repository_contract.cache_clear()
 
     with pytest.raises(RuntimeError, match="declared_visibility must be one of"):
-        classification._load_manifest_repository_contract()
+        classification._load_manifest_repository_contract(MANIFEST)
+
+
+def _codex_yaml(root, visibility):
+    (root / "codex.yaml").write_text(
+        "contract_version: 1\nkind: scnehaux-codex-repository\n"
+        f"repository: acme/architecture\nvisibility: {visibility}\nowner: alice\n"
+        "operators:\n- login: alice\n  id: 1001\n",
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.parametrize(("visibility", "findings"), [("private", 0), ("public", 1)])
+def test_consumer_repository_declares_its_own_visibility(
+    monkeypatch, tmp_path, visibility, findings
+):
+    _codex_yaml(tmp_path, visibility)
+    monkeypatch.chdir(tmp_path)
+    assert repository_visibility_policy().repository == "acme/architecture"
+    found = repository_classification_findings({"classification": "internal"})
+    assert len(found) == findings
+
+
+def test_undeclared_repository_gets_the_strictest_visibility(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    ((rule, message),) = repository_classification_findings(
+        {"classification": "internal"}
+    )
+    assert rule == "repository_classification_violation"
+    assert "no codex.yaml, treated as public" in message
+    assert "scnehaux/codex" not in message
+
+
+def test_declared_private_repository_that_is_public_is_blocking(monkeypatch, tmp_path):
+    _codex_yaml(tmp_path, "private")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv(VISIBILITY_ENV, "public")
+    found = repository_classification_findings({"classification": "internal"})
+    assert [rule for rule, _ in found] == [
+        "repository_visibility_mismatch",
+        "repository_classification_violation",
+    ]
+
+
+def test_codex_yaml_cannot_weaken_the_bootstrap_manifest(monkeypatch, tmp_path):
+    manifest = tmp_path / classification.BOOTSTRAP_MANIFEST
+    manifest.parent.mkdir()
+    manifest.write_bytes(MANIFEST.read_bytes())
+    monkeypatch.chdir(tmp_path)
+    assert repository_visibility_policy().repository == "scnehaux/codex"
+
+    classification._repository_contract.cache_clear()
+    _codex_yaml(tmp_path, "private")
+    with pytest.raises(RuntimeError, match="codex.yaml is not allowed next to"):
+        repository_visibility_policy()

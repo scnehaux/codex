@@ -198,11 +198,10 @@ def lint_file(
         return file_errors, is_clean, is_blocking, {"disabled": {}, "rejected": set()}
 
     # Step 6: Load the specific JSON schema for this document type
-    domain_schema_path = os.path.join(
-        framework.resource_root if framework is not None else FRAMEWORK_ROOT,
-        framework.schema_bindings[doc_type]
+    domain_schema_path = (
+        str(framework.schema_path(doc_type))
         if framework is not None
-        else f"schemas/{doc_type.lower()}.schema.json",
+        else os.path.join(FRAMEWORK_ROOT, f"schemas/{doc_type.lower()}.schema.json")
     )
     # @flow-lint: IsVal -->|Yes| LoadSchemaType["2.10. <b>loader.py - load_json_schema_file()</b>: Load specific domainJSON schema"]
     # @flow-lint: LoadSchemaType --> IsSchema{"2.11. Schema exists?"}

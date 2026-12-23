@@ -269,20 +269,21 @@ def strip_code_fences(content: str) -> str:
     return "\n".join(lines)
 
 
-@lru_cache(maxsize=1)
-def _doc_id_reference_pattern() -> re.Pattern[str]:
-    artifact_types = "|".join(
-        re.escape(artifact_type)
-        for artifact_type in executable_framework().artifact_types
-    )
-    return re.compile(rf"\b(?:{artifact_types})-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
+@lru_cache(maxsize=8)
+def _doc_id_reference_pattern(artifact_types: tuple[str, ...]) -> re.Pattern[str]:
+    alternatives = "|".join(map(re.escape, artifact_types))
+    return re.compile(rf"\b(?:{alternatives})-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
 
 
-def extract_doc_id_references(content: str) -> list[str]:
+def extract_doc_id_references(
+    content: str, artifact_types: tuple[str, ...] | None = None
+) -> list[str]:
     """
     Extract architecture document IDs referenced in prose (e.g. '(**ADR-018**)').
     Code fences and frontmatter are excluded via clean_content_for_length.
     Returns a de-duplicated, order-preserving list.
     """
     prose = clean_content_for_length(content)
-    return list(dict.fromkeys(_doc_id_reference_pattern().findall(prose)))
+    if artifact_types is None:
+        artifact_types = executable_framework().artifact_types
+    return list(dict.fromkeys(_doc_id_reference_pattern(artifact_types).findall(prose)))

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -21,6 +21,10 @@ from engine.control.framework.versioning import (
 MANIFEST = Path("governance/framework/contract-set.yaml")
 PROFILE_ROOT = Path("governance/framework/profiles")
 COMPANY_PACK_ROOT = Path("governance/framework/company-packs")
+CONSUMER_PACK_PREFIX = "governance/company-packs/"
+MAX_COMPANY_PACKS = 64
+# A consumer pack is data only. Linting a pull request must never run code from it.
+DECLARATIVE_VALIDATOR = ("engine.control.validators.base", "BaseValidator")
 FAMILY_NAMES = frozenset(
     {
         "identity",
@@ -86,7 +90,8 @@ def _exact_fields(value: object, fields: set[str], code: str) -> Mapping[str, An
     return value
 
 
-def _load_yaml(path: Path) -> dict[str, Any]:
+def load_yaml(path: Path) -> dict[str, Any]:
+    """Load one bounded UTF-8 YAML mapping; reject duplicate keys and symlinks."""
     _require(path.is_file() and not path.is_symlink(), "framework-contract-file")
     raw = path.read_bytes()
     _require(0 < len(raw) <= MAX_YAML_BYTES, "framework-contract-size")
@@ -99,7 +104,8 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     return value
 
 
-def _relative_file(root: Path, raw: object, prefix: str, code: str) -> Path:
+def relative_file(root: Path, raw: object, prefix: str, code: str) -> Path:
+    """Resolve a file below `prefix`; reject traversal and symlinks."""
     _require(isinstance(raw, str) and bool(raw), code)
     _require(
         "\\" not in raw and not raw.startswith("/") and ":" not in raw,
@@ -117,7 +123,7 @@ def _relative_file(root: Path, raw: object, prefix: str, code: str) -> Path:
 
 
 def _relative_contract_file(root: Path, raw: object) -> Path:
-    return _relative_file(
+    return relative_file(
         root,
         raw,
         "governance/framework/contracts/",
@@ -177,19 +183,29 @@ class FrameworkContractSet:
     compatibility: CompatibilityPolicy
     layers: tuple[FrameworkLayer, ...]
     canonical_sha256: str
+    # Artifact types whose schema belongs to the consumer repository, with its root.
+    schema_roots: Mapping[str, Path] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class ConsumerPacks:
+    """Company packs that a consumer repository keeps outside the framework."""
+
+    root: Path
+    paths: tuple[str, ...]
 
 
 def _load_profile(
     root: Path, profile_id: str, profile_version: int
 ) -> tuple[dict, FrameworkLayer]:
     relative = f"governance/framework/profiles/{profile_id}.yaml"
-    path = _relative_file(
+    path = relative_file(
         root,
         relative,
         "governance/framework/profiles/",
         "framework-profile-path",
     )
-    profile = _load_yaml(path)
+    profile = load_yaml(path)
     _require(
         profile.get("kind") == "scnehaux-codex-governance-profile",
         "framework-profile-kind",
@@ -371,6 +387,7 @@ def _load_company_pack(
     ontology_version: str,
     policy: Mapping[str, tuple[str, ...]],
     families: dict[str, dict[str, Any]],
+    prefix: str = COMPANY_PACK_ROOT.as_posix() + "/",
 ) -> tuple[dict, FrameworkLayer]:
     descriptor = _exact_fields(
         descriptor,
@@ -378,13 +395,13 @@ def _load_company_pack(
         "company-pack-descriptor",
     )
     _require(descriptor["kind"] == "scnehaux-company-pack", "company-pack-kind")
-    path = _relative_file(
+    path = relative_file(
         root,
         descriptor["path"],
-        "governance/framework/company-packs/",
+        prefix,
         "company-pack-path",
     )
-    pack = _load_yaml(path)
+    pack = load_yaml(path)
     _exact_fields(
         pack,
         {
@@ -472,9 +489,11 @@ def _load_company_pack(
     )
 
 
-def load_framework_contract_set(repo_root: str | Path) -> FrameworkContractSet:
+def load_framework_contract_set(
+    repo_root: str | Path, *, consumer: ConsumerPacks | None = None
+) -> FrameworkContractSet:
     root = Path(repo_root).resolve()
-    manifest = _load_yaml(root / MANIFEST)
+    manifest = load_yaml(root / MANIFEST)
     _exact_fields(
         manifest,
         {
@@ -551,7 +570,7 @@ def load_framework_contract_set(repo_root: str | Path) -> FrameworkContractSet:
     for family_name in sorted(FAMILY_NAMES):
         descriptor = validated_descriptors[family_name]
         path = descriptor["path"]
-        family = _load_yaml(_relative_contract_file(root, path))
+        family = load_yaml(_relative_contract_file(root, path))
         _exact_fields(
             family,
             {"contract_version", "kind", "owns", "data"},
@@ -627,7 +646,7 @@ def load_framework_contract_set(repo_root: str | Path) -> FrameworkContractSet:
     policy = _validate_extension_policy(extension_data["extension_policy"])
     descriptors = extension_data["company_packs"]
     _require(
-        isinstance(descriptors, list) and len(descriptors) <= 64,
+        isinstance(descriptors, list) and len(descriptors) <= MAX_COMPANY_PACKS,
         "framework-company-packs",
     )
     pack_paths: set[str] = set()
@@ -643,7 +662,23 @@ def load_framework_contract_set(repo_root: str | Path) -> FrameworkContractSet:
         ),
         profile_layer,
     ]
-    for descriptor in descriptors:
+    consumer_paths = consumer.paths if consumer is not None else ()
+    _require(
+        len(descriptors) + len(consumer_paths) <= MAX_COMPANY_PACKS,
+        "framework-company-packs",
+    )
+    sources = [(root, COMPANY_PACK_ROOT.as_posix() + "/", item) for item in descriptors]
+    if consumer is not None:
+        sources += [
+            (
+                consumer.root.resolve(),
+                CONSUMER_PACK_PREFIX,
+                {"path": path, "kind": "scnehaux-company-pack"},
+            )
+            for path in consumer_paths
+        ]
+    schema_roots: dict[str, Path] = {}
+    for source_root, prefix, descriptor in sources:
         descriptor_map = _exact_fields(
             descriptor, {"path", "kind"}, "company-pack-descriptor"
         )
@@ -654,8 +689,9 @@ def load_framework_contract_set(repo_root: str | Path) -> FrameworkContractSet:
         )
         pack_paths.add(path)
         pack, layer = _load_company_pack(
-            root,
+            source_root,
             descriptor,
+            prefix=prefix,
             profile_id=profile_id,
             profile_version=profile_version,
             framework_version=framework["version"],
@@ -667,6 +703,18 @@ def load_framework_contract_set(repo_root: str | Path) -> FrameworkContractSet:
         pack_ids.add(layer.layer_id)
         pack_values.append(pack)
         layers.append(layer)
+        if prefix != CONSUMER_PACK_PREFIX:
+            continue
+        for operation in pack["operations"]:
+            if operation["target"] != "artifact-type":
+                continue
+            definition = operation["definition"]
+            validator = definition["validator"]
+            _require(
+                (validator["module"], validator["class"]) == DECLARATIVE_VALIDATOR,
+                "company-pack-consumer-validator-code-forbidden",
+            )
+            schema_roots[definition["artifact_type"]] = source_root
 
     canonical = _canonical(
         {
@@ -688,4 +736,5 @@ def load_framework_contract_set(repo_root: str | Path) -> FrameworkContractSet:
         compatibility=compatibility_policy,
         layers=tuple(layers),
         canonical_sha256=sha256(canonical).hexdigest(),
+        schema_roots=MappingProxyType(schema_roots),
     )

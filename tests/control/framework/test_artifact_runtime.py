@@ -164,8 +164,12 @@ def _fake_contract(monkeypatch, mutator):
     families["artifact-types"]["data"]["artifact_types"] = tuple(
         families["artifact-types"]["data"]["artifact_types"]
     )
-    fake = type("Contract", (), {"families": families, "canonical_sha256": "0" * 64})()
-    monkeypatch.setattr(module, "load_framework_contract_set", lambda _root: fake)
+    fake = type(
+        "Contract",
+        (),
+        {"families": families, "canonical_sha256": "0" * 64, "schema_roots": {}},
+    )()
+    monkeypatch.setattr(module, "load_framework_contract_set", lambda _root, **_: fake)
 
 
 @pytest.mark.parametrize(
@@ -328,7 +332,10 @@ def test_validator_registry_fails_closed_on_import_and_type_drift(monkeypatch):
     one = type(
         "Runtime",
         (),
-        {"validator_bindings": {"GDC": runtime.validator_bindings["GDC"]}},
+        {
+            "validator_bindings": {"GDC": runtime.validator_bindings["GDC"]},
+            "schema_roots": {},
+        },
     )()
     monkeypatch.setattr(module, "artifact_runtime", lambda: one)
     monkeypatch.setattr(module.importlib, "import_module", lambda _name: fake_module)

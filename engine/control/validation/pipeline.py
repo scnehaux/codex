@@ -291,7 +291,7 @@ def validate_candidate(
             runtime.governance.severity_levels[SeverityRule.MISSING_VALIDATOR.value],
         )
     else:
-        schema_path = runtime.resource_root / runtime.schema_bindings[doc_type]
+        schema_path = runtime.schema_path(doc_type)
         try:
             domain_schema = load_json_schema_file(schema_path)
         except (FileNotFoundError, ValueError) as exc:
