@@ -9,6 +9,7 @@ from typing import Mapping
 
 from engine.control.framework.artifacts import compile_artifact_runtime
 from engine.control.framework.contracts import (
+    ConsumerPacks,
     FrameworkContractError,
     load_framework_contract_set,
 )
@@ -130,9 +131,11 @@ def _canonical(ontology_version: str, specs: tuple[RelationshipSpec, ...]) -> by
     ).encode("ascii")
 
 
-def compile_relationship_runtime(repo_root: str | Path) -> RelationshipRuntimeView:
-    contract = load_framework_contract_set(repo_root)
-    artifact = compile_artifact_runtime(repo_root)
+def compile_relationship_runtime(
+    repo_root: str | Path, *, consumer: ConsumerPacks | None = None
+) -> RelationshipRuntimeView:
+    contract = load_framework_contract_set(repo_root, consumer=consumer)
+    artifact = compile_artifact_runtime(repo_root, consumer=consumer)
     valid_types = frozenset(artifact.artifact_types)
     data = contract.families["relationships"]["data"]
     ontology_version = data.get("ontology_version")

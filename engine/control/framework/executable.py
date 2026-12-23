@@ -16,6 +16,7 @@ from engine.control.framework.artifacts import (
     compile_artifact_runtime,
 )
 from engine.control.framework.contracts import (
+    ConsumerPacks,
     FrameworkContractError,
     FrameworkContractSet,
     FrameworkLayer,
@@ -96,6 +97,11 @@ class ExecutableFramework:
     @property
     def schema_bindings(self) -> Mapping[str, str]:
         return self.artifacts.schema_bindings
+
+    def schema_path(self, artifact_type: str) -> Path:
+        """Locate a schema in the framework, or in the consumer repository for its own types."""
+        root = self.artifacts.schema_roots.get(artifact_type, self.resource_root)
+        return root / self.schema_bindings[artifact_type]
 
     @property
     def validator_bindings(self):
@@ -609,13 +615,16 @@ def _authority_digest(
 
 
 class FrameworkCompiler:
-    def __init__(self, repo_root: str | Path):
+    def __init__(self, repo_root: str | Path, *, consumer: ConsumerPacks | None = None):
         self.repo_root = Path(repo_root).resolve()
+        self.consumer = consumer
 
     def compile(self) -> ExecutableFramework:
-        contract = load_framework_contract_set(self.repo_root)
-        artifacts = compile_artifact_runtime(self.repo_root)
-        relationships = compile_relationship_runtime(self.repo_root)
+        contract = load_framework_contract_set(self.repo_root, consumer=self.consumer)
+        artifacts = compile_artifact_runtime(self.repo_root, consumer=self.consumer)
+        relationships = compile_relationship_runtime(
+            self.repo_root, consumer=self.consumer
+        )
         _require(
             artifacts.contract_sha256 == contract.canonical_sha256,
             "executable-framework-artifact-contract-drift",
@@ -661,8 +670,10 @@ class FrameworkCompiler:
         )
 
 
-def compile_framework(repo_root: str | Path) -> ExecutableFramework:
-    return FrameworkCompiler(repo_root).compile()
+def compile_framework(
+    repo_root: str | Path, *, consumer: ConsumerPacks | None = None
+) -> ExecutableFramework:
+    return FrameworkCompiler(repo_root, consumer=consumer).compile()
 
 
 @lru_cache(maxsize=1)

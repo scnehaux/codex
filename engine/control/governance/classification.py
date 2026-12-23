@@ -7,10 +7,14 @@ from pathlib import Path
 
 import yaml
 
-from engine.control.config.constants import FRAMEWORK_ROOT
+from engine.control.config.loader import (
+    REPOSITORY_CONFIG,
+    VALID_REPOSITORY_VISIBILITIES,
+    load_repository_config,
+)
 
 VISIBILITY_ENV = "SCNEHAUX_REPOSITORY_VISIBILITY"
-VALID_REPOSITORY_VISIBILITIES = frozenset({"public", "private", "internal"})
+BOOTSTRAP_MANIFEST = Path("governance", "bootstrap-manifest.yaml")
 VALID_CLASSIFICATIONS = frozenset({"public", "internal", "restricted", "confidential"})
 PUBLIC_ALLOWED_CLASSIFICATIONS = frozenset({"public"})
 
@@ -22,9 +26,30 @@ class RepositoryVisibilityPolicy:
     observed_visibility: str
 
 
-@lru_cache(maxsize=1)
-def _load_manifest_repository_contract() -> tuple[str, str]:
-    manifest_path = Path(FRAMEWORK_ROOT) / "governance" / "bootstrap-manifest.yaml"
+@lru_cache(maxsize=8)
+def _repository_contract(root: Path) -> tuple[str, str]:
+    """
+    Return the name and declared visibility of the repository under review.
+
+    The canonical framework repository declares both in its bootstrap manifest and every
+    other repository in `codex.yaml`. Two declarations would let one weaken the other, so
+    holding both is an error. Without a declaration the strictest visibility applies.
+    """
+    config = load_repository_config(root)
+    manifest_path = root / BOOTSTRAP_MANIFEST
+    if manifest_path.exists():
+        if config is not None:
+            raise RuntimeError(
+                f"{REPOSITORY_CONFIG} is not allowed next to "
+                f"{BOOTSTRAP_MANIFEST.as_posix()}, which already declares this repository"
+            )
+        return _load_manifest_repository_contract(manifest_path)
+    if config is not None:
+        return config.repository, config.visibility
+    return f"{root.name} (no {REPOSITORY_CONFIG}, treated as public)", "public"
+
+
+def _load_manifest_repository_contract(manifest_path: Path) -> tuple[str, str]:
     try:
         raw = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
@@ -54,7 +79,7 @@ def _load_manifest_repository_contract() -> tuple[str, str]:
 
 
 def repository_visibility_policy() -> RepositoryVisibilityPolicy:
-    repository, declared = _load_manifest_repository_contract()
+    repository, declared = _repository_contract(Path.cwd())
 
     observed_raw = os.getenv(VISIBILITY_ENV)
     observed = (

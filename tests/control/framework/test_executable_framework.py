@@ -181,7 +181,7 @@ def test_fragment_contract_identity_must_match_full_contract(monkeypatch):
             "contract_sha256": "0" * 64,
         },
     )()
-    monkeypatch.setattr(module, "compile_artifact_runtime", lambda _root: fake)
+    monkeypatch.setattr(module, "compile_artifact_runtime", lambda _root, **_: fake)
     with pytest.raises(
         FrameworkContractError,
         match="executable-framework-artifact-contract-drift",

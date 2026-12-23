@@ -86,7 +86,7 @@ def _validate_inline_references(v: BaseValidator) -> None:
     or downstream document not present in this registry.
     """
     own_id = (v.doc_meta or {}).get("id")
-    for ref in extract_doc_id_references(v.content):
+    for ref in extract_doc_id_references(v.content, v.framework.artifact_types):
         if ref == own_id:
             continue
         if _is_example_id(ref):

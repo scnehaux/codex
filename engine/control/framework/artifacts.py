@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 import importlib
 import re
@@ -9,9 +9,11 @@ from types import MappingProxyType
 from typing import Mapping
 
 from engine.control.framework.contracts import (
+    ConsumerPacks,
     FrameworkContractError,
     FrameworkContractSet,
     load_framework_contract_set,
+    relative_file,
 )
 
 
@@ -56,15 +58,18 @@ class ArtifactRuntimeView:
     schema_bindings: Mapping[str, str]
     validator_bindings: Mapping[str, ValidatorBinding]
     contract_sha256: str
+    schema_roots: Mapping[str, Path] = field(default_factory=dict)
 
 
 def _plain_family(contract: FrameworkContractSet, family: str):
     return contract.families[family]["data"]
 
 
-def compile_artifact_runtime(repo_root: str | Path) -> ArtifactRuntimeView:
+def compile_artifact_runtime(
+    repo_root: str | Path, *, consumer: ConsumerPacks | None = None
+) -> ArtifactRuntimeView:
     """Compile the Slice 11.2 artifact/layout/lifecycle subset from authored contracts."""
-    contract = load_framework_contract_set(repo_root)
+    contract = load_framework_contract_set(repo_root, consumer=consumer)
     types_raw = _plain_family(contract, "artifact-types").get("artifact_types")
     if not isinstance(types_raw, tuple) or not types_raw:
         raise FrameworkContractError("artifact-runtime-types")
@@ -171,6 +176,14 @@ def compile_artifact_runtime(repo_root: str | Path) -> ArtifactRuntimeView:
     for artifact_type, relative in schemas.items():
         if not isinstance(relative, str) or not relative.startswith("schemas/"):
             raise FrameworkContractError("artifact-runtime-schema-path")
+        if artifact_type in contract.schema_roots:
+            relative_file(
+                contract.schema_roots[artifact_type],
+                relative,
+                "schemas/",
+                "company-pack-schema",
+            )
+            continue
         path = Path(repo_root).resolve() / relative
         if not path.is_file() or path.is_symlink():
             raise FrameworkContractError("artifact-runtime-schema-missing")
@@ -185,6 +198,10 @@ def compile_artifact_runtime(repo_root: str | Path) -> ArtifactRuntimeView:
         if not hasattr(raw_binding, "items") or set(raw_binding) != {"module", "class"}:
             raise FrameworkContractError("artifact-runtime-validator-binding")
         module, class_name = raw_binding["module"], raw_binding["class"]
+        if artifact_type in contract.schema_roots:
+            # The contract loader has already limited this binding to the base validator.
+            validators[artifact_type] = ValidatorBinding(module, class_name)
+            continue
         if (
             not isinstance(module, str)
             or re.fullmatch(
@@ -211,6 +228,7 @@ def compile_artifact_runtime(repo_root: str | Path) -> ArtifactRuntimeView:
         schema_bindings=MappingProxyType(schemas),
         validator_bindings=MappingProxyType(validators),
         contract_sha256=contract.canonical_sha256,
+        schema_roots=contract.schema_roots,
     )
 
 
@@ -244,6 +262,12 @@ def validator_registry(
             raise FrameworkContractError(
                 f"artifact-runtime-validator-unresolvable:{artifact_type}"
             ) from exc
+        if artifact_type in view.schema_roots:
+            validator = type(
+                f"{artifact_type}Validator",
+                (validator,),
+                {"doc_type_name": artifact_type},
+            )
         if getattr(validator, "doc_type_name", None) != artifact_type:
             raise FrameworkContractError(
                 f"artifact-runtime-validator-type:{artifact_type}"

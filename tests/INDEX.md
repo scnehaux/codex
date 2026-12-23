@@ -143,11 +143,17 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/config/test_loader.py`
 
-| Function                                    | Description                                                                                                                                    |
-| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| **test_load_json_schema_file_success**      | Validates that a valid JSON schema file is successfully parsed.<br>Mocks the file system read operation to return a predefined JSON structure. |
-| **test_load_json_schema_file_not_found**    | Validates the behavior when a schema file is missing.<br>Ensures that a FileNotFoundError is properly raised.                                  |
-| **test_load_json_schema_file_invalid_json** | _(No docstring provided)_                                                                                                                      |
+| Function                                                       | Description                                                                                                                                    |
+| :------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| **test_load_json_schema_file_success**                         | Validates that a valid JSON schema file is successfully parsed.<br>Mocks the file system read operation to return a predefined JSON structure. |
+| **test_load_json_schema_file_not_found**                       | Validates the behavior when a schema file is missing.<br>Ensures that a FileNotFoundError is properly raised.                                  |
+| **test_load_json_schema_file_invalid_json**                    | _(No docstring provided)_                                                                                                                      |
+| **\_config**                                                   | _(No docstring provided)_                                                                                                                      |
+| **test_repository_config_is_optional**                         | _(No docstring provided)_                                                                                                                      |
+| **test_repository_config_declares_the_repository_identity**    | _(No docstring provided)_                                                                                                                      |
+| **test_repository_config_rejects_a_wrong_identity**            | _(No docstring provided)_                                                                                                                      |
+| **test_repository_config_rejects_unreadable_yaml**             | _(No docstring provided)_                                                                                                                      |
+| **test_repository_config_does_not_ignore_the_other_extension** | _(No docstring provided)_                                                                                                                      |
 
 ### `tests/control/framework/test_ai_native_compatibility.py`
 
@@ -189,26 +195,35 @@ This index documents the test suite utilities and fixtures.
 
 ### `tests/control/framework/test_company_packs.py`
 
-| Function                                                                        | Description               |
-| :------------------------------------------------------------------------------ | :------------------------ |
-| **\_fixture**                                                                   | _(No docstring provided)_ |
-| **\_yaml**                                                                      | _(No docstring provided)_ |
-| **\_write**                                                                     | _(No docstring provided)_ |
-| **\_activate_pack**                                                             | _(No docstring provided)_ |
-| **\_artifact_definition**                                                       | _(No docstring provided)_ |
-| **\_relationship_definition**                                                   | _(No docstring provided)_ |
-| **\_pack**                                                                      | _(No docstring provided)_ |
-| **\_op**                                                                        | _(No docstring provided)_ |
-| **test_company_pack_adds_artifact_and_relationship_without_core_contract_edit** | _(No docstring provided)_ |
-| **test_company_pack_cannot_additively_replace_core_artifact**                   | _(No docstring provided)_ |
-| **test_company_pack_cannot_replace_core_relationship**                          | _(No docstring provided)_ |
-| **test_non_additive_modes_are_distinguished_and_default_denied**                | _(No docstring provided)_ |
-| **test_forbidden_core_semantic_override_is_explicitly_rejected**                | _(No docstring provided)_ |
-| **test_company_pack_profile_binding_is_exact**                                  | _(No docstring provided)_ |
-| **test_company_pack_contract_version_is_strict_integer**                        | _(No docstring provided)_ |
-| **test_company_pack_framework_range_is_checked_before_composition**             | _(No docstring provided)_ |
-| **test_company_pack_ontology_range_is_checked_before_composition**              | _(No docstring provided)_ |
-| **test_company_pack_invalid_range_fails_closed**                                | _(No docstring provided)_ |
+| Function                                                                        | Description                                                            |
+| :------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
+| **\_fixture**                                                                   | _(No docstring provided)_                                              |
+| **\_yaml**                                                                      | _(No docstring provided)_                                              |
+| **\_write**                                                                     | _(No docstring provided)_                                              |
+| **\_activate_pack**                                                             | _(No docstring provided)_                                              |
+| **\_artifact_definition**                                                       | _(No docstring provided)_                                              |
+| **\_relationship_definition**                                                   | _(No docstring provided)_                                              |
+| **\_pack**                                                                      | _(No docstring provided)_                                              |
+| **\_op**                                                                        | _(No docstring provided)_                                              |
+| **test_company_pack_adds_artifact_and_relationship_without_core_contract_edit** | _(No docstring provided)_                                              |
+| **test_company_pack_cannot_additively_replace_core_artifact**                   | _(No docstring provided)_                                              |
+| **test_company_pack_cannot_replace_core_relationship**                          | _(No docstring provided)_                                              |
+| **test_non_additive_modes_are_distinguished_and_default_denied**                | _(No docstring provided)_                                              |
+| **test_forbidden_core_semantic_override_is_explicitly_rejected**                | _(No docstring provided)_                                              |
+| **test_company_pack_profile_binding_is_exact**                                  | _(No docstring provided)_                                              |
+| **test_company_pack_contract_version_is_strict_integer**                        | _(No docstring provided)_                                              |
+| **test_company_pack_framework_range_is_checked_before_composition**             | _(No docstring provided)_                                              |
+| **test_company_pack_ontology_range_is_checked_before_composition**              | _(No docstring provided)_                                              |
+| **test_company_pack_invalid_range_fails_closed**                                | _(No docstring provided)_                                              |
+| **\_consumer**                                                                  | A repository that keeps one pack and its schema outside the framework. |
+| **test_consumer_pack_extends_the_framework_from_its_own_repository**            | _(No docstring provided)_                                              |
+| **test_consumer_pack_digest_does_not_depend_on_the_checkout_path**              | _(No docstring provided)_                                              |
+| **test_consumer_pack_cannot_bind_validator_code**                               | _(No docstring provided)_                                              |
+| **test_framework_pack_cannot_use_the_validator_reserved_for_consumers**         | _(No docstring provided)_                                              |
+| **test_consumer_pack_path_stays_inside_its_directory**                          | _(No docstring provided)_                                              |
+| **test_consumer_pack_cannot_be_listed_twice_or_without_limit**                  | _(No docstring provided)_                                              |
+| **test_consumer_schema_must_live_in_the_consumer_repository**                   | _(No docstring provided)_                                              |
+| **test_consumer_pack_cannot_replace_a_core_type**                               | _(No docstring provided)_                                              |
 
 ### `tests/control/framework/test_declarative_contracts.py`
 
@@ -332,6 +347,11 @@ This index documents the test suite utilities and fixtures.
 | **test_manifest_loader_requires_repository_contract**               | _(No docstring provided)_ |
 | **test_manifest_loader_requires_repository_name**                   | _(No docstring provided)_ |
 | **test_manifest_loader_rejects_invalid_declared_visibility**        | _(No docstring provided)_ |
+| **\_codex_yaml**                                                    | _(No docstring provided)_ |
+| **test_consumer_repository_declares_its_own_visibility**            | _(No docstring provided)_ |
+| **test_undeclared_repository_gets_the_strictest_visibility**        | _(No docstring provided)_ |
+| **test_declared_private_repository_that_is_public_is_blocking**     | _(No docstring provided)_ |
+| **test_codex_yaml_cannot_weaken_the_bootstrap_manifest**            | _(No docstring provided)_ |
 
 ### `tests/control/governance/test_committed_mutation.py`
 
@@ -1494,6 +1514,12 @@ This index documents the test suite utilities and fixtures.
 | **test_scodex_lint_passes_every_argument_to_the_linter**                 | _(No docstring provided)_                                                             |
 | **test_scodex_needs_a_known_command**                                    | _(No docstring provided)_                                                             |
 | **test_installed_package_lints_another_repository**                      | Build the wheel, install it away from this checkout and lint an unrelated repository. |
+| **\_write_consumer_pack**                                                | Write codex.yaml, one pack with a RISK type, its schema and one RISK document.        |
+| **\_lint**                                                               | _(No docstring provided)_                                                             |
+| **\_replace**                                                            | _(No docstring provided)_                                                             |
+| **test_consumer_artifact_type_is_validated_by_its_own_schema**           | _(No docstring provided)_                                                             |
+| **test_consumer_relationship_rules_reach_the_repository_audit**          | _(No docstring provided)_                                                             |
+| **test_broken_repository_configuration_stops_the_linter**                | _(No docstring provided)_                                                             |
 
 ### `tests/scripts/test_committed_mutation_integrity.py`
 

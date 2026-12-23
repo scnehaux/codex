@@ -1,6 +1,8 @@
+import json
 import os
 import subprocess
 import sys
+from datetime import date
 
 import pytest
 
@@ -404,3 +406,158 @@ def test_installed_package_lints_another_repository(tmp_path):
     assert "'GDC-999' not found" in broken.stdout
     assert "'GDC-006' not found" not in broken.stdout
     assert "Traceback" not in broken.stdout + broken.stderr
+
+    # The same repository now declares itself private and adds its own artifact type.
+    (repository / "enterprise" / "EAD-DEMO-001-demo.md").unlink()
+    _write_consumer_pack(repository)
+    private = python("-c", command, "lint", cwd=repository)
+    assert private.returncode == 0, private.stdout + private.stderr
+    assert "Total files scanned: 1" in private.stdout
+
+    config = repository / "codex.yaml"
+    declared = config.read_text(encoding="utf-8")
+    config.write_text(declared.replace("private", "public"), encoding="utf-8")
+    public = python("-c", command, "lint", cwd=repository)
+    assert public.returncode == 1, public.stdout + public.stderr
+    assert "Public repository 'acme/architecture'" in public.stdout
+
+
+def _write_consumer_pack(root, governed_by="GDC-000"):
+    """Write codex.yaml, one pack with a RISK type, its schema and one RISK document."""
+    policy = {"validation_profile": "full"}
+    files = {
+        "codex.yaml": {
+            "contract_version": 1,
+            "kind": "scnehaux-codex-repository",
+            "repository": "acme/architecture",
+            "visibility": "private",
+            "owner": "alice",
+            "operators": [{"login": "alice", "id": 1001}],
+            "company_packs": ["governance/company-packs/acme.yaml"],
+        },
+        "governance/company-packs/acme.yaml": {
+            "contract_version": 1,
+            "kind": "scnehaux-company-pack",
+            "pack_id": "acme",
+            "pack_version": "1.0.0",
+            "profile": {"id": "scnehaux-codex-default", "version": 2},
+            "compatibility": {
+                "framework": {"minimum": "0.3.0", "maximum_exclusive": "1.0.0"},
+                "ontology": {"minimum": "2.0.0", "maximum_exclusive": "3.0.0"},
+            },
+            "operations": [
+                {
+                    "mode": "additive",
+                    "target": "artifact-type",
+                    "definition": {
+                        "artifact_type": "RISK",
+                        "family": "RISK",
+                        "directory": "risks",
+                        "lifecycle": {
+                            "draft": {**policy, "semantic_class": "pre-baseline"},
+                            "approved": {
+                                **policy,
+                                "semantic_class": "baseline-bearing",
+                            },
+                        },
+                        "schema": "schemas/risk.schema.json",
+                        "validator": {
+                            "module": "engine.control.validators.base",
+                            "class": "BaseValidator",
+                        },
+                    },
+                },
+                {
+                    "mode": "additive",
+                    "target": "relationship-type",
+                    "definition": {
+                        "name": "risk-governed-by",
+                        "metadata_field": "governed_by",
+                        "source_types": ["RISK"],
+                        "target_types": ["GDC"],
+                        "min_targets": 1,
+                        "max_targets": None,
+                        "direction": "up",
+                        "dag_participation": True,
+                        "authority_requirement": "target-exists",
+                        "inverse_relation": None,
+                        "allow_self_reference": False,
+                        "source_statuses_requiring_authority": [],
+                        "allowed_target_statuses": [],
+                    },
+                },
+            ],
+        },
+        "schemas/risk.schema.json": {
+            "$id": "https://acme.example/risk.schema.json",
+            "type": "object",
+            "required": ["Impact"],
+        },
+    }
+    for name, value in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value), encoding="utf-8")
+    today = date.today().isoformat()
+    document = root / "risks" / "RISK-001-supplier.md"
+    document.parent.mkdir(exist_ok=True)
+    document.write_text(
+        "---\ndoc_meta:\n  id: RISK-001\n  title: Supplier risk\n  status: draft\n"
+        f"  classification: internal\n  created_date: {today}\n"
+        f"  last_reviewed: {today}\n  governed_by: [{governed_by}]\n---\n"
+        "# Supplier risk\n\n## Impact\n\n"
+        + "The supplier delivers one part that has no second source. " * 6
+        + "\n",
+        encoding="utf-8",
+    )
+    return document
+
+
+def _lint(monkeypatch, capsys, root):
+    (root / ".git").mkdir(exist_ok=True)
+    monkeypatch.chdir(root)
+    monkeypatch.setattr(sys, "argv", ["scodex lint"])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    return exc.value.code, capsys.readouterr().out
+
+
+def _replace(document, old, new):
+    text = document.read_text(encoding="utf-8")
+    assert old in text
+    document.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def test_consumer_artifact_type_is_validated_by_its_own_schema(
+    monkeypatch, capsys, tmp_path
+):
+    document = _write_consumer_pack(tmp_path)
+    _replace(document, "## Impact", "## Other")
+    code, output = _lint(monkeypatch, capsys, tmp_path)
+    assert code == 1
+    assert "'Impact' is a required property" in output
+
+
+def test_consumer_relationship_rules_reach_the_repository_audit(
+    monkeypatch, capsys, tmp_path
+):
+    document = _write_consumer_pack(tmp_path, governed_by="EAD-DEMO-001")
+    code, output = _lint(monkeypatch, capsys, tmp_path)
+    assert code == 1
+    assert "targets 'EAD-DEMO-001' (EAD); allowed target types: GDC" in output
+
+    _replace(document, "  governed_by: [EAD-DEMO-001]\n", "")
+    code, output = _lint(monkeypatch, capsys, tmp_path)
+    assert code == 1
+    assert "'governed_by' requires cardinality" in output
+
+
+@pytest.mark.parametrize("broken", ["codex.yaml", "governance/company-packs/acme.yaml"])
+def test_broken_repository_configuration_stops_the_linter(
+    monkeypatch, capsys, caplog, tmp_path, broken
+):
+    _write_consumer_pack(tmp_path)
+    (tmp_path / broken).write_text("kind: other\n", encoding="utf-8")
+    code, _ = _lint(monkeypatch, capsys, tmp_path)
+    assert code == 1
+    assert "FATAL" in caplog.text
